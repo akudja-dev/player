@@ -1,7 +1,7 @@
 @preconcurrency import Shared
 import SwiftUI
 
-/// The avatar in Home's toolbar: who is logged in, Playback Settings, Remove All Downloads and Log out.
+/// The avatar in Home's toolbar: who is logged in, the media scan, Playback Settings, Remove All Downloads and Log out.
 struct ProfileMenu: View {
     let user: User?
 
@@ -15,7 +15,30 @@ struct ProfileMenu: View {
                 Button("Playback settings", systemImage: "slider.vertical.3") {
                     app.sheet = .playbackSettings
                 }
+            } header: {
+                if let user {
+                    Text("\(user.name)\n\(user.email)")
+                }
+            }
 
+            // Only a server that names its media folder to this user can be asked to scan it.
+            if app.core.librarySync.canSync {
+                Section {
+                    let isScanning = app.librarySyncing.value.boolValue
+
+                    Button(isScanning ? "Scanning media library…" : "Scan media library", systemImage: "magnifyingglass.circle") {
+                        app.scanLibraryNow()
+                    }
+                    .disabled(isScanning)
+
+                    Toggle("Sync on launch", isOn: Binding(
+                        get: { app.syncsLibraryOnLaunch },
+                        set: { app.setSyncsLibraryOnLaunch($0) },
+                    ))
+                }
+            }
+
+            Section {
                 Button("Remove all downloads", systemImage: "arrow.down.circle.dotted", role: .destructive) {
                     isConfirmingRemoveAllDownloads = true
                 }
@@ -23,10 +46,6 @@ struct ProfileMenu: View {
 
                 Button("Log out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                     isConfirmingLogOut = true
-                }
-            } header: {
-                if let user {
-                    Text("\(user.name)\n\(user.email)")
                 }
             }
         } label: {

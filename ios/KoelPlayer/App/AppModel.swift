@@ -20,6 +20,9 @@ final class AppModel {
     let downloadedIds: Live<Set<String>>
     let downloadingIds: Live<Set<String>>
     let downloadProgress: Live<[String: KotlinDouble]>
+    let librarySyncing: Live<KotlinBoolean>
+    /// Whether the app has the server look for media the library is missing when it comes up.
+    var syncsLibraryOnLaunch = true
     var sheet: AppSheet?
     var isNowPlayingPresented = false
     @ObservationIgnored private let mediaControls: SystemMediaControls
@@ -42,6 +45,8 @@ final class AppModel {
         downloadedIds = Live(core.downloads.downloadedIds)
         downloadingIds = Live(core.downloads.downloading)
         downloadProgress = Live(core.downloads.progress)
+        librarySyncing = Live(core.librarySync.syncing)
+        syncsLibraryOnLaunch = core.preferences.syncLibraryOnLaunch
         Task { [downloads = core.downloads] in
             for await _ in downloads.downloadedIds { DownloadsBackupExclusion.apply(in: documents) }
         }
@@ -52,6 +57,8 @@ final class AppModel {
             for await phase in appLaunch.phase { self?.phase = phase }
         }
         Task { await reconnectWhenOnline() }
+        watchLibraryScans()
+        scanLibraryWhenTheAppWakes()
     }
 
     var isOffline: Bool { phase == .offline }
@@ -123,6 +130,39 @@ final class AppModel {
     func openSearch() {
         isNowPlayingPresented = false
         navigator.focusSearch()
+    }
+
+    /// Has the server look for media the library is missing, right now, as the profile menu asks.
+    func scanLibraryNow() {
+        core.librarySync.syncNow()
+    }
+
+    func setSyncsLibraryOnLaunch(_ isOn: Bool) {
+        core.preferences.syncLibraryOnLaunch = isOn
+        syncsLibraryOnLaunch = isOn
+    }
+
+    /// Confirms a scan someone asked for, and says so when the server wouldn't run one.
+    private func watchLibraryScans() {
+        Task { [librarySync = core.librarySync, toasts] in
+            for await result in librarySync.lastResult {
+                guard let result else { continue }
+                if !result.isSuccessful {
+                    toasts.showError("Library scan failed")
+                } else if result.wasAskedByUser {
+                    toasts.show("Library scanned", systemImage: "arrow.clockwise")
+                }
+            }
+        }
+    }
+
+    /// Media added while the app slept shows up the next time someone comes to look.
+    private func scanLibraryWhenTheAppWakes() {
+        Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification) {
+                self?.core.librarySync.syncIfDue()
+            }
+        }
     }
 }
 
