@@ -144,6 +144,7 @@ object KoelBars {
     val dockFill = BrandMesh.base.copy(alpha = 0.92f)
     val playerFill = BrandMesh.colors[5]
     val border = BorderStroke(0.5.dp, KoelColors.hairline)
-    val labelHeight = 14.dp
+    val dockHeight = 52.dp
+    val indicatorSize = 38.dp
     val indicator = CircleShape
 }

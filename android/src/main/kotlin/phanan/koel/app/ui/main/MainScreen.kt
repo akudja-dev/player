@@ -4,6 +4,7 @@ import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -184,10 +185,7 @@ fun MainScreen() {
 @Composable
 private fun TabBar() {
     FloatingBar(KoelBars.dockFill, KoelBars.dockShape, Modifier.padding(bottom = KoelBars.gap)) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(Modifier.fillMaxWidth().height(KoelBars.dockHeight)) {
             TabItem(AppTab.Home, Icons.Default.Home)
             TabItem(AppTab.Library, Icons.Default.LibraryMusic)
             TabItem(AppTab.Search, Icons.Default.Search)
@@ -195,34 +193,23 @@ private fun TabBar() {
     }
 }
 
+/**
+ * One tab: its icon alone, centered in its third of the bar. Captions would sit below some icons and
+ * push them up, so the names live in accessibility instead, where every tab reads the same way.
+ */
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.TabItem(tab: AppTab, icon: ImageVector) {
     val navigator = LocalAppModel.current.navigator
-    val brandColor = LocalBrandColor.current
     val isSelected = navigator.selectedTab == tab
-    val tint = if (isSelected) brandColor else Color.White.copy(alpha = 0.54f)
-    // iOS gives its search tab no caption: the icon is the field tapping it opens.
-    val caption = tab.title.takeIf { tab != AppTab.Search }
-    Column(
-        Modifier.weight(1f).clickable(onClickLabel = tab.title, onClick = { navigator.select(tab) }),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+    val tint = if (isSelected) LocalBrandColor.current else Color.White.copy(alpha = 0.54f)
+    Box(
+        Modifier.weight(1f).fillMaxHeight().clickable(onClickLabel = tab.title, onClick = { navigator.select(tab) }),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            if (isSelected) {
-                Box(Modifier.size(36.dp).background(KoelGlass.fill, KoelBars.indicator))
-            }
-            // A tab without a caption still needs a name: the caption would have given it one.
-            Icon(icon, contentDescription = if (caption == null) tab.title else null, tint = tint)
+        if (isSelected) {
+            Box(Modifier.size(KoelBars.indicatorSize).background(KoelGlass.fill, KoelBars.indicator))
         }
-        // The space is reserved even without a caption, so the icon-only tab lines up with the others.
-        Text(
-            caption.orEmpty(),
-            modifier = Modifier.height(KoelBars.labelHeight),
-            style = MaterialTheme.typography.labelMedium,
-            color = tint,
-            maxLines = 1,
-        )
+        Icon(icon, contentDescription = tab.title, tint = tint)
     }
 }
 

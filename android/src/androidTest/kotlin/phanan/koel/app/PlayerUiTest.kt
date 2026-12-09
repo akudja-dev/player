@@ -168,7 +168,7 @@ class PlayerUiTest {
     @Test
     fun serversWithoutFoldersShowNoFolderBrowserInTheLibrary() {
         openLibrary("Songs")
-        compose.onNodeWithText("Library").performClick()
+        compose.onNodeWithContentDescription("Library").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Downloaded"), 5_000)
 
         compose.onNodeWithText("Media Browser").assertDoesNotExist()
@@ -316,7 +316,7 @@ class PlayerUiTest {
 
     @Test
     fun albumsCanBeListed() {
-        compose.onNodeWithText("Library").performClick()
+        compose.onNodeWithContentDescription("Library").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Albums"), 5_000)
         compose.onNodeWithText("Albums").performClick()
         compose.waitUntilAtLeastOneExists(hasText(MockKoelServer.ALBUM_NAME), 15_000)
@@ -331,7 +331,7 @@ class PlayerUiTest {
 
     @Test
     fun theLibraryShowsTheMostPlayedSongs() {
-        compose.onNodeWithText("Library").performClick()
+        compose.onNodeWithContentDescription("Library").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Recently added"), 10_000)
         val list = compose.onAllNodes(hasScrollToNodeAction).onLast()
 
@@ -342,7 +342,7 @@ class PlayerUiTest {
 
     @Test
     fun podcastsListTheNewEpisodesFirstThenAllPodcastsInLine() {
-        compose.onNodeWithText("Library").performClick()
+        compose.onNodeWithContentDescription("Library").performClick()
         compose.onNodeWithText("Podcasts").performClick()
 
         compose.waitUntilAtLeastOneExists(hasText("New Episodes"), 10_000)
@@ -357,7 +357,7 @@ class PlayerUiTest {
 
     @Test
     fun theLibrarysRadioCanAddAStation() {
-        compose.onNodeWithText("Library").performClick()
+        compose.onNodeWithContentDescription("Library").performClick()
         compose.onNodeWithText("Radio").performClick()
         compose.onNodeWithContentDescription("New Station").performClick()
 
@@ -368,7 +368,7 @@ class PlayerUiTest {
     fun aUserWhoCannotManageRadioCannotAddAStation() {
         server.canManageRadioStations = false
         runBlocking(Dispatchers.Main) { app.core.auth.fetchCurrentUser() }
-        compose.onNodeWithText("Library").performClick()
+        compose.onNodeWithContentDescription("Library").performClick()
         compose.onNodeWithText("Radio").performClick()
         compose.waitUntilAtLeastOneExists(hasText("No radio stations"), 10_000)
 
@@ -403,7 +403,7 @@ class PlayerUiTest {
 
     @Test
     fun theAlbumScreenMenuOffersWhatTheAlbumLongPressMenuDoes() {
-        compose.onNodeWithText("Library").performClick()
+        compose.onNodeWithContentDescription("Library").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Recently added"), 10_000)
         compose.onAllNodes(hasScrollToNodeAction).onLast().performScrollToNode(hasText(MockKoelServer.ALBUM_NAME))
         val longPressMenu = longPressMenuLabels(MockKoelServer.ALBUM_NAME)
@@ -792,7 +792,7 @@ class PlayerUiTest {
 
     @Test
     fun aPlaylistThatNoLongerExistsLeavesItsScreen() {
-        compose.onNodeWithText("Library").performClick()
+        compose.onNodeWithContentDescription("Library").performClick()
         runBlocking(Dispatchers.Main) { app.navigator.push(Route.Playlist("deleted-playlist")) }
 
         compose.waitUntil(10_000) { app.navigator.stack(AppTab.Library).last() == Route.Library }
@@ -1011,7 +1011,7 @@ class PlayerUiTest {
     @Suppress("DEPRECATION")
     @Test
     fun editFromAnAlbumsLongPressMenuOpensTheEditSheet() {
-        compose.onNodeWithText("Library").performClick()
+        compose.onNodeWithContentDescription("Library").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Recently added"), 10_000)
         compose.onAllNodes(hasScrollToNodeAction).onLast().performScrollToNode(hasText(MockKoelServer.ALBUM_NAME))
 
@@ -1141,7 +1141,7 @@ class PlayerUiTest {
         goBack()
         compose.onNodeWithContentDescription("Search").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Home").performClick()
+        compose.onNodeWithContentDescription("Home").performClick()
         compose.waitForIdle()
         scenario.recreate()
         compose.waitUntilAtLeastOneExists(hasContentDescription("Recently Played"), 10_000)
@@ -1156,7 +1156,7 @@ class PlayerUiTest {
         compose.onNode(hasSetTextAction()).performTextInput("song")
         compose.waitUntilAtLeastOneExists(hasText(MockKoelServer.SONG_TITLES[0]), 10_000)
 
-        compose.onNodeWithText("Home").performClick()
+        compose.onNodeWithContentDescription("Home").performClick()
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Search").performClick()
         compose.waitForIdle()
@@ -1264,7 +1264,7 @@ class PlayerUiTest {
     }
 
     private fun openAlbum() {
-        compose.onNodeWithText("Library").performClick()
+        compose.onNodeWithContentDescription("Library").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Recently added"), 10_000)
         compose.onAllNodes(hasScrollToNodeAction).onLast().performScrollToNode(hasText(MockKoelServer.ALBUM_NAME))
         compose.onNodeWithText(MockKoelServer.ALBUM_NAME).performClick()
@@ -1360,7 +1360,7 @@ class PlayerUiTest {
     }
 
     private fun openLibrary(destination: String) {
-        compose.onNodeWithText("Library").performClick()
+        compose.onNodeWithContentDescription("Library").performClick()
         compose.waitUntilAtLeastOneExists(hasText(destination), 5_000)
         compose.onNodeWithText(destination).performClick()
     }
@@ -1408,7 +1408,7 @@ class PlayerUiTest {
     }
 
     private fun openSongs() {
-        compose.onNodeWithText("Library").performClick()
+        compose.onNodeWithContentDescription("Library").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Songs"), 5_000)
         compose.onNodeWithText("Songs").performClick()
         compose.waitUntilAtLeastOneExists(hasText(MockKoelServer.SONG_TITLES[1]), 15_000)
