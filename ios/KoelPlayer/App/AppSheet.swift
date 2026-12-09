@@ -44,6 +44,13 @@ private struct AppSheetPresenter: ViewModifier {
                 PlaybackSettingsSheet(settings: app.core.playbackSettings)
             }
         }
+        .destructiveConfirmation(
+            "Delete from library?",
+            item: pendingSongDeletion,
+            actionLabel: "Delete",
+            message: { "Delete \"\($0.title)\" from the server, file included? This cannot be undone." },
+            action: { PlayableActions(app: app).deleteFromLibrary($0) }
+        )
     }
 
     private var sheet: Binding<AppSheet?> {
@@ -51,6 +58,14 @@ private struct AppSheetPresenter: ViewModifier {
             isFrontmost ? app.sheet : nil
         } set: { newValue in
             app.sheet = newValue
+        }
+    }
+
+    private var pendingSongDeletion: Binding<Song?> {
+        Binding {
+            isFrontmost ? app.pendingSongDeletion : nil
+        } set: { newValue in
+            app.pendingSongDeletion = newValue
         }
     }
 }

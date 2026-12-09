@@ -66,4 +66,18 @@ struct PlayableActions {
             }
         }
     }
+
+    /// Servers take the file along with the record, so the menu asks before this runs.
+    func deleteFromLibrary(_ song: Song) {
+        Task {
+            do {
+                try await app.core.playables.deleteFromLibrary(songs: [song])
+                if app.player.isQueued(song) { app.player.removeFromQueue(song) }
+                if app.isDownloaded(song) { app.core.downloads.remove(playable: song) }
+                app.toasts.show("Deleted", message: "Removed from the library.", systemImage: "trash")
+            } catch {
+                app.toasts.showError(message: "Could not delete the song.")
+            }
+        }
+    }
 }

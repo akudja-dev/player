@@ -20,7 +20,7 @@ struct PlayableMenu: View {
                 }
             }
 
-            Button("Details", systemImage: "text.quote") {
+            Button("Details", systemImage: "info.circle") {
                 app.sheet = .details(playable)
             }
 
@@ -58,6 +58,13 @@ struct PlayableMenu: View {
             if app.serverActions.offersLibraryChanges {
                 Button("Add to a Playlist…", systemImage: "text.badge.plus") {
                     app.sheet = .addToPlaylist([playable])
+                }
+            }
+
+            if let song = playable as? Song,
+               app.serverActions.offersDelete(song: song, canManageSongs: app.core.auth.currentUser.value?.canManageSongs == true) {
+                Button("Delete from library", systemImage: "trash", role: .destructive) {
+                    app.pendingSongDeletion = song
                 }
             }
         }

@@ -25,6 +25,8 @@ final class AppModel {
     var syncsLibraryOnLaunch = true
     var sheet: AppSheet?
     var isNowPlayingPresented = false
+    /// The song whose deletion has to be confirmed: any menu sets it, the screen in front asks.
+    var pendingSongDeletion: Song?
     @ObservationIgnored private let mediaControls: SystemMediaControls
     @ObservationIgnored private let widgets: WidgetPublisher
     @ObservationIgnored private let launchSteps: PhoneLaunchSteps
@@ -119,6 +121,7 @@ final class AppModel {
         navigator.reset()
         sheet = nil
         isNowPlayingPresented = false
+        pendingSongDeletion = nil
     }
 
     /// Now Playing covers the tabs, so it closes for the pushed screen to show.
