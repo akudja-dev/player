@@ -5,6 +5,7 @@ import phanan.koel.shared.models.Artist
 import phanan.koel.shared.models.Permissions
 import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.models.RadioStation
+import phanan.koel.shared.models.Song
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -15,6 +16,7 @@ class ServerActionsTest {
     private val artist = Artist("artist-1", "Artist", permissions = allowed)
     private val playlist = Playlist("playlist-1", "Playlist", permissions = allowed)
     private val station = RadioStation("station-1", "Station", "https://radio.test", permissions = allowed)
+    private val song = Song("song-1", "Song")
 
     @Test
     fun onlineOffersWhatThePermissionsAllow() {
@@ -26,6 +28,7 @@ class ServerActionsTest {
         assertTrue(actions.offersEdit(station))
         assertTrue(actions.offersDelete(playlist))
         assertTrue(actions.offersDelete(station))
+        assertTrue(actions.offersDelete(song, canManageSongs = true))
         assertTrue(actions.offersGoToArtist(album))
         assertTrue(actions.offersLibraryChanges)
         assertTrue(actions.offersServerLookups)
@@ -38,6 +41,7 @@ class ServerActionsTest {
         assertFalse(actions.offersEdit(album.copy(permissions = Permissions())))
         assertFalse(actions.offersDelete(playlist.copy(permissions = Permissions(edit = true))))
         assertFalse(actions.offersGoToArtist(album.copy(artistName = "Various Artists")))
+        assertFalse(actions.offersDelete(song, canManageSongs = false))
     }
 
     @Test
@@ -50,6 +54,7 @@ class ServerActionsTest {
         assertFalse(actions.offersEdit(station))
         assertFalse(actions.offersDelete(playlist))
         assertFalse(actions.offersDelete(station))
+        assertFalse(actions.offersDelete(song, canManageSongs = true))
         assertFalse(actions.offersGoToArtist(album))
         assertFalse(actions.offersLibraryChanges)
         assertFalse(actions.offersServerLookups)

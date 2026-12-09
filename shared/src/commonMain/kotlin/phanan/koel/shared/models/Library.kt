@@ -122,9 +122,13 @@ data class User(
     val abilities: List<String> = emptyList(),
 ) {
     val canManageRadioStations: Boolean get() = MANAGE_RADIO_STATIONS in abilities
+
+    /** Whether this user may delete songs, which takes the file off the server too. */
+    val canManageSongs: Boolean get() = MANAGE_SONGS in abilities
 }
 
 private const val MANAGE_RADIO_STATIONS = "manage radio stations"
+private const val MANAGE_SONGS = "manage songs"
 
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable

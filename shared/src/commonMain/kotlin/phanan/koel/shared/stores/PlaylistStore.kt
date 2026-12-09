@@ -93,8 +93,4 @@ class PlaylistStore internal constructor(
 
     private fun requireStandard(playlist: Playlist) =
         require(!playlist.isSmart) { "Smart playlists can't be changed by hand." }
-
-    private fun songsBody(playables: List<Playable>) = buildJsonObject {
-        put("songs", JsonArray(playables.map { JsonPrimitive(it.id) }))
-    }
 }

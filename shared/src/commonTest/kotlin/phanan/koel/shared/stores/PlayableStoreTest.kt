@@ -6,8 +6,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
 import phanan.koel.shared.api.ApiClient
 import phanan.koel.shared.models.PlayableSortField
+import phanan.koel.shared.models.Song
 import phanan.koel.shared.models.SortOrder
 import phanan.koel.shared.models.filtered
 import phanan.koel.shared.models.sorted
@@ -17,6 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -44,6 +48,30 @@ class PlayableStoreTest {
 
         store.loadMoreSongs()
         assertEquals(2, h.requestsTo(HttpMethod.Get, "songs").size)
+    }
+
+    @Test
+    fun deletingSongsAsksTheServerAndDropsThemEverywhere() = runTest(UnconfinedTestDispatcher()) {
+        val store = store()
+        h.on(HttpMethod.Get, "songs?page=1&sort=title&order=asc") {
+            Fixtures.page(listOf(Fixtures.song("s1"), Fixtures.song("s2"))).toString()
+        }
+        h.on(HttpMethod.Delete, "songs", status = 204) { "" }
+        store.loadMoreSongs()
+
+        store.deleteFromLibrary(listOf(store.byId("s1")!! as Song))
+
+        assertEquals(listOf("s2"), store.songs.value.map { it.id })
+        assertNull(store.byId("s1"))
+        assertEquals(listOf("s1"), h.requestsTo(HttpMethod.Delete, "songs").single().json
+            .getValue("songs").jsonArray.map { it.jsonPrimitive.content })
+    }
+
+    @Test
+    fun deletingNothingSendsNoRequest() = runTest(UnconfinedTestDispatcher()) {
+        store().deleteFromLibrary(emptyList())
+
+        assertTrue(h.requests.isEmpty())
     }
 
     @Test

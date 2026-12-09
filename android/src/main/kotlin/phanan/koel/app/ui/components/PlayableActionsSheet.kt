@@ -19,14 +19,18 @@ import androidx.compose.material.icons.filled.HeartBroken
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.RemoveCircleOutline
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.ArrowCircleDown
-import androidx.compose.material.icons.outlined.FormatQuote
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -40,6 +44,7 @@ import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Playable
+import phanan.koel.shared.models.Song
 
 /**
  * The long-press and "…" menu for a song or episode, laid out like the iOS context menu: a compact
@@ -50,11 +55,20 @@ fun PlayableActionsSheet(playable: Playable, onDismiss: () -> Unit) {
     val app = LocalAppModel.current
     val actions = app.actions
     val state by app.core.player.state.collectAsStateWithLifecycle()
+    val user by app.core.auth.currentUser.collectAsStateWithLifecycle()
     val downloaded by app.core.downloads.downloadedIds.collectAsStateWithLifecycle()
     val downloading by app.core.downloads.downloading.collectAsStateWithLifecycle()
     val isCurrent = state.current?.id == playable.id
     val isQueued = state.queue.any { it.id == playable.id }
     val serverActions = app.serverActions
+    val song = playable as? Song
+    val canDeleteSong = song != null && serverActions.offersDelete(song, canManageSongs = user?.canManageSongs == true)
+    var isConfirmingDeletion by remember { mutableStateOf(false) }
+
+    if (isConfirmingDeletion && song != null) {
+        SongDeletion(song, onDismiss) { actions.deleteFromLibrary(song) }
+        return
+    }
 
     fun run(action: () -> Unit) {
         onDismiss()
@@ -86,6 +100,11 @@ fun PlayableActionsSheet(playable: Playable, onDismiss: () -> Unit) {
                 app.sheet = AppSheet.AddToPlaylist(listOf(playable))
             })
         }
+        if (canDeleteSong) {
+            add(MenuAction("Delete from library", Icons.Default.Delete, isDestructive = true, startsSection = true, opensFollowUp = true) {
+                isConfirmingDeletion = true
+            })
+        }
     }
 
     ActionsSheet(
@@ -99,7 +118,7 @@ fun PlayableActionsSheet(playable: Playable, onDismiss: () -> Unit) {
                         if (playable.favorite) Icons.Default.HeartBroken else Icons.Default.FavoriteBorder,
                     ) { run { actions.toggleFavorite(playable) } }
                 }
-                QuickAction("Details", Icons.Outlined.FormatQuote) { run { app.sheet = AppSheet.Details(playable) } }
+                QuickAction("Details", Icons.Outlined.Info) { run { app.sheet = AppSheet.Details(playable) } }
                 if (playable.id in downloaded) {
                     QuickAction("Remove Download", Icons.Outlined.RemoveCircleOutline, isDestructive = true) { run { actions.removeDownload(playable) } }
                 } else if (serverActions.offersServerLookups) {
@@ -112,6 +131,18 @@ fun PlayableActionsSheet(playable: Playable, onDismiss: () -> Unit) {
     ) {
         PreviewCard(playable.artworkUrl, playable.title, "${playable.subtitle} • ${playable.collectionName}")
     }
+}
+
+/** The song menu warns that the file goes with it, since servers delete both. */
+@Composable
+fun SongDeletion(song: Song, onDismiss: () -> Unit, onDelete: () -> Unit) {
+    ConfirmDialog(
+        title = "Delete from library?",
+        message = "Delete “${song.title}” from the server, file included? This cannot be undone.",
+        confirmLabel = "Delete",
+        onDismiss = onDismiss,
+        onConfirm = onDelete,
+    )
 }
 
 /** The compact card on top of a long-press menu: cover on the left, title and subtitle beside it. */

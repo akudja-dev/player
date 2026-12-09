@@ -4,6 +4,7 @@ import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.Artist
 import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.models.RadioStation
+import phanan.koel.shared.models.Song
 
 /** Which server-backed actions the menus and swipes offer. Offline, they are hidden rather than left to fail. */
 class ServerActions(private val isOffline: Boolean) {
@@ -25,6 +26,9 @@ class ServerActions(private val isOffline: Boolean) {
     fun offersDelete(playlist: Playlist): Boolean = playlist.canDelete && !isOffline
 
     fun offersDelete(station: RadioStation): Boolean = station.canDelete && !isOffline
+
+    /** Deleting a song takes its file off the server too, so only users who manage songs may ask for it. */
+    fun offersDelete(song: Song, canManageSongs: Boolean): Boolean = canManageSongs && !isOffline
 
     fun offersGoToArtist(album: Album): Boolean = album.hasBrowsableArtist && !isOffline
 }

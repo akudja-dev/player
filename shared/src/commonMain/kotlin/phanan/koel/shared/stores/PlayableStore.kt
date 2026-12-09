@@ -128,6 +128,18 @@ class PlayableStore internal constructor(private val api: ApiClient) : Resettabl
 
     internal fun sync(playables: List<Playable>): List<Playable> = vault.sync(playables)
 
+    /**
+     * Deletes songs from the server's library. Servers answer once the records are gone and take the
+     * files with them, so this is the one destructive call the app makes; lists read through the
+     * vault, so the songs vanish everywhere as soon as the vault drops them.
+     */
+    @Throws(Exception::class)
+    suspend fun deleteFromLibrary(songs: List<Song>): Unit = onMain {
+        if (songs.isEmpty()) return@onMain
+        api.delete("songs", songsBody(songs))
+        songs.forEach { vault.remove(it.id) }
+    }
+
     internal fun update(id: String, transform: (Playable) -> Playable): Playable? = vault.update(id, transform)
 
     internal fun addToPlaylistCollection(playlistId: String, playables: List<Playable>) =

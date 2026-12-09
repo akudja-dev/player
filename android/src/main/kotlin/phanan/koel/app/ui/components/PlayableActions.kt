@@ -5,6 +5,7 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.PlaylistRemove
 import androidx.compose.material.icons.filled.ArrowCircleDown
 import androidx.compose.material.icons.filled.ArrowCircleRight
+import androidx.compose.material.icons.filled.Delete
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import phanan.koel.app.AppModel
@@ -12,6 +13,7 @@ import phanan.koel.app.ui.main.Route
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.PlayableLink
 import phanan.koel.shared.models.Playlist
+import phanan.koel.shared.models.Song
 
 /** What the menus and swipes do with a song or an episode. */
 class PlayableActions(private val app: AppModel) {
@@ -82,6 +84,20 @@ class PlayableActions(private val app: AppModel) {
     }
 
     fun removeDownload(playable: Playable) = app.core.downloads.remove(playable)
+
+    /**
+     * Deletes the song from the server, which takes its file along with it: the sheet asks first.
+     * Whatever the app kept of it goes too, so nothing lists or plays a song that isn't there.
+     */
+    fun deleteFromLibrary(song: Song) {
+        scope.launch {
+            runCatching { app.core.playables.deleteFromLibrary(listOf(song)) }.onSuccess {
+                if (app.core.player.state.value.queue.any { it.id == song.id }) player.removeFromQueue(song)
+                if (song.id in app.core.downloads.downloadedIds.value) removeDownload(song)
+                app.messages.show("Deleted", "Removed from the library.", Icons.Default.Delete)
+            }.onFailure { app.messages.showError(message = "Could not delete the song.") }
+        }
+    }
 
     fun goTo(link: PlayableLink) {
         app.navigator.push(
