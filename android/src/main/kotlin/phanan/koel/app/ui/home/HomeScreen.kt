@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.outlined.DownloadForOffline
+import androidx.compose.material.icons.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
@@ -44,6 +45,7 @@ import phanan.koel.app.ui.components.SectionSpacing
 import phanan.koel.app.ui.components.PlayableRow
 import phanan.koel.app.ui.components.rememberLoading
 import phanan.koel.app.ui.components.ScreenBottomPadding
+import phanan.koel.app.ui.components.ToggleMenuItem
 import phanan.koel.app.ui.library.RemoveAllDownloadsConfirmation
 import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.KoelColors
@@ -113,15 +115,19 @@ private fun BlockShelf(block: HomeBlock, items: HomeBlockItems) {
     }
 }
 
-/** The avatar on Home: who is logged in, Playback Settings, Remove All Downloads and Log out. */
+/** The avatar on Home: who is logged in, the media scan, Playback Settings, Remove All Downloads and Log out. */
 @Composable
 private fun ProfileMenu() {
     val app = LocalAppModel.current
     val user by app.core.auth.currentUser.collectAsStateWithLifecycle()
     val downloaded by app.core.downloads.downloadedIds.collectAsStateWithLifecycle()
+    val serverInfo by app.core.session.serverInfo.collectAsStateWithLifecycle()
+    val isScanning by app.core.librarySync.syncing.collectAsStateWithLifecycle()
     var isOpen by rememberSaveable { mutableStateOf(false) }
     var isConfirmingLogOut by rememberSaveable { mutableStateOf(false) }
     var isConfirmingRemoveDownloads by rememberSaveable { mutableStateOf(false) }
+    // Only a server that names its media folder to this user can be asked to scan it.
+    val canScan = serverInfo?.mediaPath != null && !app.isOffline
 
     Box {
         IconButton(onClick = { isOpen = true }) {
@@ -143,6 +149,27 @@ private fun ProfileMenu() {
             MenuItems(
                 listOf(
                     MenuAction(PlaybackSettingsEntry.LABEL, PlaybackSettingsEntry.icon) { app.sheet = AppSheet.PlaybackSettings },
+                ),
+            ) { isOpen = false }
+            if (canScan) {
+                HorizontalDivider(color = KoelColors.hairline)
+                MenuItems(
+                    listOf(
+                        MenuAction(
+                            if (isScanning) "Scanning media library…" else "Scan media library",
+                            Icons.Outlined.ManageSearch,
+                            isEnabled = !isScanning,
+                        ) { app.core.librarySync.syncNow() },
+                    ),
+                ) {}
+                ToggleMenuItem(
+                    "Sync on launch",
+                    isOn = app.syncsLibraryOnLaunch,
+                    onToggle = { app.syncsLibraryOnLaunch = it },
+                )
+            }
+            MenuItems(
+                listOf(
                     MenuAction("Remove all downloads", Icons.Outlined.DownloadForOffline, isDestructive = true, isEnabled = downloaded.isNotEmpty(), startsSection = true) {
                         isConfirmingRemoveDownloads = true
                     },

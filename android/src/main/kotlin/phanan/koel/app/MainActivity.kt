@@ -49,6 +49,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         sessionConnection = PlaybackService.connect(this)
+        (application as KoelApplication).app.syncLibraryIfNeeded()
     }
 
     override fun onStop() {

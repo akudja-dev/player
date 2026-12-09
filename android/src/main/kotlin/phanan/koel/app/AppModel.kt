@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -66,6 +69,16 @@ class AppModel(private val context: Context) {
 
     var sheet by mutableStateOf<AppSheet?>(null)
     var isNowPlayingShown by mutableStateOf(false)
+
+    private val syncsLibraryOnLaunchState = mutableStateOf(core.preferences.syncLibraryOnLaunch)
+
+    /** Whether the app has the server look for media the library is missing each time it comes up. */
+    var syncsLibraryOnLaunch: Boolean
+        get() = syncsLibraryOnLaunchState.value
+        set(value) {
+            core.preferences.syncLibraryOnLaunch = value
+            syncsLibraryOnLaunchState.value = value
+        }
 
     /** Waits here until the main screen is up to carry it out. */
     var pendingLaunch by mutableStateOf<LaunchAction.Request?>(null)
@@ -127,6 +140,14 @@ class AppModel(private val context: Context) {
                 }
         }
         scope.launch { keepWidgetsCurrent() }
+        scope.launch {
+            core.librarySync.lastResult.filterNotNull().collect { result ->
+                when {
+                    !result.isSuccessful -> messages.showError("Library scan failed")
+                    result.wasAskedByUser -> messages.show("Library scanned", icon = Icons.Default.Refresh)
+                }
+            }
+        }
         scope.launch { phase.collect { core.isOffline = playsDownloadsOnly } }
         scope.launch {
             core.player.state
@@ -160,6 +181,9 @@ class AppModel(private val context: Context) {
     suspend fun loadData() = appLaunch.loadData()
 
     suspend fun launchWithoutScreen() = appLaunch.launchWithoutScreen()
+
+    /** Has the server look for media the library is missing, when the setting and the wait since the last scan allow it. */
+    fun syncLibraryIfNeeded() = core.librarySync.syncIfDue()
 
     fun didLogIn() = appLaunch.didLogIn()
 

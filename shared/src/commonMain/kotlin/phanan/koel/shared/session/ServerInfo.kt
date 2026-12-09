@@ -14,6 +14,8 @@ data class ServerInfo(
     val koelPlus: Boolean = false,
     val usesMediaBrowser: Boolean = false,
     val usesMoodMixes: Boolean = false,
+    /** The folder the server scans. Only users who manage settings are told it, so null usually means "not you". */
+    val mediaPath: String? = null,
 ) {
     fun supports(feature: Feature): Boolean = version >= feature.minimumVersion
 }
@@ -28,6 +30,7 @@ internal data class ServerInfoPayload(
     @SerialName("koel_plus") val koelPlus: KoelPlusPayload? = null,
     @SerialName("uses_media_browser") @Serializable(FlexibleBooleanSerializer::class) val usesMediaBrowser: Boolean = false,
     @SerialName("uses_mood_mixes") @Serializable(FlexibleBooleanSerializer::class) val usesMoodMixes: Boolean = false,
+    @SerialName("settings") val settings: SettingsPayload? = null,
 ) {
     fun toServerInfo() = ServerInfo(
         version = SemanticVersion.parse(currentVersion),
@@ -37,8 +40,13 @@ internal data class ServerInfoPayload(
         koelPlus = koelPlus?.active ?: false,
         usesMediaBrowser = usesMediaBrowser,
         usesMoodMixes = usesMoodMixes,
+        mediaPath = settings?.mediaPath?.takeIf { it.isNotBlank() },
     )
 }
+
+/** The install-wide settings, which a server sends only to the users who manage them. */
+@Serializable
+internal data class SettingsPayload(@SerialName("media_path") val mediaPath: String? = null)
 
 @Serializable
 internal data class KoelPlusPayload(@Serializable(FlexibleBooleanSerializer::class) val active: Boolean = false)

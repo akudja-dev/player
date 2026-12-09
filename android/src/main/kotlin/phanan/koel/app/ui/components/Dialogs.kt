@@ -199,12 +199,18 @@ fun ToggleRow(label: String, isOn: Boolean, onChange: (Boolean) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, modifier = Modifier.weight(1f))
-        Switch(
-            checked = isOn,
-            onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = KoelColors.highlight, checkedThumbColor = Color.White),
-        )
+        KoelSwitch(isOn, onChange)
     }
+}
+
+/** The app's switch look, shared by the rows and the menu items that flip a setting. */
+@Composable
+fun KoelSwitch(isOn: Boolean, onChange: (Boolean) -> Unit) {
+    Switch(
+        checked = isOn,
+        onCheckedChange = onChange,
+        colors = SwitchDefaults.colors(checkedTrackColor = KoelColors.highlight, checkedThumbColor = Color.White),
+    )
 }
 
 /** Some of a picker's options, under an optional heading. */
@@ -315,6 +321,16 @@ class MenuAction(
     val opensFollowUp: Boolean = false,
     val onClick: () -> Unit,
 )
+
+/** A menu row that flips a setting where it stands, with the switch beside the label like iOS menus do. */
+@Composable
+fun ToggleMenuItem(label: String, isOn: Boolean, onToggle: (Boolean) -> Unit) {
+    DropdownMenuItem(
+        text = { Text(label) },
+        onClick = { onToggle(!isOn) },
+        trailingIcon = { KoelSwitch(isOn, onToggle) },
+    )
+}
 
 /** The items of a menu, with their icons and section dividers. */
 @Composable

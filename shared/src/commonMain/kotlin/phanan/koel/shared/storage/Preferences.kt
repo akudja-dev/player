@@ -63,6 +63,11 @@ class Preferences(private val store: KeyValueStore) {
         get() = store.get("recentSearches")?.let { runCatching { KoelJson.decodeFromString(ListSerializer(String.serializer()), it) }.getOrNull() }.orEmpty()
         set(value) = store.set("recentSearches", value.takeIf { it.isNotEmpty() }?.let { KoelJson.encodeToString(ListSerializer(String.serializer()), it) })
 
+    /** Whether the app has the server look for media the library is missing, every time it comes up. */
+    var syncLibraryOnLaunch: Boolean
+        get() = store.get("syncLibraryOnLaunch")?.toBooleanStrictOrNull() ?: true
+        set(value) = store.set("syncLibraryOnLaunch", value.toString())
+
     /** The email the Flutter app filed downloads under, until they're moved to the email the server confirms. */
     internal var flutterDownloadsEmail: String?
         get() = store.get("flutterDownloadsEmail")

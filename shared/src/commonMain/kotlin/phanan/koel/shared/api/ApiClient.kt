@@ -80,6 +80,10 @@ class ApiClient(
 
     suspend fun put(path: String, body: JsonElement = EMPTY_BODY): JsonElement = request(HttpMethod.Put, path, body)
 
+    /** For the few calls the server takes minutes to answer, which [timeout] then allows for. */
+    internal suspend fun put(path: String, body: JsonElement, timeout: Duration): JsonElement =
+        request(HttpMethod.Put, path, body, timeoutOverride = timeout)
+
     suspend fun patch(path: String, body: JsonElement = EMPTY_BODY): JsonElement = request(HttpMethod.Patch, path, body)
 
     suspend fun delete(path: String, body: JsonElement = EMPTY_BODY): JsonElement = request(HttpMethod.Delete, path, body)

@@ -31,6 +31,7 @@ import phanan.koel.shared.stores.DownloadStore
 import phanan.koel.shared.stores.DownloadSyncStore
 import phanan.koel.shared.stores.FavoriteStore
 import phanan.koel.shared.stores.GenreStore
+import phanan.koel.shared.stores.LibrarySyncStore
 import phanan.koel.shared.stores.MediaBrowserStore
 import phanan.koel.shared.stores.MoodMixStore
 import phanan.koel.shared.stores.MediaInfoStore
@@ -85,6 +86,7 @@ class KoelCore internal constructor(
     val search = SearchStore(api, playables, albums, artists, podcasts, radioStations, preferences).clearedOnLogout()
     val downloads = DownloadStore(api, playables, session, preferences, documentsPath, scope).clearedOnLogout()
     val downloadSync = DownloadSyncStore(api, downloads, playables, scope).clearedOnLogout()
+    val librarySync = LibrarySyncStore(api, session, preferences, scope, { isOffline }, ::refreshLibrary).clearedOnLogout()
     val playbackSettings = PlaybackSettingsStore(api, preferences, scope).clearedOnLogout()
 
     /** Set by the app while it runs without a server connection, so nothing waits on the network in vain. */
@@ -144,6 +146,16 @@ class KoelCore internal constructor(
         }
 
         downloadSync.syncAfterDelay()
+        librarySync.syncIfDue()
+    }
+
+    /** Brings in what the scan just found, so the screens list it without another pull to refresh. */
+    private suspend fun refreshLibrary() {
+        playables.refreshSongs()
+        albums.refresh()
+        artists.refresh()
+        genres.fetch()
+        overview.refresh()
     }
 
     @Throws(Exception::class)
