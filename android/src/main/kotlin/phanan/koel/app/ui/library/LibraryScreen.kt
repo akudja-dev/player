@@ -48,6 +48,7 @@ import phanan.koel.app.ui.components.SectionTitle
 import phanan.koel.app.ui.components.ScreenScaffold
 import phanan.koel.app.ui.components.rowDivider
 import phanan.koel.app.ui.components.ScreenBottomPadding
+import phanan.koel.app.ui.main.AppTab
 import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.LocalBrandColor
 import phanan.koel.app.ui.theme.KoelType
@@ -97,7 +98,7 @@ fun LibraryScreen() {
         if (!app.isOffline && recentlyAddedAlbums.isEmpty()) runCatching { app.core.overview.refresh() }
     }
 
-    ScreenScaffold(title = "Library") { padding ->
+    ScreenScaffold(title = AppTab.Library.title) { padding ->
         LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = ScreenBottomPadding)) {
             items(destinations, key = { it.name }) { destination ->
                 Row(

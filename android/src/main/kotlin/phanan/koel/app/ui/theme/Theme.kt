@@ -131,3 +131,19 @@ object KoelGlass {
     val fill = Color.White.copy(alpha = 0.12f)
     val border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.2f))
 }
+
+/**
+ * The two floating bars at the bottom of the screen. iOS insets its tab bar and its mini player from
+ * the screen edges and gives each a rounded, hairline-edged surface, so both take their measures here.
+ */
+object KoelBars {
+    val horizontalInset = 12.dp
+    val gap = 8.dp
+    val dockShape = RoundedCornerShape(30.dp)
+    val playerShape = RoundedCornerShape(16.dp)
+    val dockFill = BrandMesh.base.copy(alpha = 0.92f)
+    val playerFill = BrandMesh.colors[5]
+    val border = BorderStroke(0.5.dp, KoelColors.hairline)
+    val labelHeight = 14.dp
+    val indicator = CircleShape
+}

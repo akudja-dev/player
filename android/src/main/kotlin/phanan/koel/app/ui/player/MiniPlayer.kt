@@ -30,8 +30,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.ArtworkWithOverlay
+import phanan.koel.app.ui.components.FloatingBar
 import phanan.koel.app.ui.components.PlayPauseIcon
 import phanan.koel.app.ui.components.RowLayout
+import phanan.koel.app.ui.theme.KoelBars
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.player.PlaybackState
@@ -39,12 +41,12 @@ import phanan.koel.shared.player.PlaybackState
 private val ArtworkSize = 30.dp
 
 /**
- * Part of the dock while something is playing; tapping it opens Now Playing. Like iOS's accessory it
- * shares the dock's surface rather than floating above it, and drops its skip button when the dock
- * has slid away ([isCompact]) and there is less room to spare.
+ * The mini player, in its own floating card above the dock like iOS's tab bar accessory: a rounded,
+ * hairline-edged, brand-purple surface. Tapping it opens Now Playing, and while the dock has slid
+ * away ([isCompact]) there is no room to spare, so the skip button drops out.
  */
 @Composable
-fun MiniPlayer(isCompact: Boolean = false, onOpen: () -> Unit) {
+fun MiniPlayer(isCompact: Boolean = false, modifier: Modifier = Modifier, onOpen: () -> Unit) {
     val app = LocalAppModel.current
     val state by app.core.player.state.collectAsStateWithLifecycle()
     val station = state.radioStation
@@ -57,31 +59,33 @@ fun MiniPlayer(isCompact: Boolean = false, onOpen: () -> Unit) {
         else -> null
     }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClickLabel = "Open Now Playing", onClick = onOpen)
-            .padding(horizontal = 12.dp, vertical = if (isCompact) 6.dp else 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        MiniArtwork(station?.logo ?: state.current?.artworkUrl, state)
-        Column(Modifier.weight(1f)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.bodyMedium.merge(KoelType.subheadline).copy(fontWeight = FontWeight.Medium),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            subtitle?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall.merge(KoelType.caption), color = KoelColors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    FloatingBar(KoelBars.playerFill, KoelBars.playerShape, modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClickLabel = "Open Now Playing", onClick = onOpen)
+                .padding(horizontal = 12.dp, vertical = if (isCompact) 6.dp else 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            MiniArtwork(station?.logo ?: state.current?.artworkUrl, state)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.bodyMedium.merge(KoelType.subheadline).copy(fontWeight = FontWeight.Medium),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                subtitle?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall.merge(KoelType.caption), color = KoelColors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
-        }
-        MiniButton(if (state.isPlaying) "Pause" else "Play", { app.core.player.togglePlayPause() }) {
-            PlayPauseIcon(state.isPlaying, size = 24.dp)
-        }
-        if (!state.isRadioMode && !isCompact) {
-            MiniButton("Next", { app.core.player.skipToNext() }) { MiniIcon(Icons.Default.FastForward) }
+            MiniButton(if (state.isPlaying) "Pause" else "Play", { app.core.player.togglePlayPause() }) {
+                PlayPauseIcon(state.isPlaying, size = 24.dp)
+            }
+            if (!state.isRadioMode && !isCompact) {
+                MiniButton("Next", { app.core.player.skipToNext() }) { MiniIcon(Icons.Default.FastForward) }
+            }
         }
     }
 }

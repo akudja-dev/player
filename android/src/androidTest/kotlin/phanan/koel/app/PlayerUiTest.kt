@@ -309,7 +309,7 @@ class PlayerUiTest {
 
     @Test
     fun pickingTheSearchTabFocusesTheSearchField() {
-        compose.onNodeWithText("Search").performClick()
+        compose.onNodeWithContentDescription("Search").performClick()
 
         compose.onNode(hasSetTextAction()).assertIsFocused()
     }
@@ -393,7 +393,7 @@ class PlayerUiTest {
 
     @Test
     fun searchingShowsSkeletonsUntilTheResultsArrive() {
-        compose.onNodeWithText("Search").performClick()
+        compose.onNodeWithContentDescription("Search").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("song")
 
         compose.onNodeWithTag(SEARCH_SKELETON_TAG).assertExists()
@@ -675,7 +675,7 @@ class PlayerUiTest {
 
     @Test
     fun searchSongResultsHaveNoQueueSwipes() {
-        compose.onNodeWithText("Search").performClick()
+        compose.onNodeWithContentDescription("Search").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("song")
         compose.waitUntilAtLeastOneExists(hasText(MockKoelServer.SONG_TITLES[0]), 10_000)
 
@@ -1139,7 +1139,7 @@ class PlayerUiTest {
 
         openRecentlyPlayed()
         goBack()
-        compose.onNodeWithText("Search").performClick()
+        compose.onNodeWithContentDescription("Search").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Home").performClick()
         compose.waitForIdle()
@@ -1152,13 +1152,13 @@ class PlayerUiTest {
 
     @Test
     fun searchResultsStayWhenComingBackToSearch() {
-        compose.onNodeWithText("Search").performClick()
+        compose.onNodeWithContentDescription("Search").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("song")
         compose.waitUntilAtLeastOneExists(hasText(MockKoelServer.SONG_TITLES[0]), 10_000)
 
         compose.onNodeWithText("Home").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Search").performClick()
+        compose.onNodeWithContentDescription("Search").performClick()
         compose.waitForIdle()
         assertSearchResultsShown()
 
@@ -1188,7 +1188,7 @@ class PlayerUiTest {
 
     @Test
     fun tappingASearchResultRemembersTheSearch() {
-        compose.onNodeWithText("Search").performClick()
+        compose.onNodeWithContentDescription("Search").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("song")
         compose.waitUntilAtLeastOneExists(hasText(MockKoelServer.SONG_TITLES[0]), 10_000)
         assertEquals(emptyList<String>(), app.core.search.recentSearches.value)
@@ -1199,7 +1199,7 @@ class PlayerUiTest {
     }
 
     private fun searchAndClear(keywords: String) {
-        compose.onNodeWithText("Search").performClick()
+        compose.onNodeWithContentDescription("Search").performClick()
         compose.onNodeWithText("Recently Searched").assertDoesNotExist()
         compose.onNode(hasSetTextAction()).performTextInput(keywords)
         compose.onNode(hasSetTextAction()).performImeAction()
@@ -1223,7 +1223,7 @@ class PlayerUiTest {
 
     @Test
     fun allSongResultsKeepTheirPlaceWhenComingBack() {
-        compose.onNodeWithText("Search").performClick()
+        compose.onNodeWithContentDescription("Search").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("song")
         compose.waitUntilAtLeastOneExists(hasText(MockKoelServer.SONG_TITLES[0]), 10_000)
         compose.onNode(hasClickLabel("Show All")).performClick()

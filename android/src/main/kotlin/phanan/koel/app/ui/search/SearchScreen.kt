@@ -50,6 +50,7 @@ import phanan.koel.app.ui.library.AlbumCard
 import phanan.koel.app.ui.library.ArtistCard
 import phanan.koel.app.ui.library.PodcastCard
 import phanan.koel.app.ui.library.RadioStationCard
+import phanan.koel.app.ui.main.AppTab
 import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelInputs
@@ -107,7 +108,7 @@ fun SearchScreen() {
         ) {
             item(key = "title") {
                 Text(
-                    "Search",
+                    AppTab.Search.title,
                     style = MaterialTheme.typography.headlineLarge.merge(KoelType.largeTitle),
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 56.dp),
                 )

@@ -9,7 +9,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import phanan.koel.shared.storage.KeyValueStore
 
-enum class AppTab { Home, Library, Search }
+/** The dock's tabs, with the one caption each is known by. */
+enum class AppTab(val title: String) {
+    Home("Home"),
+    Library("Library"),
+    Search("Search"),
+}
 
 sealed interface Route {
     data object Home : Route

@@ -47,6 +47,7 @@ import phanan.koel.app.ui.components.rememberLoading
 import phanan.koel.app.ui.components.ScreenBottomPadding
 import phanan.koel.app.ui.components.ToggleMenuItem
 import phanan.koel.app.ui.library.RemoveAllDownloadsConfirmation
+import phanan.koel.app.ui.main.AppTab
 import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.shared.ui.HomeBlock
@@ -68,7 +69,7 @@ fun HomeScreen() {
     }
 
     RefreshableListScaffold(
-        title = "Home",
+        title = AppTab.Home.title,
         loading = loading,
         isEmpty = isEmpty,
         placeholder = {

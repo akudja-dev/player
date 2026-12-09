@@ -3,13 +3,17 @@ package phanan.koel.app.ui.main
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import phanan.koel.app.ui.library.AddToPlaylistSheet
 import phanan.koel.app.ui.theme.LocalBrandColor
+import phanan.koel.app.ui.theme.KoelBars
 import phanan.koel.app.ui.theme.KoelColors
-import phanan.koel.app.ui.theme.BrandMesh
+import phanan.koel.app.ui.theme.KoelGlass
+import phanan.koel.app.ui.components.FloatingBar
 import phanan.koel.app.ui.components.GlassButton
 import phanan.koel.app.ui.components.ToastHost
 import phanan.koel.app.ui.components.ToastSpacing
@@ -20,10 +24,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import phanan.koel.app.ui.components.ProvideNowPlayingBrandColor
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -37,11 +37,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -123,10 +122,16 @@ fun MainScreen() {
             Column(
                 Modifier
                     .onSizeChanged { size -> bottomBarHeight = with(density) { size.height.toDp() } }
-                    .background(BrandMesh.base.copy(alpha = 0.92f))
-                    .drawBehind { drawLine(KoelColors.hairline, Offset.Zero, Offset(size.width, 0f), 0.5.dp.toPx()) },
+                    .navigationBarsPadding()
+                    .padding(start = KoelBars.horizontalInset, end = KoelBars.horizontalInset, top = KoelBars.gap),
             ) {
-                if (hasSomethingToShow) MiniPlayer(isCompact = app.dock.isCollapsed, onOpen = { app.isNowPlayingShown = true })
+                if (hasSomethingToShow) {
+                    MiniPlayer(
+                        isCompact = app.dock.isCollapsed,
+                        modifier = Modifier.padding(bottom = KoelBars.gap),
+                        onOpen = { app.isNowPlayingShown = true },
+                    )
+                }
                 if (isOffline) {
                     ConnectivityBanner()
                 } else {
@@ -175,34 +180,50 @@ fun MainScreen() {
     }
 }
 
-/** The tabs over the brand's darkest purple, tinted with the playing cover's color like iOS. */
+/** The tabs, in a pill inset from the screen edges like iOS's floating tab bar, tinted with the playing cover's color. */
 @Composable
 private fun TabBar() {
-    NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {
-        TabItem(AppTab.Home, "Home", Icons.Default.Home)
-        TabItem(AppTab.Library, "Library", Icons.Default.LibraryMusic)
-        // iOS gives its search tab no caption: the icon is the field tapping it opens.
-        TabItem(AppTab.Search, null, Icons.Default.Search)
+    FloatingBar(KoelBars.dockFill, KoelBars.dockShape, Modifier.padding(bottom = KoelBars.gap)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TabItem(AppTab.Home, Icons.Default.Home)
+            TabItem(AppTab.Library, Icons.Default.LibraryMusic)
+            TabItem(AppTab.Search, Icons.Default.Search)
+        }
     }
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.TabItem(tab: AppTab, label: String?, icon: ImageVector) {
+private fun androidx.compose.foundation.layout.RowScope.TabItem(tab: AppTab, icon: ImageVector) {
     val navigator = LocalAppModel.current.navigator
     val brandColor = LocalBrandColor.current
-    NavigationBarItem(
-        selected = navigator.selectedTab == tab,
-        onClick = { navigator.select(tab) },
-        icon = { Icon(icon, contentDescription = null) },
-        label = label?.let { caption -> { Text(caption) } },
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = brandColor,
-            selectedTextColor = brandColor,
-            indicatorColor = Color.Transparent,
-            unselectedIconColor = Color.White.copy(alpha = 0.54f),
-            unselectedTextColor = Color.White.copy(alpha = 0.54f),
-        ),
-    )
+    val isSelected = navigator.selectedTab == tab
+    val tint = if (isSelected) brandColor else Color.White.copy(alpha = 0.54f)
+    // iOS gives its search tab no caption: the icon is the field tapping it opens.
+    val caption = tab.title.takeIf { tab != AppTab.Search }
+    Column(
+        Modifier.weight(1f).clickable(onClickLabel = tab.title, onClick = { navigator.select(tab) }),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            if (isSelected) {
+                Box(Modifier.size(36.dp).background(KoelGlass.fill, KoelBars.indicator))
+            }
+            // A tab without a caption still needs a name: the caption would have given it one.
+            Icon(icon, contentDescription = if (caption == null) tab.title else null, tint = tint)
+        }
+        // The space is reserved even without a caption, so the icon-only tab lines up with the others.
+        Text(
+            caption.orEmpty(),
+            modifier = Modifier.height(KoelBars.labelHeight),
+            style = MaterialTheme.typography.labelMedium,
+            color = tint,
+            maxLines = 1,
+        )
+    }
 }
 
 /** Keeps what a screen loaded while another screen covers it, its tab is hidden, or the activity is recreated, until it is popped. */
@@ -254,7 +275,7 @@ private fun OfflineDownloads(modifier: Modifier) {
 private fun ConnectivityBanner() {
     val app = LocalAppModel.current
     val isRestored by app.connectionRestored.collectAsStateWithLifecycle()
-    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
         if (isRestored) {
             GlassButton("Connection restored! Tap to refresh.", onClick = app::reconnect, icon = Icons.Default.Wifi)
         } else {
