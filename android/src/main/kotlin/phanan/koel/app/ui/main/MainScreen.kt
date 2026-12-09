@@ -25,6 +25,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -105,14 +111,32 @@ fun MainScreen() {
         }
     }
 
+    // Picking another tab, or a screen inside it, starts with the dock showing again.
+    val navigatorTop = navigator.stack(navigator.selectedTab).lastOrNull()
+    LaunchedEffect(navigator.selectedTab, navigatorTop) { app.dock.expand() }
+
     ProvideNowPlayingBrandColor {
     BackHandler(enabled = !isOffline && navigator.stack(navigator.selectedTab).size > 1) { navigator.pop() }
 
     Scaffold(
         bottomBar = {
-            Column(Modifier.onSizeChanged { size -> bottomBarHeight = with(density) { size.height.toDp() } }) {
-                if (hasSomethingToShow) MiniPlayer(onOpen = { app.isNowPlayingShown = true })
-                if (isOffline) ConnectivityBanner() else TabBar()
+            Column(
+                Modifier
+                    .onSizeChanged { size -> bottomBarHeight = with(density) { size.height.toDp() } }
+                    .background(BrandMesh.base.copy(alpha = 0.92f))
+                    .drawBehind { drawLine(KoelColors.hairline, Offset.Zero, Offset(size.width, 0f), 0.5.dp.toPx()) },
+            ) {
+                if (hasSomethingToShow) MiniPlayer(isCompact = app.dock.isCollapsed, onOpen = { app.isNowPlayingShown = true })
+                if (isOffline) {
+                    ConnectivityBanner()
+                } else {
+                    // The tabs slide away as a list runs past them, leaving the mini player behind, as iOS does.
+                    AnimatedVisibility(
+                        visible = !app.dock.isCollapsed || !hasSomethingToShow,
+                        enter = slideInVertically { it } + expandVertically(expandFrom = Alignment.Top),
+                        exit = slideOutVertically { it } + shrinkVertically(shrinkTowards = Alignment.Top),
+                    ) { TabBar() }
+                }
             }
         },
     ) { padding ->
@@ -154,28 +178,23 @@ fun MainScreen() {
 /** The tabs over the brand's darkest purple, tinted with the playing cover's color like iOS. */
 @Composable
 private fun TabBar() {
-    NavigationBar(
-        containerColor = BrandMesh.base.copy(alpha = 0.92f),
-        tonalElevation = 0.dp,
-        modifier = Modifier.drawBehind {
-            drawLine(KoelColors.hairline, Offset.Zero, Offset(size.width, 0f), 0.5.dp.toPx())
-        },
-    ) {
+    NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {
         TabItem(AppTab.Home, "Home", Icons.Default.Home)
         TabItem(AppTab.Library, "Library", Icons.Default.LibraryMusic)
-        TabItem(AppTab.Search, "Search", Icons.Default.Search)
+        // iOS gives its search tab no caption: the icon is the field tapping it opens.
+        TabItem(AppTab.Search, null, Icons.Default.Search)
     }
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.TabItem(tab: AppTab, label: String, icon: ImageVector) {
+private fun androidx.compose.foundation.layout.RowScope.TabItem(tab: AppTab, label: String?, icon: ImageVector) {
     val navigator = LocalAppModel.current.navigator
     val brandColor = LocalBrandColor.current
     NavigationBarItem(
         selected = navigator.selectedTab == tab,
         onClick = { navigator.select(tab) },
         icon = { Icon(icon, contentDescription = null) },
-        label = { Text(label) },
+        label = label?.let { caption -> { Text(caption) } },
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = brandColor,
             selectedTextColor = brandColor,

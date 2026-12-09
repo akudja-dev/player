@@ -32,6 +32,7 @@ import phanan.koel.app.audio.play
 import phanan.koel.app.storage.PreferencesKeyValueStore
 import phanan.koel.app.ui.components.PlayableActions
 import phanan.koel.app.ui.library.EntityActions
+import phanan.koel.app.ui.main.DockState
 import phanan.koel.app.ui.main.Navigator
 import phanan.koel.app.widgets.NowPlayingWidget
 import phanan.koel.app.widgets.PlaybackTileService
@@ -59,6 +60,9 @@ class AppModel(private val context: Context) {
     )
 
     val navigator = Navigator(PreferencesKeyValueStore(context))
+
+    /** Whether the last list scrolled away from the dock, as iOS lets its tab bar do. */
+    val dock = DockState()
 
     init {
         SortSetting.store = PreferencesKeyValueStore(context)

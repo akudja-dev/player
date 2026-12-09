@@ -71,7 +71,7 @@ fun ScreenScaffold(
         BrandMeshHeaderBackground(scrolledDistance = { -barState.heightOffset - barState.contentOffset })
 
         Scaffold(
-            modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection).nestedScroll(app.dock.scrollListener),
             contentWindowInsets = WindowInsets(0),
             containerColor = Color.Transparent,
             topBar = {

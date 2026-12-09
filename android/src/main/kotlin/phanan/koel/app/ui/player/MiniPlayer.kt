@@ -8,14 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,20 +32,19 @@ import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.ArtworkWithOverlay
 import phanan.koel.app.ui.components.PlayPauseIcon
 import phanan.koel.app.ui.components.RowLayout
-import phanan.koel.app.ui.theme.BrandMesh
 import phanan.koel.app.ui.theme.KoelColors
-import phanan.koel.app.ui.theme.KoelPills
 import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.player.PlaybackState
 
 private val ArtworkSize = 30.dp
 
 /**
- * Above the navigation bar while something is playing; tapping it opens Now Playing. A rounded,
- * brand-purple card with a hairline edge like the Flutter app's, laid out like the iOS one.
+ * Part of the dock while something is playing; tapping it opens Now Playing. Like iOS's accessory it
+ * shares the dock's surface rather than floating above it, and drops its skip button when the dock
+ * has slid away ([isCompact]) and there is less room to spare.
  */
 @Composable
-fun MiniPlayer(onOpen: () -> Unit) {
+fun MiniPlayer(isCompact: Boolean = false, onOpen: () -> Unit) {
     val app = LocalAppModel.current
     val state by app.core.player.state.collectAsStateWithLifecycle()
     val station = state.radioStation
@@ -60,37 +57,31 @@ fun MiniPlayer(onOpen: () -> Unit) {
         else -> null
     }
 
-    Surface(
-        color = BrandMesh.colors[5],
-        shape = RoundedCornerShape(14.dp),
-        border = KoelPills.border,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp),
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = "Open Now Playing", onClick = onOpen)
+            .padding(horizontal = 12.dp, vertical = if (isCompact) 6.dp else 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier
-                .clickable(onClickLabel = "Open Now Playing", onClick = onOpen)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            MiniArtwork(station?.logo ?: state.current?.artworkUrl, state)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.bodyMedium.merge(KoelType.subheadline).copy(fontWeight = FontWeight.Medium),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                subtitle?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall.merge(KoelType.caption), color = KoelColors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+        MiniArtwork(station?.logo ?: state.current?.artworkUrl, state)
+        Column(Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyMedium.merge(KoelType.subheadline).copy(fontWeight = FontWeight.Medium),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            subtitle?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall.merge(KoelType.caption), color = KoelColors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            MiniButton(if (state.isPlaying) "Pause" else "Play", { app.core.player.togglePlayPause() }) {
-                PlayPauseIcon(state.isPlaying, size = 24.dp)
-            }
-            if (!state.isRadioMode) {
-                MiniButton("Next", { app.core.player.skipToNext() }) { MiniIcon(Icons.Default.FastForward) }
-            }
+        }
+        MiniButton(if (state.isPlaying) "Pause" else "Play", { app.core.player.togglePlayPause() }) {
+            PlayPauseIcon(state.isPlaying, size = 24.dp)
+        }
+        if (!state.isRadioMode && !isCompact) {
+            MiniButton("Next", { app.core.player.skipToNext() }) { MiniIcon(Icons.Default.FastForward) }
         }
     }
 }
