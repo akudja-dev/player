@@ -67,12 +67,11 @@ class ModelParsingTest {
 
     @Test
     fun toleratesMissingOptionalFields() {
-        val song = playable(Fixtures.song("s1").with("track" to null, "disc" to null, "year" to null, "lyrics" to null)) as Song
+        val song = playable(Fixtures.song("s1").with("track" to null, "disc" to null, "year" to null)) as Song
 
         assertEquals(0, song.track)
         assertEquals(1, song.disc)
         assertNull(song.year)
-        assertEquals("", song.lyrics)
     }
 
     @Test

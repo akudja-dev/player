@@ -1,24 +1,17 @@
 package phanan.koel.app.ui.player
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -26,49 +19,32 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phanan.koel.app.ui.LocalAppModel
+import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.ContentUnavailable
 import phanan.koel.app.ui.components.HtmlText
 import phanan.koel.app.ui.components.LoadingSpinner
-import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.RowLayout
 import phanan.koel.app.ui.components.SegmentedTabs
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Episode
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.Song
 import phanan.koel.shared.stores.AlbumInfo
-import phanan.koel.app.ui.theme.LocalBrandColor
-import phanan.koel.app.ui.theme.KoelType
-import phanan.koel.shared.util.LyricLine
-import phanan.koel.shared.util.Lyrics
 
 /**
- * Lyrics plus artist and album information for songs; the description for episodes. Opens half
+ * Artist and album information for songs; the description for episodes. Opens half
  * way up and can be pulled to full height, like the iOS sheet's medium and large sizes.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,7 +65,7 @@ fun DetailsSheet(playable: Playable, onDismiss: () -> Unit) {
     }
 }
 
-private val Panes = listOf("Lyrics", "Artist", "Album")
+private val Panes = listOf("Artist", "Album")
 
 @OptIn(ExperimentalMaterial3Api::class)
 /** The cover with the title and artist beside it, like Apple Music's sheets. */
@@ -118,73 +94,10 @@ private fun SongDetails(song: Song) {
     var pane by rememberSaveable { mutableIntStateOf(0) }
     SegmentedTabs(Panes, selectedIndex = pane, onSelect = { pane = it }, modifier = Modifier.padding(16.dp))
     when (pane) {
-        0 -> LyricsPane(song)
-        1 -> ArtistPane(song)
+        0 -> ArtistPane(song)
         else -> AlbumPane(song)
     }
 }
-
-@Composable
-private fun LyricsPane(song: Song) {
-    when {
-        song.lyrics.isBlank() -> ContentUnavailable("No lyrics available.", Icons.AutoMirrored.Outlined.Chat)
-        Lyrics.isSynced(song.lyrics) -> SyncedLyrics(song, remember(song.lyrics) { Lyrics.parseSynced(song.lyrics) })
-        else -> InfoScroll { HtmlText(song.lyrics.replace("\n", "<br>")) }
-    }
-}
-
-/** Lines light up as the song plays and the current one stays centered; tapping one jumps there. */
-@Composable
-private fun SyncedLyrics(song: Song, lines: List<LyricLine>) {
-    val app = LocalAppModel.current
-    val state by app.core.player.state.collectAsStateWithLifecycle()
-    val position by app.core.player.position.collectAsStateWithLifecycle()
-    val isCurrent = state.current?.id == song.id
-    val currentIndex = if (isCurrent) Lyrics.currentLineIndex(lines, position) else -1
-    val listState = rememberLazyListState()
-    val brandColor = LocalBrandColor.current
-
-    LaunchedEffect(currentIndex) {
-        if (currentIndex < 0) return@LaunchedEffect
-        if (listState.layoutInfo.visibleItemsInfo.none { it.index == currentIndex }) listState.scrollToItem(currentIndex)
-        val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == currentIndex } ?: return@LaunchedEffect
-        val viewportCenter = (listState.layoutInfo.viewportStartOffset + listState.layoutInfo.viewportEndOffset) / 2
-        listState.animateScrollBy((item.offset + item.size / 2 - viewportCenter).toFloat())
-    }
-
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        itemsIndexed(lines) { index, line ->
-            val look = Lyrics.lineLook(index, currentIndex)
-            val opacity by animateFloatAsState(look.opacity.toFloat(), LyricTransition, label = "lyricOpacity")
-            val blur by animateFloatAsState(look.blur.toFloat(), LyricTransition, label = "lyricBlur")
-            val scale by animateFloatAsState(look.scale.toFloat(), LyricTransition, label = "lyricScale")
-            val color by animateColorAsState(if (index == currentIndex) brandColor else Color.White, tween(450), label = "lyricColor")
-            Text(
-                line.text,
-                style = MaterialTheme.typography.titleLarge.merge(SyncedLyricStyle),
-                color = color,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(enabled = isCurrent) { app.core.player.seek(line.time) }
-                    .graphicsLayer {
-                        alpha = opacity
-                        scaleX = scale
-                        scaleY = scale
-                        transformOrigin = TransformOrigin(0f, 0.5f)
-                    }
-                    .blur(blur.dp, BlurredEdgeTreatment.Unbounded),
-            )
-        }
-    }
-}
-
-private val SyncedLyricStyle = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold)
-private val LyricTransition = tween<Float>(durationMillis = 450, easing = FastOutSlowInEasing)
 
 @Composable
 private fun ArtistPane(song: Song) {

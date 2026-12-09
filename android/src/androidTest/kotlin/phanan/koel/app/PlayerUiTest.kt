@@ -491,19 +491,19 @@ class PlayerUiTest {
     fun nowPlayingOrdersTheBottomBarLikeIos() {
         openQueue()
 
-        val order = listOf("Playback settings", "Choose Output", "Lyrics and Details")
+        val order = listOf("Playback settings", "Choose Output", "Details")
             .sortedBy { compose.onNodeWithContentDescription(it).fetchSemanticsNode().boundsInRoot.left }
-        assertEquals(listOf("Playback settings", "Choose Output", "Lyrics and Details"), order)
+        assertEquals(listOf("Playback settings", "Choose Output", "Details"), order)
     }
 
     @Test
     fun theDetailsSheetShowsTheSongOnTheLeftAndSwitchesTabs() {
         openQueue()
 
-        compose.onNodeWithContentDescription("Lyrics and Details").performClick()
+        compose.onNodeWithContentDescription("Details").performClick()
 
-        compose.waitUntilAtLeastOneExists(hasText("Lyrics"), 5_000)
-        val inSheet = hasAnyAncestor(hasAnyDescendant(hasText("Lyrics")) and hasAnyDescendant(hasText("Album")))
+        compose.waitUntilAtLeastOneExists(hasText("Artist"), 5_000)
+        val inSheet = hasAnyAncestor(hasAnyDescendant(hasText("Artist")) and hasAnyDescendant(hasText("Album")))
         val artist = compose.onNode(hasText("Test Artist") and inSheet).fetchSemanticsNode()
         val title = compose.onNode(hasText(MockKoelServer.SONG_TITLES[0]) and inSheet).fetchSemanticsNode()
         assertTrue("The title isn't above the artist", title.boundsInRoot.bottom <= artist.boundsInRoot.top)
@@ -511,7 +511,7 @@ class PlayerUiTest {
 
         compose.onNodeWithText("Album").performClick()
         compose.onNodeWithText("Album").assertIsSelected()
-        compose.onNodeWithText("Lyrics").assertIsNotSelected()
+        compose.onNodeWithText("Artist").assertIsNotSelected()
     }
 
     @Test

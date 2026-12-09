@@ -30,7 +30,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.Menu
@@ -290,7 +290,7 @@ private fun TransportButton(icon: ImageVector, label: String, onClick: () -> Uni
     }
 }
 
-/** Playback settings, the output switcher, lyrics and details, and repeat, spread across the bottom. */
+/** Playback settings, the output switcher, details, and repeat, spread across the bottom. */
 @Composable
 private fun BottomBar(state: PlaybackState) {
     val app = LocalAppModel.current
@@ -307,7 +307,7 @@ private fun BottomBar(state: PlaybackState) {
         }
         if (current != null && !state.isRadioMode) {
             IconButton(onClick = { app.sheet = AppSheet.Details(current) }) {
-                Icon(Icons.AutoMirrored.Outlined.Chat, contentDescription = "Lyrics and Details", tint = KoelColors.secondaryText)
+                Icon(Icons.Outlined.Info, contentDescription = "Details", tint = KoelColors.secondaryText)
             }
         } else {
             Spacer(Modifier.size(BottomBarButtonSize))

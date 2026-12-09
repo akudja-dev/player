@@ -89,7 +89,6 @@ class DownloadSyncStore internal constructor(
 
     private fun Song.differsFrom(server: Song) =
         title != server.title ||
-            lyrics != server.lyrics ||
             artistName != server.artistName ||
             albumName != server.albumName ||
             albumCover != server.albumCover ||

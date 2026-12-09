@@ -28,6 +28,7 @@ object Fixtures {
         put("type", "songs")
         put("id", id)
         put("title", title)
+        // Servers still send lyrics, which the app ignores; keeping it here covers that unknown keys don't break parsing.
         put("lyrics", "")
         put("album_id", albumId)
         put("album_name", albumName)

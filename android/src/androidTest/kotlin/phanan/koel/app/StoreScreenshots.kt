@@ -36,7 +36,7 @@ import java.io.File
  * Takes the Play Store screenshots against a real server and saves them as PNGs in the app's external files, under
  * `screenshots`. Runs only when given the server, and through `adb shell am instrument` since Gradle removes the app
  * and its files afterwards: `-e class phanan.koel.app.StoreScreenshots -e koelHost … -e koelEmail … -e koelPassword …`,
- * plus `-e koelLyricsSong …` for a song with lyrics to show.
+ * plus `-e koelDetailsSong …` for a song whose details sheet to show.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -99,15 +99,15 @@ class StoreScreenshots {
         compose.waitUntilAtLeastOneExists(hasText("Songs"), 15_000)
         save("5-search")
 
-        InstrumentationRegistry.getArguments().getString("koelLyricsSong")?.let { song ->
+        InstrumentationRegistry.getArguments().getString("koelDetailsSong")?.let { song ->
             show(AppTab.Home)
             compose.onAllNodesWithText(song).onFirst().performClick()
             compose.waitUntil(20_000) { app.core.player.state.value.let { it.current?.title == song && it.isAdvancing } }
             runBlocking(Dispatchers.Main) { app.isNowPlayingShown = true }
-            compose.waitUntilAtLeastOneExists(hasContentDescription("Lyrics and Details"), 10_000)
-            compose.onNodeWithContentDescription("Lyrics and Details").performClick()
+            compose.waitUntilAtLeastOneExists(hasContentDescription("Details"), 10_000)
+            compose.onNodeWithContentDescription("Details").performClick()
             Thread.sleep(20_000)
-            save("6-lyrics")
+            save("6-details")
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             runBlocking(Dispatchers.Main) { app.isNowPlayingShown = false }
         }

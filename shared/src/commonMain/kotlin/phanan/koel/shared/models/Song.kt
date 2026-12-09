@@ -19,7 +19,6 @@ import phanan.koel.shared.json.FlexibleStringSerializer
 data class Song(
     override val id: String,
     override val title: String,
-    val lyrics: String = "",
     override val length: Double = 0.0,
     @SerialName("album_id") @Serializable(FlexibleStringSerializer::class) val albumId: String = "",
     @SerialName("album_name") val albumName: String = "",
