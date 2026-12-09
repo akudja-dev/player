@@ -192,9 +192,9 @@ struct NowPlayingView: View {
             Spacer()
             if let current = state.current, !state.isRadioMode {
                 Button { app.sheet = .details(current) } label: {
-                    Image(systemName: "quote.bubble")
+                    Image(systemName: "info.circle")
                 }
-                .accessibilityLabel("Lyrics and Details")
+                .accessibilityLabel("Details")
             } else {
                 Color.clear.frame(width: 28)
             }

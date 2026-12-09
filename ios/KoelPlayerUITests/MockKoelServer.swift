@@ -276,6 +276,7 @@ final class MockKoelServer: @unchecked Sendable {
                 "type": "songs",
                 "id": "song-\(index + 1)",
                 "title": String(format: "Song %02d", index + 1),
+                // Servers still send lyrics, which the app ignores; kept so parsing proves unknown keys are fine.
                 "lyrics": "",
                 "album_id": "album-1",
                 "album_name": "Test Album",

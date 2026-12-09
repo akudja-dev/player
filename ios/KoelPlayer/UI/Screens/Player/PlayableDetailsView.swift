@@ -1,17 +1,16 @@
 @preconcurrency import Shared
 import SwiftUI
 
-/// Lyrics plus artist and album information for songs; the description for episodes.
+/// Artist and album information for songs; the description for episodes.
 struct PlayableDetailsView: View {
     let playable: any Playable
 
     private enum Pane: String, CaseIterable {
-        case lyrics = "Lyrics"
         case artist = "Artist"
         case album = "Album"
     }
 
-    @State private var pane = Pane.lyrics
+    @State private var pane = Pane.artist
 
     var body: some View {
         VStack(spacing: 0) {
@@ -22,7 +21,6 @@ struct PlayableDetailsView: View {
                     .padding()
 
                 switch pane {
-                case .lyrics: LyricsPane(song: song)
                 case .artist: ArtistBiography(artistId: song.artistId)
                 case .album: AlbumInfoPane(song: song)
                 }
@@ -59,67 +57,6 @@ private struct PlayableDetailsHeader: View {
         .accessibilityElement(children: .combine)
         .padding(.horizontal)
         .padding(.top, 28)
-    }
-}
-
-private struct LyricsPane: View {
-    let song: Song
-
-    @Environment(AppModel.self) private var app
-
-    var body: some View {
-        if song.lyrics.isBlank {
-            ContentUnavailableView("No lyrics available.", systemImage: "quote.bubble")
-        } else if Lyrics.shared.isSynced(lyrics: song.lyrics) {
-            SyncedLyrics(lines: Lyrics.shared.parseSynced(lyrics: song.lyrics), isCurrent: app.player.isCurrent(song))
-        } else {
-            ScrollView {
-                HTMLText(html: song.lyrics.replacingOccurrences(of: "\n", with: "<br>"))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
-            }
-        }
-    }
-}
-
-private struct SyncedLyrics: View {
-    let lines: [LyricLine]
-    let isCurrent: Bool
-
-    @Environment(AppModel.self) private var app
-    @Environment(\.brandColor) private var brandColor
-
-    var body: some View {
-        let currentIndex = isCurrent ? Int(Lyrics.shared.currentLineIndex(lines: lines, position: app.player.position)) : -1
-
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 20) {
-                    ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-                        let look = Lyrics.shared.lineLook(index: Int32(index), currentIndex: Int32(currentIndex))
-                        Button {
-                            if isCurrent { app.player.seek(to: line.time) }
-                        } label: {
-                            Text(line.text)
-                                .font(.system(size: 24, weight: .bold))
-                                .foregroundStyle(index == currentIndex ? brandColor : .white)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .scaleEffect(look.scale, anchor: .leading)
-                                .opacity(look.opacity)
-                                .blur(radius: look.blur)
-                                .animation(.easeInOut(duration: 0.45), value: currentIndex)
-                        }
-                        .buttonStyle(.plain)
-                        .id(index)
-                    }
-                }
-                .padding()
-            }
-            .onChange(of: currentIndex) { _, index in
-                guard index >= 0 else { return }
-                withAnimation(.easeInOut) { proxy.scrollTo(index, anchor: .center) }
-            }
-        }
     }
 }
 

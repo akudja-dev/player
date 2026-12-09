@@ -2,7 +2,7 @@ import XCTest
 
 /// Takes the App Store screenshots against a real server and saves them as PNGs. Runs only when given the server and
 /// a folder: `TEST_RUNNER_KOEL_E2E_HOST=… TEST_RUNNER_KOEL_E2E_EMAIL=… TEST_RUNNER_KOEL_E2E_PASSWORD=…
-/// TEST_RUNNER_KOEL_SCREENSHOTS_DIR=… [TEST_RUNNER_KOEL_SCREENSHOTS_LYRICS_SONG=…] xcodebuild test -only-testing:KoelPlayerUITests/StoreScreenshots …`
+/// TEST_RUNNER_KOEL_SCREENSHOTS_DIR=… [TEST_RUNNER_KOEL_SCREENSHOTS_DETAILS_SONG=…] xcodebuild test -only-testing:KoelPlayerUITests/StoreScreenshots …`
 final class StoreScreenshots: XCTestCase {
     private var app: XCUIApplication!
     private var folder: URL!
@@ -34,7 +34,7 @@ final class StoreScreenshots: XCTestCase {
         XCTAssertTrue(next.waitForExistence(timeout: 20), "Playback never started")
         sleep(2)
         next.coordinate(withNormalizedOffset: CGVector(dx: -4, dy: 0.5)).tap()
-        XCTAssertTrue(app.buttons["Lyrics and Details"].waitForExistence(timeout: 10), "Now Playing never opened")
+        XCTAssertTrue(app.buttons["Details"].waitForExistence(timeout: 10), "Now Playing never opened")
         save("2-now-playing")
         app.swipeDown(velocity: .fast)
 
@@ -50,16 +50,16 @@ final class StoreScreenshots: XCTestCase {
         searchField.typeText("\n")
         save("5-search")
 
-        if let song = ProcessInfo.processInfo.environment["KOEL_SCREENSHOTS_LYRICS_SONG"] {
+        if let song = ProcessInfo.processInfo.environment["KOEL_SCREENSHOTS_DETAILS_SONG"] {
             selectRoot(ofTab: "Home", in: app)
             app.staticTexts[song].firstMatch.tap()
             sleep(2)
             next.coordinate(withNormalizedOffset: CGVector(dx: -4, dy: 0.5)).tap()
-            let details = app.buttons["Lyrics and Details"]
+            let details = app.buttons["Details"]
             XCTAssertTrue(details.waitForExistence(timeout: 10), "Now Playing never opened")
             details.tap()
             sleep(20)
-            save("6-lyrics")
+            save("6-details")
             app.swipeDown(velocity: .fast)
             if details.waitForExistence(timeout: 3) { app.swipeDown(velocity: .fast) }
         }

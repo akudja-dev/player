@@ -595,12 +595,12 @@ final class PlayerUITests: XCTestCase {
         XCTAssertLessThanOrEqual(bottomBar.maxY, player.maxY - playerBottomPadding + 0.5, "The player's controls run past its bottom")
     }
 
-    func testNowPlayingPutsThePlaybackSettingsFirstAndTheLyricsAfterAirPlay() {
+    func testNowPlayingPutsThePlaybackSettingsFirstAndTheDetailsAfterAirPlay() {
         openNowPlaying()
 
-        let order = ["Playback settings", "AirPlay", "Lyrics and Details"]
+        let order = ["Playback settings", "AirPlay", "Details"]
             .sorted { app.buttons[$0].firstMatch.frame.minX < app.buttons[$1].firstMatch.frame.minX }
-        XCTAssertEqual(order, ["Playback settings", "AirPlay", "Lyrics and Details"])
+        XCTAssertEqual(order, ["Playback settings", "AirPlay", "Details"])
     }
 
     func testAPlaybackSpeedPickedInNowPlayingIsSavedForSongs() {
@@ -620,7 +620,7 @@ final class PlayerUITests: XCTestCase {
     func testTheDetailsSheetShowsTheSongOnTheLeftAndSwitchesTabs() {
         openNowPlaying()
 
-        app.buttons["Lyrics and Details"].firstMatch.tap()
+        app.buttons["Details"].firstMatch.tap()
 
         let header = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", "Song ", ", Test Artist")).firstMatch
@@ -630,7 +630,7 @@ final class PlayerUITests: XCTestCase {
         let albumTab = app.buttons["Album"].firstMatch
         albumTab.tap()
         XCTAssertTrue(albumTab.isSelected, "Tapping a details tab didn't select it")
-        XCTAssertFalse(app.buttons["Lyrics"].firstMatch.isSelected, "Two details tabs are selected")
+        XCTAssertFalse(app.buttons["Artist"].firstMatch.isSelected, "Two details tabs are selected")
     }
 
     func testPickingAnEqualizerPresetInNowPlayingMovesTheBands() {

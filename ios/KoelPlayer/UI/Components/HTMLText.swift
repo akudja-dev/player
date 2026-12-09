@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Lyrics, biographies and episode descriptions arrive as HTML snippets.
+/// Biographies and episode descriptions arrive as HTML snippets.
 struct HTMLText: View {
     let html: String
 

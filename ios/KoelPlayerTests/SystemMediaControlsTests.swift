@@ -90,7 +90,7 @@ struct SystemMediaControlsTests {
 
     private static func song(id: String, title: String, cover: String) -> Song {
         Song(
-            id: id, title: title, lyrics: "", length: 30, albumId: "album", albumName: "Album",
+            id: id, title: title, length: 30, albumId: "album", albumName: "Album",
             artistId: "artist", artistName: "Artist", albumArtistId: "artist", albumArtistName: "Artist",
             albumCover: cover, track: 1, disc: 1, year: nil, genre: "", favorite: false, playCount: 0,
             createdAt: "", type: "songs", loudness: nil, truePeak: nil, basename: nil
