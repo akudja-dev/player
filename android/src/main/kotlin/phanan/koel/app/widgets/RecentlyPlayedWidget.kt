@@ -38,6 +38,7 @@ class RecentlyPlayedWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        WidgetTap.note("recently played widget redrawn")
         val snapshots = (context.applicationContext as KoelApplication).app.widgetSnapshot
         val preloaded = WidgetArtwork.preload(context, snapshots.value.recentlyPlayed.map { it.artworkUrl })
 

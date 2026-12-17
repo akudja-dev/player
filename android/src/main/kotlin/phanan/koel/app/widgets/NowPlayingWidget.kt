@@ -51,6 +51,7 @@ class NowPlayingWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        WidgetTap.note("now playing widget redrawn")
         val snapshots = (context.applicationContext as KoelApplication).app.widgetSnapshot
         val preloaded = WidgetArtwork.preload(context, listOf(snapshots.value.nowPlaying?.artworkUrl))
 
@@ -149,12 +150,14 @@ private fun ControlButton(icon: Int, description: String, action: Action, hasBac
 
 class TogglePlaybackAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        WidgetTap.report(context, "widget tap: play/pause")
         PlaybackService.control(context) { togglePlayPause() }
     }
 }
 
 class SkipToNextAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        WidgetTap.report(context, "widget tap: next")
         PlaybackService.control(context) { skipToNext() }
     }
 }

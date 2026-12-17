@@ -13,6 +13,7 @@ import phanan.koel.app.audio.PlaybackService
 import phanan.koel.app.audio.SpokenSearch
 import phanan.koel.app.ui.Root
 import phanan.koel.app.ui.theme.KoelTheme
+import phanan.koel.app.widgets.WidgetTap
 
 class MainActivity : ComponentActivity() {
     private var sessionConnection: ListenableFuture<MediaController>? = null
@@ -26,7 +27,9 @@ class MainActivity : ComponentActivity() {
 
         val app = (application as KoelApplication).app
         if (savedInstanceState == null) {
-            app.pendingLaunch = LaunchAction.Request.of(intent)
+            val request = LaunchAction.Request.of(intent)
+            app.pendingLaunch = request
+            request?.let { WidgetTap.report(this, "app opened: ${describe(it)}") }
             playIfSpoken(intent)
         }
         setContent {
@@ -38,13 +41,20 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        LaunchAction.Request.of(intent)?.let { (application as KoelApplication).app.pendingLaunch = it }
+        LaunchAction.Request.of(intent)?.let {
+            (application as KoelApplication).app.pendingLaunch = it
+            WidgetTap.report(this, "app opened: ${describe(it)}")
+        }
         playIfSpoken(intent)
     }
 
     private fun playIfSpoken(intent: Intent) {
         SpokenSearch.of(intent)?.let { (application as KoelApplication).app.playInBackground(it) }
     }
+
+    /** Which launch request a tap carried, id included: two cells firing the same id would be a bug. */
+    private fun describe(request: LaunchAction.Request): String =
+        request.playableId?.let { "${request.action} $it" } ?: request.action.toString()
 
     override fun onStart() {
         super.onStart()
