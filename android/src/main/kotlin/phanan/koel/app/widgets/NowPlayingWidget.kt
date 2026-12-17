@@ -58,25 +58,45 @@ class NowPlayingWidget : GlanceAppWidget() {
             WidgetChrome(backdrop, GlanceModifier.clickable(actionStartActivity(LaunchAction.OpenNowPlaying.intent(LocalContext.current)))) {
                 when {
                     nowPlaying == null -> NothingPlaying()
-                    LocalSize.current.width >= MEDIUM_WIDTH -> Medium(nowPlaying, cover)
+                    LocalSize.current.width >= MediumWidth -> Medium(nowPlaying, cover)
                     else -> Small(nowPlaying, cover)
                 }
             }
         }
     }
-
-    companion object {
-        private val MEDIUM_WIDTH = 250.dp
-    }
 }
+
+/** The covers and buttons, sized as iOS has them, with the gaps the two layouts are built from. */
+private val SmallCover = 64.dp
+private val ButtonSize = 40.dp
+private val ButtonGap = 20.dp
+private val CoverGap = 14.dp
+private val MinGap = 8.dp
+
+/** Both buttons side by side: play and skip with the gap between them. */
+private val ButtonRow = ButtonSize * 2 + ButtonGap
+
+/** The narrowest widget that shows the medium arrangement without crowding. */
+private val MediumWidth = 250.dp
+
+/**
+ * The width the small row needs to carry both buttons: the cover, the least room before the buttons,
+ * and the buttons themselves. Below it the skip button stays out and play keeps the row alone.
+ */
+private val SmallSkipRoom = SmallCover + MinGap + ButtonRow
 
 @Composable
 private fun Small(nowPlaying: WidgetSnapshot.NowPlaying, cover: Bitmap?) {
+    val hasSkip = !nowPlaying.isRadio && LocalSize.current.width - WidgetPadding * 2 >= SmallSkipRoom
     Column(GlanceModifier.fillMaxWidth().fillMaxHeight()) {
         Row(GlanceModifier.fillMaxWidth()) {
-            WidgetCover(cover, null, GlanceModifier.size(64.dp))
+            WidgetCover(cover, null, GlanceModifier.size(SmallCover))
             Spacer(GlanceModifier.defaultWeight())
             PlayPauseButton(nowPlaying.isPlaying)
+            if (hasSkip) {
+                Spacer(GlanceModifier.width(ButtonGap))
+                SkipButton()
+            }
         }
         Spacer(GlanceModifier.defaultWeight())
         Titles(nowPlaying)
@@ -85,26 +105,37 @@ private fun Small(nowPlaying: WidgetSnapshot.NowPlaying, cover: Bitmap?) {
 
 @Composable
 private fun Medium(nowPlaying: WidgetSnapshot.NowPlaying, cover: Bitmap?) {
+    // The cover is square and takes the height, but never so much of the width that the titles and
+    // the buttons beside it have to crowd: on a 4 cell wide widget the row is narrower than tall.
+    val coverSize = minOf(
+        LocalSize.current.height - WidgetPadding * 2,
+        LocalSize.current.width - WidgetPadding * 2 - CoverGap - ButtonRow,
+    )
     Row(GlanceModifier.fillMaxWidth().fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
-        WidgetCover(cover, null, GlanceModifier.size(LocalSize.current.height - 32.dp), cornerRadius = 10)
-        Spacer(GlanceModifier.width(14.dp))
+        WidgetCover(cover, null, GlanceModifier.size(coverSize), cornerRadius = 10)
+        Spacer(GlanceModifier.width(CoverGap))
         Column(GlanceModifier.defaultWeight().fillMaxHeight()) {
             Titles(nowPlaying)
             Spacer(GlanceModifier.defaultWeight())
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlayPauseButton(nowPlaying.isPlaying)
                 if (!nowPlaying.isRadio) {
-                    Spacer(GlanceModifier.width(20.dp))
-                    ControlButton(
-                        R.drawable.ic_skip_next,
-                        "Next",
-                        actionStartActivity(WidgetActionActivity.skipNext(LocalContext.current)),
-                        hasBackground = false,
-                    )
+                    Spacer(GlanceModifier.width(ButtonGap))
+                    SkipButton()
                 }
             }
         }
     }
+}
+
+@Composable
+private fun SkipButton() {
+    ControlButton(
+        R.drawable.ic_skip_next,
+        "Next",
+        actionStartActivity(WidgetActionActivity.skipNext(LocalContext.current)),
+        hasBackground = false,
+    )
 }
 
 @Composable
@@ -138,8 +169,12 @@ private fun PlayPauseButton(isPlaying: Boolean) {
 
 @Composable
 private fun ControlButton(icon: Int, description: String, action: Action, hasBackground: Boolean) {
-    val shape = if (hasBackground) GlanceModifier.background(ColorProvider(Color.White.copy(alpha = 0.2f))).cornerRadius(20.dp) else GlanceModifier
-    Box(GlanceModifier.size(40.dp).then(shape).clickable(action), contentAlignment = Alignment.Center) {
+    val shape = if (hasBackground) {
+        GlanceModifier.background(ColorProvider(Color.White.copy(alpha = 0.2f))).cornerRadius(ButtonSize / 2)
+    } else {
+        GlanceModifier
+    }
+    Box(GlanceModifier.size(ButtonSize).then(shape).clickable(action), contentAlignment = Alignment.Center) {
         Image(
             ImageProvider(icon),
             contentDescription = description,

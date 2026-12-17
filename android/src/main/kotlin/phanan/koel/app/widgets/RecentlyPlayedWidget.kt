@@ -55,7 +55,6 @@ class RecentlyPlayedWidget : GlanceAppWidget() {
 private const val COLUMN_COUNT = 4
 private const val MAX_ROWS = 3
 private val Spacing = 10.dp
-private val Padding = 16.dp
 private val HeaderHeight = 28.dp
 
 @Composable
@@ -63,8 +62,8 @@ private fun RecentlyPlayedContent(recent: List<WidgetSnapshot.RecentItem>, cover
     val size = LocalSize.current
     val showsSubtitles = size.height >= 250.dp
     val labelHeight = if (showsSubtitles) 33.dp else 19.dp
-    val cellWidth = (size.width - Padding * 2 - Spacing * (COLUMN_COUNT - 1)) / COLUMN_COUNT
-    val gridHeight = size.height - Padding * 2 - HeaderHeight
+    val cellWidth = (size.width - WidgetPadding * 2 - Spacing * (COLUMN_COUNT - 1)) / COLUMN_COUNT
+    val gridHeight = size.height - WidgetPadding * 2 - HeaderHeight
     val rowCount = ((gridHeight + Spacing) / (cellWidth + labelHeight + Spacing)).toInt().coerceIn(1, MAX_ROWS)
     val rowHeight = (gridHeight - Spacing * (rowCount - 1)) / rowCount
     val coverSize = minOf(cellWidth, rowHeight - labelHeight)

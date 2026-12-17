@@ -18,12 +18,15 @@ import androidx.glance.unit.ColorProvider
 import phanan.koel.app.R
 import phanan.koel.app.ui.theme.KoelColors
 
+/** The room every widget keeps around its content, so a layout can reckon what it has left. */
+val WidgetPadding = 16.dp
+
 /** The blurred cover filling the widget, with [content] on top, as on iOS. */
 @Composable
 fun WidgetChrome(backdrop: Bitmap, modifier: GlanceModifier = GlanceModifier, content: @Composable () -> Unit) {
     Box(modifier.fillMaxSize().cornerRadius(24.dp)) {
         Image(ImageProvider(backdrop), contentDescription = null, contentScale = ContentScale.Crop, modifier = GlanceModifier.fillMaxSize())
-        Box(GlanceModifier.fillMaxSize().padding(16.dp)) { content() }
+        Box(GlanceModifier.fillMaxSize().padding(WidgetPadding)) { content() }
     }
 }
 
