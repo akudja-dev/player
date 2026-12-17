@@ -15,13 +15,10 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
-import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.ActionCallback
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -43,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import phanan.koel.app.KoelApplication
 import phanan.koel.app.LaunchAction
 import phanan.koel.app.R
-import phanan.koel.app.audio.PlaybackService
 import phanan.koel.app.ui.theme.KoelColors
 
 /** What's playing, with play/pause and skip, on the home screen. */
@@ -99,7 +95,12 @@ private fun Medium(nowPlaying: WidgetSnapshot.NowPlaying, cover: Bitmap?) {
                 PlayPauseButton(nowPlaying.isPlaying)
                 if (!nowPlaying.isRadio) {
                     Spacer(GlanceModifier.width(20.dp))
-                    ControlButton(R.drawable.ic_skip_next, "Next", actionRunCallback<SkipToNextAction>(), hasBackground = false)
+                    ControlButton(
+                        R.drawable.ic_skip_next,
+                        "Next",
+                        actionStartActivity(WidgetActionActivity.skipNext(LocalContext.current)),
+                        hasBackground = false,
+                    )
                 }
             }
         }
@@ -130,7 +131,7 @@ private fun PlayPauseButton(isPlaying: Boolean) {
     ControlButton(
         if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play,
         if (isPlaying) "Pause" else "Play",
-        actionRunCallback<TogglePlaybackAction>(),
+        actionStartActivity(WidgetActionActivity.togglePlayback(LocalContext.current)),
         hasBackground = true,
     )
 }
@@ -145,20 +146,6 @@ private fun ControlButton(icon: Int, description: String, action: Action, hasBac
             colorFilter = ColorFilter.tint(ColorProvider(KoelColors.text)),
             modifier = GlanceModifier.size(22.dp),
         )
-    }
-}
-
-class TogglePlaybackAction : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        WidgetTap.report(context, "widget tap: play/pause")
-        PlaybackService.control(context) { togglePlayPause() }
-    }
-}
-
-class SkipToNextAction : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        WidgetTap.report(context, "widget tap: next")
-        PlaybackService.control(context) { skipToNext() }
     }
 }
 

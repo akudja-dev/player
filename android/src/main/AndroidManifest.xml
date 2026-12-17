@@ -65,6 +65,14 @@
                 android:resource="@xml/recently_played_widget" />
         </receiver>
 
+        <!-- Runs a widget's playback command and closes at once: see WidgetActionActivity. -->
+        <activity
+            android:name=".widgets.WidgetActionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <service
             android:name=".widgets.PlaybackTileService"
             android:exported="true"

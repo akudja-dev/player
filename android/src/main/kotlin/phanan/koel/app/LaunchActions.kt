@@ -2,6 +2,7 @@ package phanan.koel.app
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -16,8 +17,16 @@ enum class LaunchAction(val id: String) {
     OpenNowPlaying("koel_open_now_playing"),
     PlayRecentItem("koel_play_recent_item");
 
+    /**
+     * The widgets fire these as PendingIntent s, and a PendingIntent ignores extras when deciding
+     * whether two intents are the same: without its own data URI, every recent item would share one
+     * tap, answered with whichever id was written last.
+     */
     fun intent(context: Context, playableId: String? = null): Intent =
-        Intent(context, MainActivity::class.java).setAction(id).putExtra(PLAYABLE_ID, playableId)
+        Intent(context, MainActivity::class.java)
+            .setAction(id)
+            .setData(Uri.parse("koel://launch/$id/${playableId.orEmpty()}"))
+            .putExtra(PLAYABLE_ID, playableId)
 
     private companion object {
         const val PLAYABLE_ID = "playableId"

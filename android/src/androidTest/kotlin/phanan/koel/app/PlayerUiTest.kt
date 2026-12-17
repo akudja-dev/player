@@ -57,8 +57,6 @@ import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.glance.GlanceId
-import androidx.glance.action.actionParametersOf
 import androidx.media3.common.Player
 import androidx.media3.session.MediaBrowser
 import androidx.media3.session.MediaLibraryService
@@ -81,7 +79,7 @@ import phanan.koel.app.ui.main.Route
 import phanan.koel.shared.models.AlbumSortField
 import phanan.koel.shared.models.PlayableSortField
 import phanan.koel.shared.models.SortOrder
-import phanan.koel.app.widgets.TogglePlaybackAction
+import phanan.koel.app.widgets.WidgetActionActivity
 import phanan.koel.app.ui.search.SEARCH_SKELETON_TAG
 import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.Artist
@@ -957,17 +955,17 @@ class PlayerUiTest {
         context.stopService(Intent(context, PlaybackService::class.java))
         compose.waitUntil(10_000) { playbackServiceInfo() == null }
 
-        runBlocking(Dispatchers.Main) { TogglePlaybackAction().onAction(context, object : GlanceId {}, actionParametersOf()) }
+        widgetTap(WidgetActionActivity.togglePlayback(context))
 
         compose.waitUntil(15_000) { app.core.player.state.value.isPlaying && playbackServiceInfo()?.foreground == true }
     }
 
     @Test
-    fun theWidgetPausesFromGlancesBackgroundThread() {
+    fun theWidgetPausesWhenTheTapArrivesFromABackgroundThread() {
         playFavorites()
         compose.waitUntil(15_000) { app.core.player.state.value.isPlaying }
 
-        runBlocking(Dispatchers.Default) { TogglePlaybackAction().onAction(context, object : GlanceId {}, actionParametersOf()) }
+        runBlocking(Dispatchers.Default) { widgetTap(WidgetActionActivity.togglePlayback(context)) }
 
         compose.waitUntil(5_000) { !app.core.player.state.value.isPlaying }
     }
@@ -1242,6 +1240,11 @@ class PlayerUiTest {
             .firstOrNull { it.service.className == PlaybackService::class.java.name }
 
     private val context: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
+
+    /** A widget button fires this as a PendingIntent, which the launcher sends from outside the app. */
+    private fun widgetTap(intent: Intent) {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
 
     private fun playFavorites() {
         runBlocking(Dispatchers.Main) { app.actions.play(app.core.favorites.fetch()) }
