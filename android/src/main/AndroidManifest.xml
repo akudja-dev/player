@@ -79,6 +79,15 @@
             android:taskAffinity="phanan.koel.app.widget.action"
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!-- Redraws the widgets after an update: see WidgetUpdateReceiver. -->
+        <receiver
+            android:name=".widgets.WidgetUpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".widgets.PlaybackTileService"
             android:exported="true"

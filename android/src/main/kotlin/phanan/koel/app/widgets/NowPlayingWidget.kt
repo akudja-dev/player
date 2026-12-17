@@ -68,6 +68,7 @@ class NowPlayingWidget : GlanceAppWidget() {
 
 /** The covers and buttons, sized as iOS has them, with the gaps the two layouts are built from. */
 private val SmallCover = 64.dp
+private val MinCover = 44.dp
 private val ButtonSize = 40.dp
 private val ButtonGap = 20.dp
 private val CoverGap = 14.dp
@@ -77,20 +78,19 @@ private val MinGap = 8.dp
 private val ButtonRow = ButtonSize * 2 + ButtonGap
 
 /** The narrowest widget that shows the medium arrangement without crowding. */
-private val MediumWidth = 250.dp
-
-/**
- * The width the small row needs to carry both buttons: the cover, the least room before the buttons,
- * and the buttons themselves. Below it the skip button stays out and play keeps the row alone.
- */
-private val SmallSkipRoom = SmallCover + MinGap + ButtonRow
+private val MediumWidth = 340.dp
 
 @Composable
 private fun Small(nowPlaying: WidgetSnapshot.NowPlaying, cover: Bitmap?) {
-    val hasSkip = !nowPlaying.isRadio && LocalSize.current.width - WidgetPadding * 2 >= SmallSkipRoom
+    val contentWidth = LocalSize.current.width - WidgetPadding * 2
+    // The skip button joins play once both buttons still leave the cover its least size; below that
+    // the row keeps play alone and the cover stays as it is.
+    val skipRoom = contentWidth - ButtonRow - MinGap
+    val hasSkip = !nowPlaying.isRadio && skipRoom >= MinCover
+    val coverSize = if (hasSkip) minOf(SmallCover, skipRoom) else SmallCover
     Column(GlanceModifier.fillMaxWidth().fillMaxHeight()) {
         Row(GlanceModifier.fillMaxWidth()) {
-            WidgetCover(cover, null, GlanceModifier.size(SmallCover))
+            WidgetCover(cover, null, GlanceModifier.size(coverSize))
             Spacer(GlanceModifier.defaultWeight())
             PlayPauseButton(nowPlaying.isPlaying)
             if (hasSkip) {
@@ -128,13 +128,14 @@ private fun Medium(nowPlaying: WidgetSnapshot.NowPlaying, cover: Bitmap?) {
     }
 }
 
+/** The skip button, wearing the same circle as play so the two read as one pair. */
 @Composable
 private fun SkipButton() {
     ControlButton(
         R.drawable.ic_skip_next,
         "Next",
         actionStartActivity(WidgetActionActivity.skipNext(LocalContext.current)),
-        hasBackground = false,
+        hasBackground = true,
     )
 }
 
