@@ -41,10 +41,10 @@
             </intent-filter>
         </service>
 
+        <!-- No label: OriginOS draws a widget's name under it, and this one wants none. -->
         <receiver
             android:name=".widgets.NowPlayingWidgetReceiver"
-            android:exported="true"
-            android:label="Now Playing">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -55,8 +55,7 @@
 
         <receiver
             android:name=".widgets.RecentlyPlayedWidgetReceiver"
-            android:exported="true"
-            android:label="Recently Played">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

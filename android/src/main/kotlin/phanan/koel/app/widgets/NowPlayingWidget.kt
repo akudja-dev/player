@@ -68,9 +68,9 @@ class NowPlayingWidget : GlanceAppWidget() {
 
 /** The covers and buttons, sized as iOS has them, with the gaps the two layouts are built from. */
 private val SmallCover = 64.dp
-private val MinCover = 44.dp
+private val MinCover = 32.dp
 private val ButtonSize = 40.dp
-private val ButtonGap = 20.dp
+private val ButtonGap = 12.dp
 private val CoverGap = 14.dp
 private val MinGap = 8.dp
 
@@ -84,7 +84,9 @@ private val MediumWidth = 340.dp
 private fun Small(nowPlaying: WidgetSnapshot.NowPlaying, cover: Bitmap?) {
     val contentWidth = LocalSize.current.width - WidgetPadding * 2
     // The skip button joins play once both buttons still leave the cover its least size; below that
-    // the row keeps play alone and the cover stays as it is.
+    // the row keeps play alone and the cover stays as it is. The least cover is small on purpose:
+    // a phone that reports the widget's size in units of its own can make a 3 cell widget look
+    // narrow to this maths, and the button is wanted at 3 cells on every one of them.
     val skipRoom = contentWidth - ButtonRow - MinGap
     val hasSkip = !nowPlaying.isRadio && skipRoom >= MinCover
     val coverSize = if (hasSkip) minOf(SmallCover, skipRoom) else SmallCover
