@@ -65,12 +65,18 @@
                 android:resource="@xml/recently_played_widget" />
         </receiver>
 
-        <!-- Runs a widget's playback command and closes at once: see WidgetActionActivity. -->
+        <!--
+          Runs a widget's playback command and closes at once: see WidgetActionActivity. Its own
+          task keeps it from dragging the app's task to the front, which would show MainActivity
+          after every tap on a button.
+        -->
         <activity
             android:name=".widgets.WidgetActionActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
             android:noHistory="true"
+            android:taskAffinity="phanan.koel.app.widget.action"
             android:theme="@android:style/Theme.NoDisplay" />
 
         <service
