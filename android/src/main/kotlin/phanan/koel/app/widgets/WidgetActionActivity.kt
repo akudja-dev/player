@@ -26,13 +26,11 @@ private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 class WidgetActionActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val action = intent?.action
-        val command = commandFor(action)
+        val command = commandFor(intent?.action)
         if (command == null) {
             finish()
             return
         }
-        WidgetTap.report(this, "widget tap: ${labelFor(action)}")
         val context = applicationContext
         scope.launch { PlaybackService.control(context, command) }
         finish()
@@ -42,12 +40,6 @@ class WidgetActionActivity : Activity() {
         ACTION_TOGGLE_PLAYBACK -> { { togglePlayPause() } }
         ACTION_SKIP_NEXT -> { { skipToNext() } }
         else -> null
-    }
-
-    private fun labelFor(action: String?): String = when (action) {
-        ACTION_TOGGLE_PLAYBACK -> "play/pause"
-        ACTION_SKIP_NEXT -> "next"
-        else -> action.orEmpty()
     }
 
     companion object {

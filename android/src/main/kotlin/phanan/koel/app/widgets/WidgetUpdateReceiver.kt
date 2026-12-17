@@ -23,7 +23,6 @@ private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 class WidgetUpdateReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
-        WidgetTap.note("app updated: redrawing the widgets")
         val redraw = goAsync()
         scope.launch {
             try {
