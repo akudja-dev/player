@@ -13,14 +13,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -51,15 +48,17 @@ fun BrandMeshHeaderBackground(scrolledDistance: () -> Float, modifier: Modifier 
             Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(0.5f)
-                .graphicsLayer {
-                    translationY = -max(scrolledDistance(), 0f)
-                    compositingStrategy = CompositingStrategy.Offscreen
-                }
-                .drawWithContent {
-                    drawContent()
-                    drawRect(Brush.verticalGradient(0f to Color.Black, 0.5f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-                },
-        ) { drawMesh(seconds) }
+                .graphicsLayer { translationY = -max(scrolledDistance(), 0f) },
+        ) {
+            // Once the header has scrolled out of sight there is nothing to paint, and skipping the
+            // nine radial gradients keeps those frames for the list instead.
+            if (scrolledDistance() > size.height * 2) return@Canvas
+            drawMesh(seconds)
+            // Fades the mesh into the base color the way the mask used to, but in one pass: the
+            // container behind is already the base, so painting it over the mesh's lower half reads
+            // the same and spares the offscreen layer the blend needed every redraw.
+            drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.5f to Color.Transparent, 1f to BrandMesh.base))
+        }
     }
 }
 

@@ -15,6 +15,7 @@ object PlayableSortField {
     const val ARTIST_NAME = "artist_name"
     const val CREATED_AT = "created_at"
     const val TRACK = "track"
+    const val LENGTH = "length"
 
     /** The order the server returned, e.g. a playlist's own order. */
     const val POSITION = "position"
@@ -37,6 +38,12 @@ fun List<Playable>.filtered(keywords: String): List<Playable> =
 
 fun List<Playable>.sorted(field: String, order: SortOrder): List<Playable> {
     if (field == PlayableSortField.POSITION) return if (order == SortOrder.ASC) this else reversed()
+
+    // Length is a number, so a string key would put 10:00 before 9:00.
+    if (field == PlayableSortField.LENGTH) {
+        val ascending = sortedBy { it.length }
+        return if (order == SortOrder.ASC) ascending else ascending.reversed()
+    }
 
     val ascending = sortedWith(compareBy { it.sortKey(field) })
     return if (order == SortOrder.ASC) ascending else ascending.reversed()

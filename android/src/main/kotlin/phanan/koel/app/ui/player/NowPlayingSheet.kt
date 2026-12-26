@@ -15,13 +15,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -52,6 +56,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -65,17 +70,22 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -119,7 +129,13 @@ fun NowPlayingSheet(onDismiss: () -> Unit) {
     val state by app.core.player.state.collectAsStateWithLifecycle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val listState = rememberLazyListState()
-    val playerHeight = LocalConfiguration.current.screenHeightDp.dp - QueuePeek
+    val density = LocalDensity.current
+    // The sheet now runs under the system bars, so the player's share of the screen is what is left
+    // once their heights and the queue's peek are taken out.
+    val barHeights = with(density) {
+        (WindowInsets.statusBars.getTop(density) + WindowInsets.navigationBars.getBottom(density)).toDp()
+    }
+    val playerHeight = LocalConfiguration.current.screenHeightDp.dp - QueuePeek - barHeights
 
     val queue = state.queue
     val reorderState = rememberReorderableLazyListState(listState) { from, to ->
@@ -127,6 +143,21 @@ fun NowPlayingSheet(onDismiss: () -> Unit) {
         val toIndex = queue.indexOfFirst { it.id == to.key }
         val insertionIndex = if (fromIndex < toIndex) toIndex + 1 else toIndex
         if (fromIndex >= 0 && toIndex >= 0) app.core.player.move(fromIndex, insertionIndex)
+    }
+
+    // The sheet is its own window, and left alone it paints the status and navigation bars in the
+    // theme's colors, two bands that never match the cover behind the player. Making them
+    // transparent and letting the backdrop run under them leaves one continuous surface.
+    val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+    SideEffect {
+        dialogWindow?.let { window ->
+            window.statusBarColor = Color.Transparent.toArgb()
+            window.navigationBarColor = Color.Transparent.toArgb()
+            WindowInsetsControllerCompat(window, window.decorView).apply {
+                isAppearanceLightStatusBars = false
+                isAppearanceLightNavigationBars = false
+            }
+        }
     }
 
     LaunchedEffect(state.hasFailed) {
@@ -138,10 +169,14 @@ fun NowPlayingSheet(onDismiss: () -> Unit) {
         sheetState = sheetState,
         containerColor = Color.Black,
         dragHandle = null,
+        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
     ) {
         Box(Modifier.fillMaxSize()) {
             CoverBackdrop(state.radioStation?.logo ?: state.current?.artworkUrl)
-            LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
+            ) {
                 item(key = "player") {
                     Player(state, Modifier.height(if (queue.isEmpty()) playerHeight + QueuePeek else playerHeight))
                 }
@@ -443,7 +478,10 @@ private fun Progress(current: Playable, isAdvancing: Boolean) {
     val shown = scrubbing ?: position
     val waveform by produceState(emptyList<Double>(), current.id) {
         value = emptyList()
-        if (current.hasWaveform) value = runCatching { app.core.mediaInfo.fetchWaveform(current.id) }.getOrDefault(emptyList())
+        if (current.hasWaveform) {
+            val peaks = runCatching { app.core.mediaInfo.fetchWaveform(current.id) }.getOrDefault(emptyList())
+            value = peaks.ifEmpty { Waveform.stylized(current.id) }
+        }
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {

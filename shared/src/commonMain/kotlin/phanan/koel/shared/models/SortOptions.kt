@@ -8,17 +8,18 @@ object SortOptions {
     private val artist = SortOption(PlayableSortField.ARTIST_NAME, "Artist")
     private val album = SortOption(PlayableSortField.ALBUM_NAME, "Album or podcast")
     private val track = SortOption(PlayableSortField.TRACK, "Track number")
+    private val length = SortOption(PlayableSortField.LENGTH, "Duration")
     private val customOrder = SortOption(PlayableSortField.POSITION, "Custom order")
     private val recentlyAdded = SortOption(PlayableSortField.CREATED_AT, "Recently added")
     private val name = SortOption(AlbumSortField.NAME, "Name")
     private val year = SortOption(AlbumSortField.YEAR, "Year")
 
-    val songs = listOf(title, artist, recentlyAdded)
+    val songs = listOf(title, artist, length, recentlyAdded)
     val albums = listOf(name, artist, year, recentlyAdded)
     val artists = listOf(name, recentlyAdded)
-    val genreSongs = listOf(title, artist, album)
-    val albumSongs = listOf(track, title, recentlyAdded)
-    val artistSongs = listOf(title, album, recentlyAdded)
+    val genreSongs = listOf(title, artist, album, length)
+    val albumSongs = listOf(track, title, length, recentlyAdded)
+    val artistSongs = listOf(title, album, length, recentlyAdded)
     val podcastEpisodes = listOf(title, recentlyAdded)
     val podcasts = PodcastSortOption.entries.map { SortOption(it.id, it.label) }
 
@@ -28,7 +29,7 @@ object SortOptions {
     fun favorites(supportsCustomOrder: Boolean) = customOrderable(supportsCustomOrder)
 
     private fun customOrderable(supportsCustomOrder: Boolean) =
-        (if (supportsCustomOrder) listOf(customOrder) else emptyList()) + listOf(title, artist, recentlyAdded)
+        (if (supportsCustomOrder) listOf(customOrder) else emptyList()) + listOf(title, artist, length, recentlyAdded)
 }
 
 /** The ways Podcasts can be sorted. [id] is the field a saved sort keeps. */

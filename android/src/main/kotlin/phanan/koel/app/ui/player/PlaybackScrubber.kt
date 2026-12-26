@@ -35,6 +35,8 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.random.Random
 
 /**
  * A knobless progress control, as on iOS: a thin bar, or the song's waveform when there is one.
@@ -193,6 +195,30 @@ object Waveform {
             levels.subList(start, min(end, levels.size)).max()
         }
     }
+
+    /**
+     * A stand-in shape for servers that keep no peaks: a few sine voices with phases drawn from the
+     * track's id, so the same song always shows the same wave. It is decoration, not measurement.
+     */
+    fun stylized(seed: String, bars: Int = 220): List<Double> {
+        val random = Random(seed.hashCode().toLong())
+        val voices = List(4) {
+            Voice(
+                phase = random.nextDouble() * 2 * PI,
+                cycles = 3.0 + random.nextDouble() * 14.0,
+                weight = 0.4 + random.nextDouble() * 0.6,
+            )
+        }
+        val weightSum = voices.sumOf { it.weight }
+        return List(bars) { index ->
+            val t = index.toDouble() / max(bars - 1, 1)
+            val mixed = voices.sumOf { it.weight * sin(t * 2 * PI * it.cycles + it.phase) } / weightSum
+            val envelope = sin(t * PI).pow(0.35)
+            ((mixed * 0.5 + 0.5) * envelope).coerceIn(0.06, 1.0)
+        }
+    }
+
+    private data class Voice(val phase: Double, val cycles: Double, val weight: Double)
 
     /**
      * Stretches the range between the quiet floor and the loudest bar, since mastered songs sit

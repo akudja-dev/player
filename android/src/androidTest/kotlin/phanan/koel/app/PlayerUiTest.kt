@@ -875,8 +875,10 @@ class PlayerUiTest {
     @Test
     fun anOfflineSongMenuHidesWhatNeedsTheServer() {
         openSongs()
-        compose.onAllNodes(hasContentDescription("Download"))[0].performClick()
-        compose.waitUntilAtLeastOneExists(hasContentDescription("Downloaded"), 15_000)
+        compose.onAllNodesWithText(MockKoelServer.SONG_TITLES[0])[0].performTouchInput { longClick() }
+        compose.waitUntilAtLeastOneExists(hasText("Download"), 5_000)
+        compose.onNodeWithText("Download").performClick()
+        compose.waitUntil(15_000) { app.core.downloads.downloadedIds.value.isNotEmpty() }
 
         runBlocking(Dispatchers.Main) { app.goOffline() }
         compose.waitUntil(5_000) { app.isOffline }
@@ -893,15 +895,15 @@ class PlayerUiTest {
     fun aSlowDownloadShowsItsProgressAndCanBeCancelled() {
         server.downloadsSlowly = true
         openSongs()
+        compose.onAllNodesWithText(MockKoelServer.SONG_TITLES[0])[0].performClick()
+        runBlocking(Dispatchers.Main) { app.isNowPlayingShown = true }
         compose.waitUntilAtLeastOneExists(hasContentDescription("Download"), 10_000)
-        val downloadCount = compose.onAllNodes(hasContentDescription("Download")).fetchSemanticsNodes().size
         compose.onAllNodes(hasContentDescription("Download"))[0].performClick()
 
         compose.waitUntilAtLeastOneExists(hasContentDescription("Cancel Download"), 5_000)
         compose.onNodeWithContentDescription("Cancel Download").performClick()
 
         compose.waitUntilDoesNotExist(hasContentDescription("Cancel Download"), 5_000)
-        compose.onAllNodes(hasContentDescription("Download")).assertCountEquals(downloadCount)
         compose.onAllNodes(hasContentDescription("Downloaded")).assertCountEquals(0)
     }
 

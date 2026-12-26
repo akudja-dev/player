@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phanan.koel.app.AppSheet
 import phanan.koel.app.ui.LocalAppModel
+import phanan.koel.app.ui.player.playbackTime
 import phanan.koel.app.ui.theme.DownloadedColor
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.LocalBrandColor
@@ -164,19 +165,28 @@ private fun PlayableRowContent(
                 overflow = TextOverflow.Ellipsis,
             )
             if (style != PlayableRowStyle.File) {
-                Text(
-                    subtitle(playable, style),
-                    style = MaterialTheme.typography.bodyMedium.merge(KoelType.footnote),
-                    color = KoelColors.secondaryText,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        subtitle(playable, style),
+                        style = MaterialTheme.typography.bodyMedium.merge(KoelType.footnote),
+                        color = KoelColors.secondaryText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        playable.length.playbackTime,
+                        style = MaterialTheme.typography.bodyMedium.merge(KoelType.footnote).copy(fontFeatureSettings = "tnum"),
+                        color = KoelColors.secondaryText,
+                        maxLines = 1,
+                    )
+                }
             }
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (style != PlayableRowStyle.Queue) {
-                DownloadButton(playable)
+                FavoriteButton(playable)
                 MoreButton { app.sheet = AppSheet.Actions(playable) }
             }
             trailing?.invoke()
@@ -230,6 +240,26 @@ fun NowPlayingIndicator(isPlaying: Boolean = true, modifier: Modifier = Modifier
 }
 
 private val NowPlayingIndicatorWidth = 18.dp
+
+/** Toggles the playable in favorites from the row, in the brand color once it is in them. */
+@Composable
+fun FavoriteButton(playable: Playable) {
+    val app = LocalAppModel.current
+    val brandColor = LocalBrandColor.current
+    Box(
+        Modifier
+            .size(width = DownloadSlotWidth, height = DownloadSlotHeight)
+            .clickable(enabled = !app.isOffline) { app.actions.toggleFavorite(playable) }
+            .semantics { contentDescription = if (playable.favorite) "Undo Favorite" else "Favorite" },
+        contentAlignment = Alignment.Center,
+    ) {
+        FavoriteIcon(
+            playable.favorite,
+            size = DownloadIconSize,
+            tint = if (playable.favorite) brandColor else KoelColors.secondaryText,
+        )
+    }
+}
 
 /** Shows whether the playable is downloaded, and downloads it with a tap when it isn't. */
 @Composable
