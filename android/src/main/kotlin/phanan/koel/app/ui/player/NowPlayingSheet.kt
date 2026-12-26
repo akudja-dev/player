@@ -282,15 +282,15 @@ private fun TitleRow(state: PlaybackState) {
             IconButton(onClick = { app.actions.toggleFavorite(current) }, enabled = !app.isOffline) {
                 FavoriteIcon(
                     current.favorite,
-                    size = 26.dp,
+                    size = PlayerActionIcon,
                     tint = if (current.favorite) brandColor else Color.White,
                     contentDescription = if (current.favorite) "Undo Favorite" else "Favorite",
                 )
             }
-            DownloadButton(current)
+            DownloadButton(current, iconSize = PlayerActionIcon)
             IconButton(onClick = { app.sheet = AppSheet.Actions(current) }) {
                 Box(
-                    Modifier.size(26.dp).border(1.5.dp, Color.White, CircleShape),
+                    Modifier.size(PlayerActionIcon).border(1.5.dp, Color.White, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.Default.MoreHoriz, contentDescription = "More", tint = Color.White, modifier = Modifier.size(18.dp))
@@ -299,6 +299,9 @@ private fun TitleRow(state: PlaybackState) {
         }
     }
 }
+
+/** The three actions beside the title share one outer size so the row reads even. */
+private val PlayerActionIcon = 26.dp
 
 @Composable
 private fun TransportControls(state: PlaybackState) {

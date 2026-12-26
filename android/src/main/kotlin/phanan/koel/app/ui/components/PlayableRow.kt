@@ -165,32 +165,33 @@ private fun PlayableRowContent(
                 overflow = TextOverflow.Ellipsis,
             )
             if (style != PlayableRowStyle.File) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        subtitle(playable, style),
-                        style = MaterialTheme.typography.bodyMedium.merge(KoelType.footnote),
-                        color = KoelColors.secondaryText,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        playable.length.playbackTime,
-                        style = MaterialTheme.typography.bodyMedium.merge(KoelType.footnote).copy(fontFeatureSettings = "tnum"),
-                        color = KoelColors.secondaryText,
-                        maxLines = 1,
-                    )
-                }
+                Text(
+                    subtitle(playable, style),
+                    style = MaterialTheme.typography.bodyMedium.merge(KoelType.footnote),
+                    color = KoelColors.secondaryText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             if (style != PlayableRowStyle.Queue) {
-                FavoriteButton(playable)
-                MoreButton { app.sheet = AppSheet.Actions(playable) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    FavoriteButton(playable)
+                    MoreButton { app.sheet = AppSheet.Actions(playable) }
+                }
             }
-            trailing?.invoke()
+            if (style != PlayableRowStyle.File) {
+                Text(
+                    playable.length.playbackTime,
+                    style = MaterialTheme.typography.bodyMedium.merge(KoelType.footnote).copy(fontFeatureSettings = "tnum"),
+                    color = KoelColors.secondaryText,
+                    maxLines = 1,
+                )
+            }
         }
+        trailing?.invoke()
     }
 }
 
@@ -263,7 +264,7 @@ fun FavoriteButton(playable: Playable) {
 
 /** Shows whether the playable is downloaded, and downloads it with a tap when it isn't. */
 @Composable
-fun DownloadButton(playable: Playable) {
+fun DownloadButton(playable: Playable, iconSize: Dp = DownloadIconSize) {
     val app = LocalAppModel.current
     val downloaded by app.core.downloads.downloadedIds.collectAsStateWithLifecycle()
     val downloading by app.core.downloads.downloading.collectAsStateWithLifecycle()
@@ -272,7 +273,7 @@ fun DownloadButton(playable: Playable) {
     when {
         playable.id in downloading -> DownloadProgressRing(progress[playable.id]) { app.actions.removeDownload(playable) }
         playable.id in downloaded -> Box(Modifier.size(width = DownloadSlotWidth, height = DownloadSlotHeight), contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.CheckCircle, contentDescription = "Downloaded", tint = DownloadedColor, modifier = Modifier.size(DownloadIconSize))
+            Icon(Icons.Default.CheckCircle, contentDescription = "Downloaded", tint = DownloadedColor, modifier = Modifier.size(iconSize))
         }
         !app.isOffline -> Box(
             Modifier
@@ -281,7 +282,7 @@ fun DownloadButton(playable: Playable) {
                 .semantics { contentDescription = "Download" },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Outlined.ArrowCircleDown, contentDescription = null, tint = KoelColors.secondaryText, modifier = Modifier.size(DownloadIconSize))
+            Icon(Icons.Outlined.ArrowCircleDown, contentDescription = null, tint = KoelColors.secondaryText, modifier = Modifier.size(iconSize))
         }
     }
 }
