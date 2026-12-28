@@ -3,7 +3,6 @@ package phanan.koel.app.ui.player
 import android.os.Build
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -108,6 +107,7 @@ import phanan.koel.app.ui.components.SwipeToRemove
 import phanan.koel.app.ui.components.ToastHost
 import phanan.koel.app.ui.components.ToastSpacing
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelMotion
 import phanan.koel.app.ui.theme.LocalBrandColor
 import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Playable
@@ -185,7 +185,7 @@ fun NowPlayingSheet(onDismiss: () -> Unit) {
                         SectionTitle("Queued") { SectionClearButton { app.core.player.clearQueue() } }
                     }
                     items(queue, key = { it.id }) { playable ->
-                        ReorderableItem(reorderState, key = playable.id) {
+                        ReorderableItem(reorderState, key = playable.id, modifier = Modifier.animateItem()) {
                             SwipeToRemove(onRemove = { app.actions.removeFromQueue(playable) }) {
                                 PlayableRow(
                                     playable,
@@ -387,7 +387,7 @@ private val BottomBarButtonSize = 48.dp
 /** A cover that shrinks a little while paused, like the iOS player. */
 @Composable
 private fun PlayingArtwork(url: String?, isCurrent: Boolean, isPlaying: Boolean, modifier: Modifier = Modifier) {
-    val scale by animateFloatAsState(if (isPlaying) 1f else 0.86f, spring(dampingRatio = 0.6f, stiffness = 300f), label = "artworkScale")
+    val scale by animateFloatAsState(if (isPlaying) 1f else 0.86f, KoelMotion.artworkScale, label = "artworkScale")
     Artwork(
         url,
         cornerRadius = 14.dp,
@@ -517,7 +517,7 @@ private fun Progress(current: Playable, isAdvancing: Boolean) {
 @Composable
 private fun CoverBackdrop(url: String?) {
     val context = LocalContext.current
-    Crossfade(url, animationSpec = tween(600), label = "backdrop") { coverUrl ->
+    Crossfade(url, animationSpec = tween(KoelMotion.BACKDROP_FADE_MILLIS), label = "backdrop") { coverUrl ->
         Box(Modifier.fillMaxSize()) {
             val placeholder = painterResource(R.drawable.default_cover)
             val remote = coverUrl?.takeIf { it.isNotBlank() }

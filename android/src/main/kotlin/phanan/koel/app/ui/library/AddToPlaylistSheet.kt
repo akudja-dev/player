@@ -41,6 +41,8 @@ fun AddToPlaylistSheet(playables: List<Playable>, onDismiss: () -> Unit) {
         app.actions.addToPlaylist(playables, playlist)
     }
 
+    val sortedPlaylists = remember(playlists) { playlists.sortedBy { it.name.lowercase() } }
+
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding()) {
             SheetTitle("Add to a Playlist", Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
@@ -50,7 +52,7 @@ fun AddToPlaylistSheet(playables: List<Playable>, onDismiss: () -> Unit) {
                 showsChevron = false,
             ) { isNaming = true }
             LazyColumn {
-                items(playlists.sortedBy { it.name.lowercase() }, key = { it.id }) { playlist ->
+                items(sortedPlaylists, key = { it.id }) { playlist ->
                     PlaylistRow(playlist) { add(playlist) }
                 }
             }

@@ -1,5 +1,6 @@
 package phanan.koel.app.ui.library
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
@@ -86,7 +87,9 @@ fun GenreScreen(genreId: String, name: String) {
         }
         playableListStates(songs.isEmpty(), loading, emptyTitle = EmptyState.NoSongs.title, filter = filter, hasNoResults = shown.isEmpty())
         items(shown, key = { it.id }) { song ->
-            PlayableRow(song, modifier = Modifier.padding(end = if (songIndex != null) AlphabetIndexBarWidth else 0.dp))
+            Box(Modifier.animateItem()) {
+                PlayableRow(song, modifier = Modifier.padding(end = if (songIndex != null) AlphabetIndexBarWidth else 0.dp))
+            }
         }
         if (songs.isNotEmpty() && nextPage != null) {
             item(key = "load-more") { LoadMore(songs.size) { loadNextPage() } }

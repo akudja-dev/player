@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -51,6 +52,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelMotion
 import phanan.koel.app.ui.theme.LocalBrandColor
 import phanan.koel.shared.models.CurvePoint
 import phanan.koel.shared.models.Equalizer
@@ -123,7 +125,7 @@ fun EqualizerPanel(equalizer: EqualizerPreset, onChange: (EqualizerPreset) -> Un
 
 @Composable
 private fun animatedDecibels(decibels: Double, isDragged: Boolean): State<Float> {
-    val spec: AnimationSpec<Float> = if (isDragged) snap() else tween(durationMillis = 300)
+    val spec: AnimationSpec<Float> = if (isDragged) snap() else tween(KoelMotion.EQUALIZER_MILLIS)
     return animateFloatAsState(decibels.toFloat(), spec, label = "decibels")
 }
 
@@ -206,6 +208,16 @@ private fun DrawScope.drawBaseline() {
 @Composable
 private fun EqualizerCurveLine(gains: List<Float>, modifier: Modifier) {
     val highlight = LocalBrandColor.current
+    val localDensity = LocalDensity.current
+    // The gradient runs the track's height in fixed colors, so build it once here instead of on
+    // every frame the curve redraws while a band is dragged.
+    val curveBrush = remember(highlight, localDensity) {
+        Brush.verticalGradient(
+            listOf(highlight.copy(alpha = 0.8f), KoelColors.success.copy(alpha = 0.8f)),
+            startY = 0f,
+            endY = with(localDensity) { TrackHeight.toPx() },
+        )
+    }
     Canvas(modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
         val handles = EqualizerGeometry.handleCenters(gains, size.width / density)
         val curve = EqualizerCurve.through(handles) ?: return@Canvas
@@ -224,7 +236,7 @@ private fun EqualizerCurveLine(gains: List<Float>, modifier: Modifier) {
         }
         drawPath(
             path,
-            Brush.verticalGradient(listOf(highlight, KoelColors.success).map { it.copy(alpha = 0.8f) }, startY = 0f, endY = TrackHeight.toPx()),
+            curveBrush,
             style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round),
         )
 

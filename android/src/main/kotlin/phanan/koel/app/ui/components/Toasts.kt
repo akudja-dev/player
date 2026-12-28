@@ -39,6 +39,7 @@ import kotlinx.coroutines.delay
 import phanan.koel.app.Messages
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelGlass
+import phanan.koel.app.ui.theme.KoelMotion
 
 object ToastSpacing {
     /** Flutter's 80 above the bottom, which keeps clear of Now Playing's queue heading. */
@@ -49,7 +50,6 @@ object ToastSpacing {
 }
 
 private val toastShape = RoundedCornerShape(16.dp)
-private const val FADE_MILLIS = 300
 
 /** Shows [messages] one at a time as a glass card near the bottom; [modifier] lifts it clear of whatever sits there. */
 @Composable
@@ -76,8 +76,8 @@ fun ToastHost(messages: Messages, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().padding(horizontal = 32.dp), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(
             visible = isShown,
-            enter = fadeIn(tween(FADE_MILLIS)) + scaleIn(tween(FADE_MILLIS), initialScale = 0.95f),
-            exit = fadeOut(tween(FADE_MILLIS)) + scaleOut(tween(FADE_MILLIS), targetScale = 0.95f),
+            enter = fadeIn(tween(KoelMotion.TOAST_MILLIS)) + scaleIn(tween(KoelMotion.TOAST_MILLIS), initialScale = 0.95f),
+            exit = fadeOut(tween(KoelMotion.TOAST_MILLIS)) + scaleOut(tween(KoelMotion.TOAST_MILLIS), targetScale = 0.95f),
         ) {
             current?.let { toast -> ToastCard(toast, onDismiss = { isShown = false }) }
         }

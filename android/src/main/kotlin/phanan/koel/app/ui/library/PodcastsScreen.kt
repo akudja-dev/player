@@ -1,5 +1,6 @@
 package phanan.koel.app.ui.library
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -62,7 +63,7 @@ fun PodcastsScreen() {
     var menuFor by remember { mutableStateOf<Podcast?>(null) }
     var pendingUnsubscribe by remember { mutableStateOf<Podcast?>(null) }
     var sort by rememberSortSetting("podcasts.sort", SortSetting(PodcastSortOption.LAST_PLAYED.id, SortOrder.DESC))
-    val sorted = podcasts.sorted(PodcastSortOption.withId(sort.field).field, sort.order)
+    val sorted = remember(podcasts, sort) { podcasts.sorted(PodcastSortOption.withId(sort.field).field, sort.order) }
 
     if (isAdding) AddPodcastSheet(onDismiss = { isAdding = false })
     menuFor?.let { PodcastMenuSheet(it) { menuFor = null } }
@@ -91,7 +92,7 @@ fun PodcastsScreen() {
                 item(key = "new-episodes") {
                     SectionTitle("New Episodes", Modifier.padding(top = 8.dp, bottom = SectionGapAboveRows))
                 }
-                items(newEpisodes, key = { "episode-${it.id}" }) { PlayableRow(it) }
+                items(newEpisodes, key = { "episode-${it.id}" }) { Box(Modifier.animateItem()) { PlayableRow(it) } }
                 if (sorted.isNotEmpty()) {
                     item(key = "podcasts-title") {
                         SectionTitle("All Podcasts", Modifier.padding(top = SectionSpacing, bottom = SectionGapAboveRows))
@@ -99,20 +100,22 @@ fun PodcastsScreen() {
                 }
             }
             items(sorted, key = { it.id }) { podcast ->
-                SwipeActions(
-                    trailing = if (app.serverActions.offersLibraryChanges) {
-                        listOf(SwipeAction.destructive("Unsubscribe", Icons.Default.RemoveCircleOutline) { pendingUnsubscribe = podcast })
-                    } else {
-                        emptyList()
-                    },
-                ) {
-                    LibraryRow(
-                        title = podcast.title,
-                        subtitle = podcast.author,
-                        titleLines = 2,
-                        artwork = { Artwork(podcast.imageUrl, size = RowLayout.artworkSize, cornerRadius = RowLayout.artworkCornerRadius) },
-                        onLongClick = { menuFor = podcast },
-                    ) { app.navigator.push(Route.Podcast(podcast.id)) }
+                Box(Modifier.animateItem()) {
+                    SwipeActions(
+                        trailing = if (app.serverActions.offersLibraryChanges) {
+                            listOf(SwipeAction.destructive("Unsubscribe", Icons.Default.RemoveCircleOutline) { pendingUnsubscribe = podcast })
+                        } else {
+                            emptyList()
+                        },
+                    ) {
+                        LibraryRow(
+                            title = podcast.title,
+                            subtitle = podcast.author,
+                            titleLines = 2,
+                            artwork = { Artwork(podcast.imageUrl, size = RowLayout.artworkSize, cornerRadius = RowLayout.artworkCornerRadius) },
+                            onLongClick = { menuFor = podcast },
+                        ) { app.navigator.push(Route.Podcast(podcast.id)) }
+                    }
                 }
             }
         }

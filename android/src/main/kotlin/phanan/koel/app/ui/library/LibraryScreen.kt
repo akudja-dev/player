@@ -2,6 +2,7 @@ package phanan.koel.app.ui.library
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -103,6 +104,7 @@ fun LibraryScreen() {
             items(destinations, key = { it.name }) { destination ->
                 Row(
                     Modifier
+                        .animateItem()
                         .fillMaxWidth()
                         .clickable { app.navigator.push(destination.route) }
                         .rowDivider(RowInsets.icon)
@@ -117,14 +119,16 @@ fun LibraryScreen() {
             }
             if (!app.isOffline && recentlyAddedAlbums.isNotEmpty()) {
                 item(key = "recently-added") {
-                    RecentlyAddedAlbums(recentlyAddedAlbums) { albumMenu = it }
+                    Box(Modifier.animateItem()) { RecentlyAddedAlbums(recentlyAddedAlbums) { albumMenu = it } }
                 }
             }
             if (!app.isOffline && mostPlayedSongs.isNotEmpty()) {
                 item(key = "most-played") {
-                    SectionTitle("Most played", Modifier.padding(top = SectionSpacing, bottom = SectionGapAboveRows))
+                    Box(Modifier.animateItem()) {
+                        SectionTitle("Most played", Modifier.padding(top = SectionSpacing, bottom = SectionGapAboveRows))
+                    }
                 }
-                items(mostPlayedSongs, key = { "most-played-${it.id}" }) { PlayableRow(it) }
+                items(mostPlayedSongs, key = { "most-played-${it.id}" }) { Box(Modifier.animateItem()) { PlayableRow(it) } }
             }
         }
     }

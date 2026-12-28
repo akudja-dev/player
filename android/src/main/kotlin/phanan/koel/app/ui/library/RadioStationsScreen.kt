@@ -1,5 +1,6 @@
 package phanan.koel.app.ui.library
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -47,6 +48,7 @@ fun RadioStationsScreen() {
     var isAdding by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<RadioStation?>(null) }
     var pendingDeletion by remember { mutableStateOf<RadioStation?>(null) }
+    val sortedStations = remember(stations) { stations.sortedBy { it.name.lowercase() } }
 
     if (isAdding) RadioStationFormSheet(null, onDismiss = { isAdding = false })
     menuFor?.let { RadioStationMenuSheet(it) { menuFor = null } }
@@ -72,30 +74,32 @@ fun RadioStationsScreen() {
         },
     ) { topPadding ->
         LazyColumn(contentPadding = PaddingValues(top = topPadding, bottom = ScreenBottomPadding)) {
-            items(stations.sortedBy { it.name.lowercase() }, key = { it.id }) { station ->
-                SwipeActions(
-                    trailing = if (app.serverActions.offersDelete(station)) {
-                        listOf(SwipeAction.destructive("Delete", Icons.Default.Delete) { pendingDeletion = station })
-                    } else {
-                        emptyList()
-                    },
-                ) {
-                    LibraryRow(
-                        title = station.name,
-                        subtitle = station.description,
-                        artwork = {
-                            ArtworkWithOverlay(size = RowLayout.artworkSize, isOverlaid = actions.isCurrent(station, state), artwork = { RadioStationLogo(station, RowLayout.artworkSize) }) {
-                                NowPlayingIndicator(isPlaying = actions.isLive(station, state))
-                            }
+            items(sortedStations, key = { it.id }) { station ->
+                Box(Modifier.animateItem()) {
+                    SwipeActions(
+                        trailing = if (app.serverActions.offersDelete(station)) {
+                            listOf(SwipeAction.destructive("Delete", Icons.Default.Delete) { pendingDeletion = station })
+                        } else {
+                            emptyList()
                         },
-                        trailing = {
-                            if (station.favorite) {
-                                Icon(Icons.Default.Favorite, contentDescription = "Favorite", tint = KoelColors.secondaryText, modifier = Modifier.size(14.dp))
-                            }
-                        },
-                        showsChevron = false,
-                        onLongClick = { menuFor = station },
-                    ) { actions.play(station) }
+                    ) {
+                        LibraryRow(
+                            title = station.name,
+                            subtitle = station.description,
+                            artwork = {
+                                ArtworkWithOverlay(size = RowLayout.artworkSize, isOverlaid = actions.isCurrent(station, state), artwork = { RadioStationLogo(station, RowLayout.artworkSize) }) {
+                                    NowPlayingIndicator(isPlaying = actions.isLive(station, state))
+                                }
+                            },
+                            trailing = {
+                                if (station.favorite) {
+                                    Icon(Icons.Default.Favorite, contentDescription = "Favorite", tint = KoelColors.secondaryText, modifier = Modifier.size(14.dp))
+                                }
+                            },
+                            showsChevron = false,
+                            onLongClick = { menuFor = station },
+                        ) { actions.play(station) }
+                    }
                 }
             }
         }

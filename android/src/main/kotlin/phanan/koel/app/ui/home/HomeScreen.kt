@@ -93,13 +93,15 @@ fun HomeScreen() {
         ) {
             if (recentlyPlayed.isNotEmpty()) {
                 item(key = "recent") {
-                    Column { recentlyPlayed.take(4).forEach { PlayableRow(it, hasQueueSwipes = false) } }
+                    Box(Modifier.animateItem()) {
+                        Column { recentlyPlayed.take(4).forEach { PlayableRow(it, hasQueueSwipes = false) } }
+                    }
                 }
             }
-            if (serverInfo?.usesMoodMixes == true) item(key = "mood-mixes") { MoodMixSection() }
+            if (serverInfo?.usesMoodMixes == true) item(key = "mood-mixes") { Box(Modifier.animateItem()) { MoodMixSection() } }
             blocks.forEach { block ->
                 val items = blockItems.getValue(block)
-                if (!items.isEmpty) item(key = block.name) { BlockShelf(block, items) }
+                if (!items.isEmpty) item(key = block.name) { Box(Modifier.animateItem()) { BlockShelf(block, items) } }
             }
         }
     }

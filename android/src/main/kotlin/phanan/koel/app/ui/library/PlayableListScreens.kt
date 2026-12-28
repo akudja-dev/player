@@ -121,8 +121,13 @@ fun PlayableListScreen(
     val isSearchingServer = isFiltering && searchServer != null
     val source = if (isSearchingServer) serverResults.orEmpty() else playables
     val isSortedOnDevice = sort?.fetch == null || isSearchingServer
-    val sorted = if (setting == null || !isSortedOnDevice) source else source.sorted(setting.field, setting.order)
-    val shown = if (searchServer != null) sorted else sorted.filtered(filter)
+    val sorted = remember(source, setting, isSortedOnDevice) {
+        if (setting == null || !isSortedOnDevice) source else source.sorted(setting.field, setting.order)
+    }
+    val hasServerSearch = searchServer != null
+    val shown = remember(sorted, filter, hasServerSearch) {
+        if (hasServerSearch) sorted else sorted.filtered(filter)
+    }
     val isIndexed = SectionIndex.isShown(shown.size, setting?.field == PlayableSortField.TITLE)
 
     RefreshableListScaffold(
@@ -163,13 +168,15 @@ fun PlayableListScreen(
                 }
             }
             items(shown, key = { it.id }) { playable ->
-                SwipeToRemove(
-                    enabled = removal != null,
-                    onRemove = { removal?.onRemove?.invoke(playable) },
-                    label = removal?.label ?: "Remove",
-                    icon = removal?.icon ?: Icons.Default.RemoveCircleOutline,
-                ) {
-                    PlayableRow(playable, modifier = Modifier.padding(end = if (isIndexed) AlphabetIndexBarWidth else 0.dp))
+                Box(Modifier.animateItem()) {
+                    SwipeToRemove(
+                        enabled = removal != null,
+                        onRemove = { removal?.onRemove?.invoke(playable) },
+                        label = removal?.label ?: "Remove",
+                        icon = removal?.icon ?: Icons.Default.RemoveCircleOutline,
+                    ) {
+                        PlayableRow(playable, modifier = Modifier.padding(end = if (isIndexed) AlphabetIndexBarWidth else 0.dp))
+                    }
                 }
             }
             if (!isFiltering) footer()

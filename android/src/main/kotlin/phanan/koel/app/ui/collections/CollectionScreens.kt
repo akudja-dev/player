@@ -99,7 +99,7 @@ fun AlbumScreen(albumId: String) {
     val songs by rememberSongs(remember(albumId) { app.core.playables.albumSongs(albumId) })
     var sort by rememberSortSetting("album", SortSetting(PlayableSortField.TRACK, SortOrder.ASC))
     var filter by rememberSaveable { mutableStateOf("") }
-    val displayed = songs.sorted(sort.field, sort.order).filtered(filter)
+    val displayed = remember(songs, sort, filter) { songs.sorted(sort.field, sort.order).filtered(filter) }
     var isEditing by remember { mutableStateOf(false) }
     val loading = rememberLoading(albumId) { forceRefresh ->
         app.core.albums.resolve(albumId, forceRefresh)
@@ -150,7 +150,13 @@ fun ArtistScreen(artistId: String) {
     val actions = app.entityActions
     val artist by remember(artistId) { app.core.artists.observe(artistId) }.collectAsState(app.core.artists.byId(artistId))
     val songs by rememberSongs(remember(artistId) { app.core.playables.artistSongs(artistId) })
-    val topSongs = songs.sortedByDescending { it.playCount }.take(TOP_SONG_COUNT)
+    val topSongs = remember(songs) { songs.sortedByDescending { it.playCount }.take(TOP_SONG_COUNT) }
+    val albums = remember(songs) {
+        songs.filterIsInstance<Song>()
+            .filter { it.albumId.isNotEmpty() }
+            .distinctBy { it.albumId }
+            .sortedByDescending { it.year ?: 0 }
+    }
     var isEditing by remember { mutableStateOf(false) }
     var isShowingInfo by remember { mutableStateOf(false) }
     val loading = rememberLoading(artistId) { forceRefresh ->
@@ -198,12 +204,8 @@ fun ArtistScreen(artistId: String) {
             item(key = "top-songs-loading") { LoadingRows(TOP_SONG_COUNT) }
         }
         items(topSongs, key = { "top-${it.id}" }) { song ->
-            PlayableRow(song, style = PlayableRowStyle.Artist)
+            Box(Modifier.animateItem()) { PlayableRow(song, style = PlayableRowStyle.Artist) }
         }
-        val albums = songs.filterIsInstance<Song>()
-            .filter { it.albumId.isNotEmpty() }
-            .distinctBy { it.albumId }
-            .sortedByDescending { it.year ?: 0 }
         if (albums.isNotEmpty()) {
             item(key = "albums") {
                 Box(Modifier.padding(top = SectionSpacing)) {
@@ -239,8 +241,8 @@ fun PlaylistScreen(playlistId: String) {
     val sortOptions = SortOptions.playlistSongs(app.core.session.supports(Feature.CUSTOM_PLAYLIST_ORDER))
     var sort by rememberSortSetting("playlist", SortSetting(sortOptions.first().field, SortOrder.ASC))
     var filter by rememberSaveable { mutableStateOf("") }
-    val displayed = allSongs.sorted(sort.field, sort.order).filtered(filter)
-    val songIndex = SongIndex.ifSortedByTitle(displayed, sort)
+    val displayed = remember(allSongs, sort, filter) { allSongs.sorted(sort.field, sort.order).filtered(filter) }
+    val songIndex = remember(displayed, sort) { SongIndex.ifSortedByTitle(displayed, sort) }
     var isEditing by remember { mutableStateOf(false) }
     var isMoving by remember { mutableStateOf(false) }
     var isConfirmingDelete by remember { mutableStateOf(false) }
@@ -322,7 +324,7 @@ fun PodcastScreen(podcastId: String) {
     val allEpisodes by rememberSongs(remember(podcastId) { app.core.playables.podcastEpisodes(podcastId) })
     var sort by rememberSortSetting("podcast", SortSetting(PlayableSortField.CREATED_AT, SortOrder.DESC))
     var filter by rememberSaveable { mutableStateOf("") }
-    val displayed = allEpisodes.sorted(sort.field, sort.order).filtered(filter)
+    val displayed = remember(allEpisodes, sort, filter) { allEpisodes.sorted(sort.field, sort.order).filtered(filter) }
     var isConfirmingUnsubscribe by remember { mutableStateOf(false) }
     val loading = rememberLoading(podcastId) { forceRefresh ->
         app.core.podcasts.resolve(podcastId, forceRefresh)
@@ -387,7 +389,7 @@ private fun LazyListScope.songList(
 ) {
     if (all.isNotEmpty()) item(key = "filter") { FilterField(filter, onFilterChange) }
     playableListStates(all.isEmpty(), loading, emptyTitle, emptyIcon, filter, hasNoResults = displayed.isEmpty())
-    items(displayed, key = { it.id }) { row(it) }
+    items(displayed, key = { it.id }) { Box(Modifier.animateItem()) { row(it) } }
 }
 
 /** The artist's photo across the full width, fading into the page, with the name and actions over its bottom. */

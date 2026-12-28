@@ -1,7 +1,6 @@
 package phanan.koel.app.ui.player
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
@@ -37,6 +36,7 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
+import phanan.koel.app.ui.theme.KoelMotion
 
 /**
  * A knobless progress control, as on iOS: a thin bar, or the song's waveform when there is one.
@@ -62,7 +62,8 @@ fun PlaybackScrubber(
     var positionUpdatedAt by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val growth = remember { Animatable(0f) }
-    val barHeight by animateDpAsState(if (isDragging) 12.dp else 7.dp, tween(250), label = "barHeight")
+    val waveformHeights = remember { WaveformHeights() }
+    val barHeight by animateDpAsState(if (isDragging) 12.dp else 7.dp, tween(KoelMotion.SCRUBBER_BAR_MILLIS), label = "barHeight")
 
     LaunchedEffect(position, isCarriedForward) { positionUpdatedAt = System.currentTimeMillis() }
     LaunchedEffect(isCarriedForward) {
@@ -70,7 +71,7 @@ fun PlaybackScrubber(
     }
     LaunchedEffect(waveform) {
         growth.snapTo(0f)
-        if (waveform.isNotEmpty()) growth.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
+        if (waveform.isNotEmpty()) growth.animateTo(1f, KoelMotion.waveformGrowth)
     }
 
     val elapsed = if (isCarriedForward) max(now - positionUpdatedAt, 0L) / 1000.0 else 0.0
@@ -115,7 +116,10 @@ fun PlaybackScrubber(
         if (waveform.isEmpty()) {
             drawBar(fraction, barHeight.toPx(), isDragging)
         } else {
-            drawWaveform(waveform, fraction, isDragging, growth.value, accent)
+            val gap = 2.dp.toPx()
+            val barWidth = 1.5.dp.toPx()
+            val count = max(((size.width + gap) / (barWidth + gap)).toInt(), 1)
+            drawWaveform(waveformHeights.of(waveform, count), fraction, isDragging, growth.value, accent)
         }
     }
 }
@@ -130,13 +134,11 @@ private fun DrawScope.drawBar(fraction: Float, height: Float, isHighlighted: Boo
 }
 
 /** Rounded vertical bars mirrored around the middle, bright up to the played fraction. */
-private fun DrawScope.drawWaveform(levels: List<Double>, fraction: Float, isHighlighted: Boolean, growth: Float, accent: Color) {
+private fun DrawScope.drawWaveform(heights: List<Double>, fraction: Float, isHighlighted: Boolean, growth: Float, accent: Color) {
     val barWidth = 1.5.dp.toPx()
-    val gap = 2.dp.toPx()
     val minimumBarHeight = 1.5.dp.toPx()
     val glowRadius = Waveform.GLOW_RADIUS.dp.toPx()
-    val count = max(((size.width + gap) / (barWidth + gap)).toInt(), 1)
-    val heights = Waveform.normalized(Waveform.resampled(levels, count))
+    val count = heights.size
     val step = if (count > 1) (size.width - barWidth) / (count - 1) else 0f
     val playedX = size.width * fraction
     val restingHeight = size.height / (1 + Waveform.GLOW_GROWTH)
@@ -155,6 +157,25 @@ private fun DrawScope.drawWaveform(levels: List<Double>, fraction: Float, isHigh
         }
     }
     drawRect(accent, Offset(playedX - 0.5.dp.toPx(), 0f), Size(1.dp.toPx(), size.height))
+}
+
+/**
+ * The resampled, normalized bar heights, rebuilt only when the track's waveform or the bar count
+ * (which follows the width) changes. The playhead moves every frame, but the bars themselves don't,
+ * so this keeps that resampling and its allocations out of the draw phase.
+ */
+private class WaveformHeights {
+    private var source: List<Double>? = null
+    private var count = -1
+    private var heights: List<Double> = emptyList()
+
+    fun of(levels: List<Double>, count: Int): List<Double> {
+        if (source === levels && this.count == count) return heights
+        source = levels
+        this.count = count
+        heights = Waveform.normalized(Waveform.resampled(levels, count))
+        return heights
+    }
 }
 
 object Scrubbing {

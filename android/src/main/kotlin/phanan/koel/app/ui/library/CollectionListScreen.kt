@@ -1,6 +1,7 @@
 package phanan.koel.app.ui.library
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -136,7 +137,7 @@ private fun <T> BoxScope.CollectionGrid(
         horizontalArrangement = Arrangement.spacedBy(AlbumGrid.spacing),
         verticalArrangement = Arrangement.spacedBy(AlbumGrid.rowSpacing),
     ) {
-        items(items, key = store.id) { card(it) }
+        items(items, key = store.id) { Box(Modifier.animateItem()) { card(it) } }
         if (hasMore) {
             item(key = "load-more", span = { GridItemSpan(maxLineSpan) }) {
                 LoadMore(items.size) { store.loadMore() }
@@ -157,7 +158,7 @@ private fun <T> BoxScope.CollectionList(
 ) {
     val listState = rememberLazyListState()
     LazyColumn(state = listState, contentPadding = PaddingValues(top = topPadding, bottom = ScreenBottomPadding)) {
-        items(items, key = store.id) { row(it, Modifier.padding(end = if (isIndexed) AlphabetIndexBarWidth else 0.dp)) }
+        items(items, key = store.id) { Box(Modifier.animateItem()) { row(it, Modifier.padding(end = if (isIndexed) AlphabetIndexBarWidth else 0.dp)) } }
         if (hasMore) {
             item(key = "load-more") { LoadMore(items.size) { store.loadMore() } }
         }

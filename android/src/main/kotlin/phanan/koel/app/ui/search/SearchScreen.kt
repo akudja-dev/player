@@ -118,23 +118,25 @@ fun SearchScreen() {
             }
             if (keywords.isEmpty()) {
                 item(key = "recent-searches") {
-                    RecentSearches(app.core.search) { recent ->
-                        query = recent
-                        app.core.search.rememberSearch(recent)
+                    Box(Modifier.animateItem()) {
+                        RecentSearches(app.core.search) { recent ->
+                            query = recent
+                            app.core.search.rememberSearch(recent)
+                        }
                     }
                 }
             }
             if (isSearching) {
                 item(key = "skeleton") {
-                    Box(Modifier.padding(top = 8.dp).testTag(SEARCH_SKELETON_TAG)) { LoadingRows(count = 5) }
+                    Box(Modifier.animateItem().padding(top = 8.dp).testTag(SEARCH_SKELETON_TAG)) { LoadingRows(count = 5) }
                 }
             }
             if (found != null && sections.isEmpty() && !isSearching) {
-                item(key = "no-results") { NoResults(searchedKeywords) }
+                item(key = "no-results") { Box(Modifier.animateItem()) { NoResults(searchedKeywords) } }
             }
             sections.forEach { section ->
                 item(key = section.name) {
-                    Box(Modifier.padding(top = if (section == sections.first()) 8.dp else SectionSpacing).onAnyTap { app.core.search.rememberSearch(searchedKeywords) }) {
+                    Box(Modifier.animateItem().padding(top = if (section == sections.first()) 8.dp else SectionSpacing).onAnyTap { app.core.search.rememberSearch(searchedKeywords) }) {
                         when (section) {
                             SearchSection.SONGS -> SongResults(found!!, searchedKeywords)
                             SearchSection.ALBUMS -> CardCarousel(section.title, found!!.albums, key = { it.id }) { AlbumCard(it) }

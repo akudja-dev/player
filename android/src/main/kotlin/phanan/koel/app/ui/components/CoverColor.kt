@@ -2,8 +2,6 @@ package phanan.koel.app.ui.components
 
 import android.graphics.Bitmap
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +20,7 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
+import phanan.koel.app.ui.theme.KoelMotion
 
 /** The cover color of the collection on screen, for its Play button. */
 val LocalCoverTint = compositionLocalOf<Color?> { null }
@@ -40,7 +39,7 @@ fun rememberCoverColor(url: String?): State<Color> {
         )
         value = (result as? SuccessResult)?.image?.toBitmap()?.let(CoverColor::of)
     }
-    return animateColorAsState(target ?: Color.Transparent, tween(800, easing = FastOutSlowInEasing), label = "coverColor")
+    return animateColorAsState(target ?: Color.Transparent, KoelMotion.coverColorFade, label = "coverColor")
 }
 
 /** A wash of the cover color fading into the dark background from the top. */

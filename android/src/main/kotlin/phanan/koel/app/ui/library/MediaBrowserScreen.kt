@@ -1,6 +1,7 @@
 package phanan.koel.app.ui.library
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -94,17 +95,21 @@ fun MediaBrowserScreen(folderId: String?, name: String) {
     ) { topPadding ->
         LazyColumn(contentPadding = PaddingValues(top = topPadding, bottom = ScreenBottomPadding)) {
             items(subfolders, key = { "folder-${it.id}" }) { folder ->
-                LibraryRow(
-                    title = folder.name,
-                    artwork = { FolderIcon(folder) },
-                    artworkWidth = FolderIconWidth,
-                    onLongClick = { folderMenu = folder },
-                ) {
-                    app.navigator.push(Route.MediaBrowser(folder.id, folder.name))
+                Box(Modifier.animateItem()) {
+                    LibraryRow(
+                        title = folder.name,
+                        artwork = { FolderIcon(folder) },
+                        artworkWidth = FolderIconWidth,
+                        onLongClick = { folderMenu = folder },
+                    ) {
+                        app.navigator.push(Route.MediaBrowser(folder.id, folder.name))
+                    }
                 }
             }
             items(songs, key = { it.id }) { song ->
-                PlayableRow(song, style = PlayableRowStyle.File, fileName = fileNames[song.id])
+                Box(Modifier.animateItem()) {
+                    PlayableRow(song, style = PlayableRowStyle.File, fileName = fileNames[song.id])
+                }
             }
             if (nextCursor != null) {
                 item(key = "load-more") { LoadMore(songs.size) { loadMoreSongs() } }

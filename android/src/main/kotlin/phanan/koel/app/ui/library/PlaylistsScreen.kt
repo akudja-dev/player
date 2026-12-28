@@ -100,6 +100,15 @@ fun PlaylistsScreen() {
         }
     }
 
+    val sortedFolders = remember(folders) { folders.sortedBy { it.name.lowercase() } }
+    val folderIds = remember(folders) { folders.map { it.id }.toSet() }
+    val playlistsByFolder = remember(playlists) {
+        playlists.groupBy { it.folderId }.mapValues { (_, inFolder) -> inFolder.sortedBy { it.name.lowercase() } }
+    }
+    val loosePlaylists = remember(playlists, folderIds) {
+        playlists.filter { it.folderId !in folderIds }.sortedBy { it.name.lowercase() }
+    }
+
     RefreshableListScaffold(
         title = "Playlists",
         loading = loading,
@@ -124,11 +133,9 @@ fun PlaylistsScreen() {
             )
         },
     ) { topPadding ->
-        val sortedFolders = folders.sortedBy { it.name.lowercase() }
-        val folderIds = folders.map { it.id }.toSet()
         LazyColumn(contentPadding = PaddingValues(top = topPadding, bottom = ScreenBottomPadding)) {
             sortedFolders.forEach { folder ->
-                val inFolder = playlists.filter { it.folderId == folder.id }.sortedBy { it.name.lowercase() }
+                val inFolder = playlistsByFolder[folder.id].orEmpty()
                 val isExpanded = folder.id in expandedFolders
                 item(key = "folder-${folder.id}") {
                     FolderRow(
@@ -143,12 +150,16 @@ fun PlaylistsScreen() {
                 }
                 if (isExpanded) {
                     items(inFolder, key = { it.id }) { playlist ->
-                        SwipeablePlaylistRow(playlist, Modifier.padding(start = 16.dp), onMenu = { menuFor = playlist }, onDelete = { pendingDeletion = playlist })
+                        Box(Modifier.animateItem()) {
+                            SwipeablePlaylistRow(playlist, Modifier.padding(start = 16.dp), onMenu = { menuFor = playlist }, onDelete = { pendingDeletion = playlist })
+                        }
                     }
                 }
             }
-            items(playlists.filter { it.folderId !in folderIds }.sortedBy { it.name.lowercase() }, key = { it.id }) { playlist ->
-                SwipeablePlaylistRow(playlist, onMenu = { menuFor = playlist }, onDelete = { pendingDeletion = playlist })
+            items(loosePlaylists, key = { it.id }) { playlist ->
+                Box(Modifier.animateItem()) {
+                    SwipeablePlaylistRow(playlist, onMenu = { menuFor = playlist }, onDelete = { pendingDeletion = playlist })
+                }
             }
         }
     }

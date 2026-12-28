@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.map
 import phanan.koel.app.AppSheet
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.player.playbackTime
@@ -107,9 +109,14 @@ private fun PlayableRowContent(
     onClick: (() -> Unit)?,
 ) {
     val app = LocalAppModel.current
-    val state by app.core.player.state.collectAsStateWithLifecycle()
-    val isCurrent = state.current?.id == playable.id
-    val isPlaying = isCurrent && state.isPlaying
+    // A row only shows whether it is the current playable and whether that is playing. Watching just
+    // those two, instead of the whole player state, keeps every other row still when an unrelated
+    // field (buffering, volume, speed, repeat) changes, which is most of what a list recomposes for.
+    val player = app.core.player
+    val nowPlaying by remember(player) { player.state.map { it.current?.id to it.isPlaying } }
+        .collectAsStateWithLifecycle(player.state.value.let { it.current?.id to it.isPlaying })
+    val isCurrent = nowPlaying.first == playable.id
+    val isPlaying = isCurrent && nowPlaying.second
     val play = onClick ?: { app.actions.play(playable) }
 
     Row(

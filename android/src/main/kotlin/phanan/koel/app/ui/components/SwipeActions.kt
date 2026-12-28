@@ -1,7 +1,6 @@
 package phanan.koel.app.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -43,6 +42,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelMotion
 import phanan.koel.app.ui.theme.KoelType
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -94,7 +94,7 @@ fun SwipeActions(
     val leadingWidth = leading.size * actionWidth
     val trailingWidth = trailing.size * actionWidth
 
-    fun settle(to: Float) = scope.launch { offset.animateTo(to, spring(dampingRatio = 0.85f)) }
+    fun settle(to: Float) = scope.launch { offset.animateTo(to, KoelMotion.swipeSettle) }
     fun run(action: SwipeAction) {
         settle(0f)
         action.onClick()
