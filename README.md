@@ -1,23 +1,76 @@
-# Koel Player [![Unit Tests](https://github.com/koel/player/actions/workflows/unit.yml/badge.svg)](https://github.com/koel/player/actions/workflows/unit.yml)
+# Koel Player (Android)
 
-![Project banner with app screenshots](https://user-images.githubusercontent.com/8056274/126907246-9fa5c3c7-6bf1-4733-b36b-7b35d2db0bf6.jpg)
+[![Release](https://github.com/akudja-dev/player/actions/workflows/release.yml/badge.svg)](https://github.com/akudja-dev/player/actions/workflows/release.yml)
 
-The mobile app for Koel, which provides a complete mobile app experience and doesn't have the 
-[limitations](https://docs.koel.dev/#mobile-support-and-limitation) of the mobile web version. 
-Supports both iOS and Android.
+An Android app for [Koel](https://koel.dev), the self-hosted music streaming server. It offers the
+full mobile experience that the in-browser player's
+[limitations](https://docs.koel.dev/#mobile-support-and-limitation) cannot, without any web view.
+
+This repository is a fork of [koel/player](https://github.com/koel/player) that tracks the
+**Android** app only. The `ios/` sources are kept strictly as a design reference and are not built
+or distributed here, so treat this as an Android-only project.
+
+## Differences from upstream
+
+Functional changes:
+
+- Lyrics support is removed from both the shared layer and the UI.
+- Songs can be deleted from the library straight from the app.
+- The server's media folder can be rescanned, and the app asks for a scan when it starts.
+
+Android UI and behaviour:
+
+- A floating dock whose mini player slides out and folds back into it, mirroring iOS.
+- Track rows show their length and a favorite heart, sort by length, and scroll smoothly.
+- The home header mesh fades out cleanly instead of being painted over.
+- The player's action buttons are evened out and the caption row under them is dropped.
+- The home-screen widget has a working skip button (from 3 cells and up), keeps its covers, and
+  routes playback through an invisible activity so it never pollutes the recent-tasks list.
+- One motion language (`KoelMotion`) holds every spring, easing and fixed timing, so the player's
+  animation is tuned from a single place.
 
 ## Download
 
-[<img src="https://user-images.githubusercontent.com/8056274/126906876-acd3784c-c984-40e0-a7f5-6d2a8194d294.png" height=64>](https://apps.apple.com/de/app/koel-player/id1576886982?l=en)
-[<img src="https://user-images.githubusercontent.com/8056274/128632258-2077abef-7d99-4299-a286-ae13a3df6dca.png" height=64>](https://play.google.com/store/apps/details?id=phanan.koel.app)
+The latest installable APK is published on the
+[Releases](https://github.com/akudja-dev/player/releases) page. You can also build and install it
+yourself:
 
-You can, of course, build the project and install the app on your own.
+```
+./gradlew :android:assembleDebug
+```
 
-## Contribution
+## Building
 
-- `shared/` – Kotlin Multiplatform code (models, API, state) for both apps. Test with `./gradlew :shared:iosSimulatorArm64Test`.
-- `ios/` – the SwiftUI app. Open `ios/KoelPlayer.xcodeproj` in Xcode 26+. Building it needs a JDK; set `JAVA_HOME` or install Android Studio.
-- `android/` – the Jetpack Compose app. Build with `./gradlew :android:assembleDebug`.
+Requirements: JDK 21 and the Android SDK (API 37).
+
+```
+./gradlew :android:assembleDebug      # debug build, application id .debug
+./gradlew :android:assembleRelease    # release build, minified
+```
+
+Release signing resolves in this order: a `key.properties` file at the repository root points at
+your own keystore, otherwise the build falls back to the debug keystore, so the CI and a fresh
+checkout always produce a directly installable APK.
+
+## Versioning
+
+- `versionName` follows [Semantic Versioning](https://semver.org). It lives in
+  `android/build.gradle.kts` alongside `versionCode`.
+- `versionCode` is a monotonically increasing integer that orders updates.
+- A release is cut by pushing a tag named like the version, for example `v3.0.0`.
+
+## Releases
+
+The `release` workflow runs on every `v*` tag, builds a signed APK and publishes it as a GitHub
+Release asset with generated release notes. In CI the APK is signed with the debug keystore; a
+local `key.properties` keystore is used only when present.
+
+## Project layout
+
+- `shared/`: Kotlin Multiplatform code (models, API, state) shared by the apps. Tests:
+  `./gradlew :shared:testAndroidHostTest`.
+- `android/`: the Jetpack Compose Android app. Build: `./gradlew :android:assembleDebug`.
+- `ios/`: the SwiftUI app, kept only as a design reference. Out of scope for this fork.
 
 ## License
 
