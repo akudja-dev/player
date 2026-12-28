@@ -57,13 +57,14 @@ checkout always produce a directly installable APK.
 - `versionName` follows [Semantic Versioning](https://semver.org). It lives in
   `android/build.gradle.kts` alongside `versionCode`.
 - `versionCode` is a monotonically increasing integer that orders updates.
+- Release notes come from [CHANGELOG.md](CHANGELOG.md). Add an entry for a version before tagging.
 - A release is cut by pushing a tag named like the version, for example `v3.0.0`.
 
 ## Releases
 
-The `release` workflow runs on every `v*` tag, builds a signed APK and publishes it as a GitHub
-Release asset with generated release notes. In CI the APK is signed with the debug keystore; a
-local `key.properties` keystore is used only when present.
+The `release` workflow runs on every `v*` tag: it builds a signed APK and publishes it as a GitHub
+Release (marked Latest) using the top section of `CHANGELOG.md` as the notes. In CI the APK is
+signed with the debug keystore; a local `key.properties` keystore is used only when present.
 
 ## Project layout
 
