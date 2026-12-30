@@ -2,14 +2,14 @@ package phanan.koel.shared.player
 
 import phanan.koel.shared.models.EqualizerPreset
 
-/** Plays one source at a time, two while crossfading. Implemented natively (AVPlayer on iOS) and faked in tests. */
+/** Plays one source at a time, two while crossfading. Implemented by the app and faked in tests. */
 interface AudioEngine {
     var listener: AudioEngineListener?
 
     /** The playhead in seconds. */
     val position: Double
 
-    /** False while the output can carry only one source at a time, e.g. AirPlay. */
+    /** False while the output can carry only one source at a time. */
     val canCrossfade: Boolean
 
     /** Loads an http(s) or file:// URL and reports once it can play, or why it can't. Never starts playback by itself: only [play] does. */

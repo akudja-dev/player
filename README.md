@@ -6,9 +6,8 @@ An Android app for [Koel](https://koel.dev), the self-hosted music streaming ser
 full mobile experience that the in-browser player's
 [limitations](https://docs.koel.dev/#mobile-support-and-limitation) cannot, without any web view.
 
-This repository is a fork of [koel/player](https://github.com/koel/player) that tracks the
-**Android** app only. The `ios/` sources are kept strictly as a design reference and are not built
-or distributed here, so treat this as an Android-only project.
+This repository is a fork of [koel/player](https://github.com/koel/player) that holds the
+**Android** app only. The iOS app lives in the upstream repository.
 
 ## Differences from upstream
 
@@ -20,7 +19,7 @@ Functional changes:
 
 Android UI and behaviour:
 
-- A floating dock whose mini player slides out and folds back into it, mirroring iOS.
+- A floating dock whose mini player slides out and folds back into it.
 - Track rows show their length and a favorite heart, sort by length, and scroll smoothly.
 - The home header mesh fades out cleanly instead of being painted over.
 - The player's action buttons are evened out and the caption row under them is dropped.
@@ -68,10 +67,9 @@ signed with the debug keystore; a local `key.properties` keystore is used only w
 
 ## Project layout
 
-- `shared/`: Kotlin Multiplatform code (models, API, state) shared by the apps. Tests:
+- `shared/`: Kotlin Multiplatform code (models, API, state) the app is built on. Tests:
   `./gradlew :shared:testAndroidHostTest`.
 - `android/`: the Jetpack Compose Android app. Build: `./gradlew :android:assembleDebug`.
-- `ios/`: the SwiftUI app, kept only as a design reference. Out of scope for this fork.
 
 ## License
 

@@ -50,8 +50,7 @@ class SessionChangedException : Exception("The session changed while the request
 
 /**
  * Requests fail once the server stops sending for [stallTimeout], not after a fixed total, so a large response on a
- * slow network can take as long as it needs while a dead server still fails quickly. The connect timeout covers
- * OkHttp; Darwin ignores it, but counts waiting for the connection toward the socket (idle) timeout.
+ * slow network can take as long as it needs while a dead server still fails quickly.
  */
 class ApiClient(
     engine: HttpClientEngine,

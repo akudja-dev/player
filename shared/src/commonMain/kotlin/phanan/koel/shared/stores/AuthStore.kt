@@ -79,8 +79,7 @@ class AuthStore internal constructor(
 
     /**
      * Null when there is no stored token or host, or the server rejects the token (and the user is then logged out
-     * locally); throws when the server can't be reached. A token can outlive its host, as the iOS Keychain outlives
-     * the app.
+     * locally); throws when the server can't be reached.
      */
     @Throws(Exception::class)
     suspend fun fetchCurrentUser(): User? = onMain {

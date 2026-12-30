@@ -15,7 +15,7 @@ import phanan.koel.shared.stores.SearchStore
 
 enum class MediaKind { ANY, SONG, ALBUM, ARTIST, PLAYLIST, GENRE, RADIO_STATION, PODCAST }
 
-/** What Siri or Google Assistant heard, like "play the album Abbey Road" or "play Radiohead". */
+/** What Google Assistant heard, like "play the album Abbey Road" or "play Radiohead". */
 data class MediaRequest(
     val kind: MediaKind = MediaKind.ANY,
     val name: String? = null,

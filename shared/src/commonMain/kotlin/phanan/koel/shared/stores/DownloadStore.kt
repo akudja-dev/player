@@ -243,7 +243,7 @@ class DownloadStore internal constructor(
 
         fun fileFor(playable: Playable) = fileFor(playable.id)
 
-        // The `.mp3` extension is kept from the Flutter app (whose player needed one on iOS)
+        // The `.mp3` extension is kept from the Flutter app
         // so existing files are found regardless of their real format.
         fun fileFor(id: String) = Path(directory, "CACHE_$id.mp3")
     }

@@ -7,8 +7,7 @@ import phanan.koel.shared.player.RepeatMode
 
 /**
  * Carries the Flutter app's preferences over, so users who update to the native app (same bundle
- * ID, same Documents directory) stay logged in. Only runs while no host has been stored natively;
- * a token without a host is left over from an earlier install, as the iOS Keychain outlives the app.
+ * ID, same Documents directory) stay logged in. Only runs while no host has been stored natively.
  */
 internal class FlutterDataMigration(private val preferences: Preferences, documentsPath: String) {
     private val flutterPreferences = GetStorageContainer(Path(documentsPath), "Preferences")

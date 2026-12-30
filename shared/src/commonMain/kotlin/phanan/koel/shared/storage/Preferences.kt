@@ -6,7 +6,7 @@ import phanan.koel.shared.json.KoelJson
 import phanan.koel.shared.models.EqualizerPreset
 import phanan.koel.shared.player.RepeatMode
 
-/** Implemented natively (UserDefaults/Keychain on iOS); in-memory in tests. */
+/** Implemented by the app; in-memory in tests. */
 interface KeyValueStore {
     fun get(key: String): String?
     fun set(key: String, value: String?)
