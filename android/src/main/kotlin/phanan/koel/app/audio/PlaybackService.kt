@@ -4,13 +4,19 @@ import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.Bundle
 import androidx.annotation.OptIn
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.media3.common.ForwardingSimpleBasePlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.CommandButton
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
@@ -83,6 +89,35 @@ class PlaybackService : MediaLibraryService() {
         .setSessionCommand(STOP)
         .build()
 
+    /**
+     * Android 15 and up refuses audio focus to an app that is neither on the screen nor in the
+     * foreground yet, while Media3 only goes there once something plays. Media3's own notification
+     * then takes this one's place.
+     */
+    @OptIn(UnstableApi::class)
+    private fun enterForegroundBeforePlaying() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        val channelId = DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID
+        NotificationManagerCompat.from(this).createNotificationChannel(
+            NotificationChannelCompat.Builder(channelId, NotificationManagerCompat.IMPORTANCE_LOW)
+                .setName(getString(DefaultMediaNotificationProvider.DEFAULT_CHANNEL_NAME_RESOURCE_ID))
+                .build(),
+        )
+        val notification = NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(R.drawable.ic_play)
+            .setContentTitle(getString(R.string.app_name))
+            .build()
+        try {
+            startForeground(DefaultMediaNotificationProvider.DEFAULT_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        } catch (_: IllegalStateException) {
+            return
+        }
+        scope.launch {
+            val playing = withTimeoutOrNull(PLAYBACK_START_TIMEOUT_MS) { (application as KoelApplication).app.core.player.state.first { it.isPlaying } }
+            if (playing == null) stopForeground(STOP_FOREGROUND_REMOVE)
+        }
+    }
+
     override fun onDestroy() {
         (application as KoelApplication).app.engine.onPlayerChanged = null
         session?.run {
@@ -108,9 +143,10 @@ class PlaybackService : MediaLibraryService() {
             val player = app.core.player
             val connection = connect(context)
             try {
-                connection.await()
+                val controller = connection.await()
                 if (player.state.value.queue.isEmpty()) app.launchWithoutScreen()
                 val wasPlaying = player.state.value.isPlaying
+                if (!wasPlaying) controller.sendCustomCommand(ENTER_FOREGROUND, Bundle.EMPTY).await()
                 player.command()
                 if (!wasPlaying) withTimeoutOrNull(PLAYBACK_START_TIMEOUT_MS) { player.state.first { it.isPlaying } }
             } finally {
@@ -122,13 +158,21 @@ class PlaybackService : MediaLibraryService() {
 
         /** A custom command, as the system's media controls leave out a plain Stop. */
         val STOP = SessionCommand("phanan.koel.app.STOP", Bundle.EMPTY)
+
+        private val ENTER_FOREGROUND = SessionCommand("phanan.koel.app.ENTER_FOREGROUND", Bundle.EMPTY)
     }
 
     @OptIn(UnstableApi::class)
     private inner class LibraryCallback(private val tree: MediaTree) : MediaLibrarySession.Callback {
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult =
             MediaSession.ConnectionResult.AcceptedResultBuilder(session)
-                .setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(STOP).build())
+                .setAvailableSessionCommands(availableCommands(controller))
+                .build()
+
+        private fun availableCommands(controller: MediaSession.ControllerInfo) =
+            MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
+                .add(STOP)
+                .apply { if (controller.packageName == packageName) add(ENTER_FOREGROUND) }
                 .build()
 
         override fun onCustomCommand(
@@ -137,8 +181,11 @@ class PlaybackService : MediaLibraryService() {
             customCommand: SessionCommand,
             args: Bundle,
         ): ListenableFuture<SessionResult> {
-            if (customCommand != STOP) return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
-            (application as KoelApplication).app.core.player.stop()
+            when (customCommand) {
+                STOP -> (application as KoelApplication).app.core.player.stop()
+                ENTER_FOREGROUND -> enterForegroundBeforePlaying()
+                else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+            }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
 

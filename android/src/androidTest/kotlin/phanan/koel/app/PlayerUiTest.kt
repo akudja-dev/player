@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.ParcelFileDescriptor
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.compose.ui.semantics.SemanticsNode
@@ -80,6 +81,7 @@ import phanan.koel.app.ui.main.Route
 import phanan.koel.shared.models.AlbumSortField
 import phanan.koel.shared.models.PlayableSortField
 import phanan.koel.shared.models.SortOrder
+import phanan.koel.app.widgets.PlaybackTileService
 import phanan.koel.app.widgets.WidgetActionActivity
 import phanan.koel.app.ui.search.SEARCH_SKELETON_TAG
 import phanan.koel.shared.models.Album
@@ -979,15 +981,29 @@ class PlayerUiTest {
 
     @Test
     fun theWidgetStartsPlaybackInTheForegroundService() {
-        playFavorites()
-        runBlocking(Dispatchers.Main) { app.core.player.pause() }
-        scenario.close()
-        context.stopService(Intent(context, PlaybackService::class.java))
-        compose.waitUntil(10_000) { playbackServiceInfo() == null }
+        leaveTheAppPaused()
 
         widgetTap(WidgetActionActivity.togglePlayback(context))
 
-        compose.waitUntil(15_000) { app.core.player.state.value.isPlaying && playbackServiceInfo()?.foreground == true }
+        assertKeepsPlayingInTheForegroundService()
+    }
+
+    @Test
+    fun theQuickSettingsTileStartsPlaybackInTheForegroundService() {
+        val tile = ComponentName(context, PlaybackTileService::class.java).flattenToString()
+        runShell("cmd statusbar add-tile $tile")
+        try {
+            leaveTheAppPaused()
+            runShell("cmd statusbar expand-settings")
+            Thread.sleep(QUICK_SETTINGS_OPENING_MS)
+
+            runShell("cmd statusbar click-tile $tile")
+
+            assertKeepsPlayingInTheForegroundService()
+        } finally {
+            runShell("cmd statusbar collapse")
+            runShell("cmd statusbar remove-tile $tile")
+        }
     }
 
     @Test
@@ -1267,6 +1283,26 @@ class PlayerUiTest {
 
     private fun playbackServiceInfo(): ActivityManager.RunningServiceInfo? = runningService(PlaybackService::class.java.name)
 
+    private fun leaveTheAppPaused() {
+        playFavorites()
+        runBlocking(Dispatchers.Main) { app.core.player.pause() }
+        scenario.close()
+        context.stopService(Intent(context, PlaybackService::class.java))
+        compose.waitUntil(10_000) { playbackServiceInfo() == null }
+    }
+
+    private fun assertKeepsPlayingInTheForegroundService() {
+        fun isPlayingInTheForeground() = app.core.player.state.value.isPlaying && playbackServiceInfo()?.foreground == true
+        compose.waitUntil(15_000) { isPlayingInTheForeground() }
+        Thread.sleep(2_000)
+        assertTrue("Playback stopped soon after it started", isPlayingInTheForeground())
+    }
+
+    private fun runShell(command: String) {
+        val output = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
+        ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
+    }
+
     private fun runningService(className: String): ActivityManager.RunningServiceInfo? =
         context.getSystemService(ActivityManager::class.java).getRunningServices(Int.MAX_VALUE)
             .firstOrNull { it.service.className == className }
@@ -1450,6 +1486,7 @@ class PlayerUiTest {
     }
 
     private companion object {
+        const val QUICK_SETTINGS_OPENING_MS = 2_000L
         const val RECENTLY_PLAYED_PATH = "/api/songs/recently-played"
         const val FAVORITES_PATH = "/api/songs/favorite"
         const val RADIO_STATIONS_PATH = "/api/radio/stations"
