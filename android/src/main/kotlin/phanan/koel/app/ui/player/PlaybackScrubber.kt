@@ -26,8 +26,11 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
@@ -88,6 +91,13 @@ fun PlaybackScrubber(
             .semantics {
                 contentDescription = label
                 stateDescription = position.playbackTime
+                if (length > 0) {
+                    progressBarRangeInfo = ProgressBarRangeInfo(position.toFloat(), 0f..length.toFloat())
+                    setProgress { target ->
+                        currentOnCommit(target.toDouble().coerceIn(0.0, length))
+                        true
+                    }
+                }
             }
             .pointerInput(length) {
                 detectTapGestures { tap ->

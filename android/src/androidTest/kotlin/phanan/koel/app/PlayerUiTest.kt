@@ -535,6 +535,17 @@ class PlayerUiTest {
     }
 
     @Test
+    fun screenReadersCanSeekWithTheProgressBar() {
+        openQueue()
+
+        compose.onNodeWithContentDescription("Position").performSemanticsAction(SemanticsActions.SetProgress) { it(15f) }
+
+        compose.waitUntil(5_000) { app.core.player.position.value in 14.0..20.0 }
+        val range = compose.onNodeWithContentDescription("Position").fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]
+        assertEquals(0f..30f, range.range)
+    }
+
+    @Test
     fun aDeletedSongLeavesTheQueue() {
         playFavorites()
         val deleted = app.core.player.state.value.queue[1]
