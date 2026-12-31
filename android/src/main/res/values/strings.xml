@@ -3,6 +3,11 @@
     <string name="now_playing_widget_description">What\'s playing, with play and skip controls.</string>
     <string name="recently_played_widget_description">Jump back into what you played last.</string>
     <string name="play_pause_tile">Play or Pause</string>
+    <string name="downloads_channel">Downloads</string>
+    <plurals name="downloading">
+        <item quantity="one">Downloading %d item</item>
+        <item quantity="other">Downloading %d items</item>
+    </plurals>
     <string name="about">About</string>
     <string name="accessible_to_all_users">Accessible to all users</string>
     <string name="add">Add</string>

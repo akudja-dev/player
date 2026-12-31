@@ -924,6 +924,18 @@ class PlayerUiTest {
     }
 
     @Test
+    fun aRunningDownloadKeepsAForegroundServiceUntilItIsDone() {
+        server.downloadsSlowly = true
+        val song = runBlocking(Dispatchers.Main) { app.core.favorites.fetch().first() }
+
+        runBlocking(Dispatchers.Main) { app.actions.download(song) }
+        compose.waitUntil(5_000) { runningService("phanan.koel.app.downloads.DownloadService")?.foreground == true }
+
+        runBlocking(Dispatchers.Main) { app.actions.removeDownload(song) }
+        compose.waitUntil(5_000) { runningService("phanan.koel.app.downloads.DownloadService") == null }
+    }
+
+    @Test
     fun loggingOutDoesNotWaitForTheServer() {
         server.logsOutSlowly = true
         compose.onNodeWithContentDescription("Profile").performClick()
@@ -1253,9 +1265,11 @@ class PlayerUiTest {
         compose.onAllNodesWithText(lastSong).onFirst().assertIsDisplayed()
     }
 
-    private fun playbackServiceInfo(): ActivityManager.RunningServiceInfo? =
+    private fun playbackServiceInfo(): ActivityManager.RunningServiceInfo? = runningService(PlaybackService::class.java.name)
+
+    private fun runningService(className: String): ActivityManager.RunningServiceInfo? =
         context.getSystemService(ActivityManager::class.java).getRunningServices(Int.MAX_VALUE)
-            .firstOrNull { it.service.className == PlaybackService::class.java.name }
+            .firstOrNull { it.service.className == className }
 
     private val context: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
 

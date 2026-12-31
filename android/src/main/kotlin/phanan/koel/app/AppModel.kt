@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 import phanan.koel.app.audio.ExoPlayerEngine
 import phanan.koel.app.audio.SpokenSearch
 import phanan.koel.app.audio.play
+import phanan.koel.app.downloads.DownloadService
 import phanan.koel.app.storage.PreferencesKeyValueStore
 import phanan.koel.app.ui.components.PlayableActions
 import phanan.koel.app.ui.library.EntityActions
@@ -155,6 +157,9 @@ class AppModel(private val context: Context) {
                 clearSession()
                 hasSessionExpired = true
             }
+        }
+        scope.launch {
+            core.downloads.downloading.map { it.isNotEmpty() }.distinctUntilChanged().filter { it }.collect { DownloadService.start(context) }
         }
         scope.launch { phase.collect { core.isOffline = playsDownloadsOnly } }
         scope.launch {
