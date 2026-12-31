@@ -1,12 +1,14 @@
 package phanan.koel.app
 
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import phanan.koel.app.audio.ExoPlayerEngine
@@ -23,6 +25,10 @@ import kotlin.math.sin
 
 @RunWith(AndroidJUnit4::class)
 class ExoPlayerEngineTest {
+    /** Android 15 and up lets only an app on the screen, or one with a foreground service, take audio focus. */
+    @get:Rule
+    val activity = ActivityScenarioRule(MainActivity::class.java)
+
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
 
@@ -61,7 +67,7 @@ class ExoPlayerEngineTest {
         onMain { engine.play() }
         waitUntil { engine.player.isPlaying }
 
-        val outcome = awaitLoad { onReady, onFailure -> engine.crossfade(toneFile().toURI().toString(), 2.0, 3.0, 1.5, onReady, onFailure) }
+        val outcome = awaitLoad { onReady, onFailure -> engine.crossfade(toneFile(seconds = 20).toURI().toString(), 2.0, 3.0, 1.5, onReady, onFailure) }
 
         assertEquals("ready", outcome)
         assertTrue(onMain { engine.isFading })

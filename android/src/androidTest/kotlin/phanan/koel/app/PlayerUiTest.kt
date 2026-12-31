@@ -132,7 +132,7 @@ class PlayerUiTest {
         compose.onAllNodesWithText(MockKoelServer.SONG_TITLES[1])[0].performTouchInput { longClick() }
         compose.waitUntilAtLeastOneExists(hasText("Go to Artist"), 5_000)
         compose.onNodeWithText("Go to Artist").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("Albums"), 15_000)
+        compose.waitUntilAtLeastOneExists(hasText("Top Songs"), 15_000)
         val screen = compose.onAllNodes(hasScrollToNodeAction).onLast()
         screen.performScrollToNode(hasText(MockKoelServer.ALBUM_NAME))
         screen.performTouchInput { swipeUp() }
@@ -543,6 +543,30 @@ class PlayerUiTest {
         compose.waitUntil(5_000) { app.core.player.position.value in 14.0..20.0 }
         val range = compose.onNodeWithContentDescription("Position").fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]
         assertEquals(0f..30f, range.range)
+    }
+
+    @Test
+    fun aTapJustOutsideASmallRowButtonStillHitsIt() {
+        openSongs()
+        val row = hasAnyAncestor(hasScrollToNodeAction)
+
+        compose.onAllNodes(hasContentDescription("Favorite") and row).onFirst()
+            .performTouchInput { click(Offset(left - 6.dp.toPx(), centerY)) }
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Undo Favorite") and row, 5_000)
+
+        compose.onAllNodes(hasContentDescription("More") and row).onFirst()
+            .performTouchInput { click(Offset(centerX, top - 6.dp.toPx())) }
+        compose.waitUntilAtLeastOneExists(hasText("Details"), 5_000)
+    }
+
+    @Test
+    fun aTapJustOutsideAMiniPlayerButtonStillHitsIt() {
+        playFavorites()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Next"), 10_000)
+
+        compose.onNodeWithContentDescription("Next").performTouchInput { click(Offset(right + 6.dp.toPx(), centerY)) }
+
+        compose.waitUntil(10_000) { app.core.player.state.value.current?.title == MockKoelServer.SONG_TITLES[1] }
     }
 
     @Test
