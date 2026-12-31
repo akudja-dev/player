@@ -51,7 +51,7 @@ object AppShortcuts {
         val shortcuts = actions(hasRecent).mapIndexed { rank, action ->
             val (label, icon) = appearance(action)
             ShortcutInfoCompat.Builder(context, action.id)
-                .setShortLabel(label)
+                .setShortLabel(context.getString(label))
                 .setIcon(IconCompat.createWithResource(context, icon))
                 .setIntent(action.intent(context))
                 .setRank(rank)
@@ -60,11 +60,11 @@ object AppShortcuts {
         ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
     }
 
-    private fun appearance(action: LaunchAction): Pair<String, Int> = when (action) {
-        LaunchAction.Search -> "Search" to R.drawable.ic_shortcut_search
-        LaunchAction.PlayFavorites -> "Play Favorite Songs" to R.drawable.ic_shortcut_favorites
-        LaunchAction.PlayDownloaded -> "Play Downloaded" to R.drawable.ic_shortcut_downloaded
-        LaunchAction.PlayRecent -> "Play Most Recent" to R.drawable.ic_shortcut_recent
+    private fun appearance(action: LaunchAction): Pair<Int, Int> = when (action) {
+        LaunchAction.Search -> R.string.search to R.drawable.ic_shortcut_search
+        LaunchAction.PlayFavorites -> R.string.play_favorite_songs to R.drawable.ic_shortcut_favorites
+        LaunchAction.PlayDownloaded -> R.string.play_downloaded to R.drawable.ic_shortcut_downloaded
+        LaunchAction.PlayRecent -> R.string.play_most_recent to R.drawable.ic_shortcut_recent
         LaunchAction.OpenNowPlaying, LaunchAction.PlayRecentItem -> error("Not a shortcut")
     }
 }

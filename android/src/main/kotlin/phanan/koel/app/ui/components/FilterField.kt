@@ -14,13 +14,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import phanan.koel.app.R
 import phanan.koel.app.ui.theme.KoelColors
 
 /** Material's search bar above a list, filtering it as the user types. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FilterField(text: String, onChange: (String) -> Unit, prompt: String = "Filter") {
+fun FilterField(text: String, onChange: (String) -> Unit, prompt: String = stringResource(R.string.filter)) {
     val focusManager = LocalFocusManager.current
 
     SearchBar(
@@ -38,7 +40,7 @@ fun FilterField(text: String, onChange: (String) -> Unit, prompt: String = "Filt
                 } else {
                     {
                         IconButton(onClick = { onChange("") }) {
-                            Icon(Icons.Default.Cancel, contentDescription = "Clear", tint = KoelColors.faintText)
+                            Icon(Icons.Default.Cancel, contentDescription = stringResource(R.string.clear), tint = KoelColors.faintText)
                         }
                     }
                 },

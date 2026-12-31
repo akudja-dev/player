@@ -162,14 +162,14 @@ class FormattingTest {
 
     @Test
     fun joinsYearSongCountAndLength() {
-        assertEquals("1988 · 10 songs · 1 hr 12 min", collectionDetail(1988, 10, 4320.0))
-        assertEquals("1 song · 3 min", collectionDetail(songCount = 1, totalSeconds = 200.0))
+        assertEquals("1988 · 10 songs · 1 hr 12 min", collectionDetail(EnglishTexts, 1988, 10, 4320.0))
+        assertEquals("1 song · 3 min", collectionDetail(EnglishTexts, songCount = 1, totalSeconds = 200.0))
     }
 
     @Test
     fun showsOnlyTheYearWithoutSongs() {
-        assertEquals("2019", collectionDetail(2019, 0, 0.0))
-        assertNull(collectionDetail(songCount = 0, totalSeconds = 0.0))
+        assertEquals("2019", collectionDetail(EnglishTexts, 2019, 0, 0.0))
+        assertNull(collectionDetail(EnglishTexts, songCount = 0, totalSeconds = 0.0))
     }
 }
 

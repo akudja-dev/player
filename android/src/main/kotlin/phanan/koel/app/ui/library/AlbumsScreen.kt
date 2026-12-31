@@ -9,7 +9,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.ArtworkCard
@@ -33,11 +35,11 @@ fun AlbumsScreen() {
     menuFor?.let { AlbumMenuSheet(it) { menuFor = null } }
 
     CollectionListScreen(
-        title = "Albums",
+        title = stringResource(R.string.albums),
         store = app.core.albums.sortedPaged(),
         sortOptions = SortOptions.albums,
         sortKey = "albums",
-        empty = EmptyState("No albums", Icons.Outlined.AutoAwesomeMotion),
+        empty = EmptyState(stringResource(R.string.no_albums), Icons.Outlined.AutoAwesomeMotion),
         card = { album, sort ->
             val year = album.year
             val subtitle = if (isSortedByYear(sort) && year != null) "${album.artistName} · $year" else album.artistName

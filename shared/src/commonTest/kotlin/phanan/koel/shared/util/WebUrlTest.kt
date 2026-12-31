@@ -26,12 +26,3 @@ class WebUrlTest {
         assertFalse("https://example .com".isWebUrl)
     }
 }
-
-class PluralizingTest {
-    @Test
-    fun pluralizesCounts() {
-        assertEquals("1 song", pluralized(1, "song"))
-        assertEquals("3 songs", pluralized(3, "song"))
-        assertEquals("0 episodes", pluralized(0, "episode"))
-    }
-}

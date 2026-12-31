@@ -3,7 +3,9 @@ package phanan.koel.app.ui.library
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import phanan.koel.app.ui.components.RowLayout
+import phanan.koel.app.ui.components.kindLabel
 import phanan.koel.shared.models.Playlist
 import phanan.koel.app.ui.components.LibraryRow
 import phanan.koel.app.ui.components.PlaylistArtwork
@@ -12,7 +14,7 @@ import phanan.koel.app.ui.components.PlaylistArtwork
 fun PlaylistRow(playlist: Playlist, modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     LibraryRow(
         title = playlist.name,
-        subtitle = playlist.kindLabel,
+        subtitle = stringResource(playlist.kindLabel),
         artwork = { PlaylistArtwork(playlist, size = RowLayout.artworkSize) },
         onLongClick = onLongClick,
         modifier = modifier,

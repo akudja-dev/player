@@ -18,8 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import phanan.koel.app.R
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelGlass
 import phanan.koel.shared.api.HttpResponseException
@@ -83,9 +85,9 @@ private fun ButtonContent(label: String, isBusy: Boolean) {
 fun ErrorAlert(message: String, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Error") },
+        title = { Text(stringResource(R.string.error)) },
         text = { Text(message) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
     )
 }
 

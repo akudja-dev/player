@@ -24,8 +24,10 @@ import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.ActionsSheet
 import phanan.koel.app.ui.components.LibraryRow
@@ -42,8 +44,6 @@ import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.models.Folder
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.Song
-
-const val MediaBrowserTitle = "Media Browser"
 
 private val FolderIconWidth = 24.dp
 
@@ -88,10 +88,10 @@ fun MediaBrowserScreen(folderId: String?, name: String) {
     }
 
     RefreshableListScaffold(
-        title = name,
+        title = if (folderId == null) stringResource(R.string.media_browser) else name,
         loading = loading,
         isEmpty = subfolders.isEmpty() && songs.isEmpty(),
-        placeholder = { ListPlaceholder(loading, "This folder is empty", emptyIcon = Icons.Outlined.Folder) },
+        placeholder = { ListPlaceholder(loading, stringResource(R.string.this_folder_is_empty), emptyIcon = Icons.Outlined.Folder) },
     ) { topPadding ->
         LazyColumn(contentPadding = PaddingValues(top = topPadding, bottom = ScreenBottomPadding)) {
             items(subfolders, key = { "folder-${it.id}" }) { folder ->

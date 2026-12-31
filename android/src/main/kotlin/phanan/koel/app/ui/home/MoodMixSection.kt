@@ -36,21 +36,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.SectionContentGap
 import phanan.koel.app.ui.components.SectionTitle
+import phanan.koel.app.ui.components.describedAs
+import phanan.koel.app.ui.components.title
 import phanan.koel.app.ui.theme.LocalBrandColor
 import phanan.koel.shared.models.MoodMix
-
-object MoodMixes {
-    const val TITLE = "Mood Mixes"
-    const val NOT_ENOUGH_SONGS = "Not enough analyzed songs for this mood yet."
-}
 
 private val TileSpacing = 12.dp
 
@@ -58,7 +55,7 @@ private val TileSpacing = 12.dp
 @Composable
 fun MoodMixSection() {
     Column(verticalArrangement = Arrangement.spacedBy(SectionContentGap)) {
-        SectionTitle(MoodMixes.TITLE)
+        SectionTitle(stringResource(R.string.mood_mixes))
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(TileSpacing)) {
             MoodMix.entries.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(TileSpacing)) {
@@ -74,6 +71,7 @@ private fun MoodMixTile(mix: MoodMix, modifier: Modifier) {
     val app = LocalAppModel.current
     val scope = rememberCoroutineScope()
     var isLoading by remember { mutableStateOf(false) }
+    val title = stringResource(mix.title)
 
     Surface(
         onClick = {
@@ -81,7 +79,7 @@ private fun MoodMixTile(mix: MoodMix, modifier: Modifier) {
             scope.launch {
                 runCatching { app.core.moodMixes.fetchSongs(mix) }
                     .onSuccess { songs ->
-                        if (songs.isEmpty()) app.messages.show(MoodMixes.NOT_ENOUGH_SONGS, icon = Icons.Outlined.Info)
+                        if (songs.isEmpty()) app.messages.show(app.texts[R.string.not_enough_mood_songs], icon = Icons.Outlined.Info)
                         else app.actions.play(songs)
                     }
                     .onFailure { app.messages.showError() }
@@ -92,13 +90,13 @@ private fun MoodMixTile(mix: MoodMix, modifier: Modifier) {
         shape = RoundedCornerShape(12.dp),
         color = Color(0xFF000000 or mix.rgb.toLong()),
         contentColor = Color.White,
-        modifier = modifier.height(112.dp).alpha(if (isLoading) 0.6f else 1f).semantics { contentDescription = "Play the ${mix.title} mix" },
+        modifier = modifier.height(112.dp).alpha(if (isLoading) 0.6f else 1f).describedAs(stringResource(R.string.play_mood_mix, title)),
     ) {
         Box(Modifier.padding(16.dp)) {
             Column {
                 Icon(mix.icon, contentDescription = null, modifier = Modifier.size(28.dp).alpha(0.85f))
                 Spacer(Modifier.weight(1f))
-                Text(mix.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
             }
             Box(
                 Modifier.align(Alignment.BottomEnd).size(36.dp).background(LocalBrandColor.current, CircleShape),

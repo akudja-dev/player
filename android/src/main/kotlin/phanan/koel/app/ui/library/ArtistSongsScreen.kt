@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.SortSetting
 import phanan.koel.shared.models.PlayableSortField
@@ -17,9 +19,9 @@ fun ArtistSongsScreen(artistId: String) {
     val songs by remember(artistId) { app.core.playables.artistSongs(artistId) }.collectAsState(emptyList())
 
     PlayableListScreen(
-        title = artist?.name ?: "Songs",
+        title = artist?.name ?: stringResource(R.string.songs),
         playables = songs,
-        empty = EmptyState.NoSongs,
+        empty = noSongs(),
         load = { app.core.playables.fetchForArtist(artistId, forceRefresh = true) },
         sort = ListSort(SortOptions.artistSongs, "artist.sort", SortSetting(PlayableSortField.TITLE, SortOrder.ASC)),
         isLargeTitle = false,

@@ -16,8 +16,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.LibraryRow
 import phanan.koel.app.ui.components.PlaceholderArtwork
@@ -45,9 +47,9 @@ fun AddToPlaylistSheet(playables: List<Playable>, onDismiss: () -> Unit) {
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding()) {
-            SheetTitle("Add to a Playlist", Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            SheetTitle(stringResource(R.string.add_to_a_playlist), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             LibraryRow(
-                title = "New Playlist…",
+                title = stringResource(R.string.new_playlist_menu_item),
                 artwork = { PlaceholderArtwork(Icons.Default.Add, RowLayout.artworkSize) },
                 showsChevron = false,
             ) { isNaming = true }

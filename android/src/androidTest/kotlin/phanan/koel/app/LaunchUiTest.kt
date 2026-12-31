@@ -21,7 +21,6 @@ import org.junit.runner.RunWith
 import phanan.koel.app.ui.main.AppTab
 import phanan.koel.app.ui.main.Route
 import phanan.koel.shared.models.Song
-import phanan.koel.shared.ui.LoadFailure
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -66,12 +65,12 @@ class LaunchUiTest {
         server.failsRequests = true
         launchLoggedIn()
 
-        compose.waitUntilAtLeastOneExists(hasText(LoadFailure.RETRY), 30_000)
+        compose.waitUntilAtLeastOneExists(hasText("Retry"), 30_000)
         compose.onNodeWithText("Log Out").assertExists()
         compose.onNodeWithText("You are offline.").assertDoesNotExist()
 
         server.failsRequests = false
-        compose.onNodeWithText(LoadFailure.RETRY).performClick()
+        compose.onNodeWithText("Retry").performClick()
 
         compose.waitUntilAtLeastOneExists(hasContentDescription("Recently Played"), 30_000)
         assertEquals(MockKoelServer.EMAIL, app.core.auth.currentUser.value?.email)
@@ -88,7 +87,7 @@ class LaunchUiTest {
         server.failsRequests = true
         runBlocking(Dispatchers.Main) { app.reconnect() }
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        compose.waitUntilAtLeastOneExists(hasText(LoadFailure.RETRY), 30_000)
+        compose.waitUntilAtLeastOneExists(hasText("Retry"), 30_000)
         compose.onNodeWithText("View Downloads").performClick()
 
         compose.waitUntilAtLeastOneExists(hasText(title), 10_000)

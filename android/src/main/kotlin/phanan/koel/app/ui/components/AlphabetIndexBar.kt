@@ -19,12 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import phanan.koel.app.R
 import phanan.koel.app.ui.theme.LocalBrandColor
 import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.ui.SectionIndex
@@ -61,7 +61,7 @@ fun AlphabetIndexBar(letters: List<String>, modifier: Modifier = Modifier, onSel
     Column(
         modifier
             .padding(vertical = BarPadding)
-            .semantics { contentDescription = "Section Index" }
+            .describedAs(stringResource(R.string.section_index))
             .pointerInput(Unit) {
                 val letterHeight = LetterHeight.toPx()
                 awaitEachGesture {

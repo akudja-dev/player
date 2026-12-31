@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.CancellationException
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,14 +44,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import phanan.koel.app.R
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
-import phanan.koel.shared.ui.LoadFailure
 
 class PlaceholderAction(val label: String, val onClick: () -> Unit)
 
 /** "Tap the [icon] icon …": an explanation that points at an icon on screen. */
-class IconHint(val icon: ImageVector, val textAfterIcon: String)
+/** A sentence with [icon] drawn where [text] says [ICON_PLACEHOLDER]. */
+class IconHint(val icon: ImageVector, val text: String) {
+    companion object {
+        const val ICON_PLACEHOLDER = "[icon]"
+    }
+}
 
 private const val HINT_ICON_ID = "hint-icon"
 
@@ -80,9 +86,9 @@ fun ContentUnavailable(
             Spacer(Modifier.height(6.dp))
             Text(
                 buildAnnotatedString {
-                    append("Tap the ")
+                    append(it.text.substringBefore(IconHint.ICON_PLACEHOLDER))
                     appendInlineContent(HINT_ICON_ID)
-                    append(" ${it.textAfterIcon}")
+                    append(it.text.substringAfter(IconHint.ICON_PLACEHOLDER))
                 },
                 style = descriptionStyle,
                 color = KoelColors.secondaryText,
@@ -127,11 +133,11 @@ fun ListPlaceholder(
 @Composable
 fun FailedState(onRetry: () -> Unit, modifier: Modifier = Modifier) {
     ContentUnavailable(
-        LoadFailure.TITLE,
+        stringResource(R.string.load_failed_title),
         Icons.Default.SignalWifiStatusbarConnectedNoInternet4,
         modifier = modifier,
-        description = LoadFailure.MESSAGE,
-        action = PlaceholderAction(LoadFailure.RETRY, onRetry),
+        description = stringResource(R.string.load_failed_message),
+        action = PlaceholderAction(stringResource(R.string.retry), onRetry),
     )
 }
 
@@ -167,10 +173,10 @@ fun LazyListScope.playableListStates(
 @Composable
 fun NoResults(keywords: String, modifier: Modifier = Modifier) {
     ContentUnavailable(
-        "No Results for “${keywords.trim()}”",
+        stringResource(R.string.no_results_for, keywords.trim()),
         Icons.Default.Search,
         modifier = modifier,
-        description = "Check the spelling or try a new search.",
+        description = stringResource(R.string.check_the_spelling_or_try_a_new),
     )
 }
 

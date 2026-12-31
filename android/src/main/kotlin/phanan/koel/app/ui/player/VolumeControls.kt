@@ -27,7 +27,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import phanan.koel.app.R
 import phanan.koel.app.ui.components.KoelSlider
 import phanan.koel.app.ui.theme.KoelColors
 import kotlin.math.roundToInt
@@ -69,7 +71,7 @@ fun SystemVolumeSlider(modifier: Modifier = Modifier) {
             value = volume.toFloat(),
             range = 0f..maxVolume.toFloat(),
             onValueChange = { setVolume(it / maxVolume) },
-            label = "Volume",
+            label = stringResource(R.string.volume),
             steps = maxVolume - 1,
             modifier = Modifier.weight(1f).height(34.dp),
         )

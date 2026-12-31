@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -20,6 +21,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import phanan.koel.app.R
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.LocalBrandColor
 
@@ -39,13 +41,14 @@ private val StopSquareSize = (DownloadIconSize - IconCircleInset * 2) / 3
 @Composable
 fun DownloadProgressRing(progress: Double?, cancel: () -> Unit) {
     val brandColor = LocalBrandColor.current
+    val label = stringResource(R.string.cancel_download)
     val trackColor = KoelColors.secondaryText.copy(alpha = 0.4f)
     Box(
         Modifier
             .size(width = DownloadSlotWidth, height = DownloadSlotHeight)
             .clickable(onClick = cancel)
             .clearAndSetSemantics {
-                contentDescription = "Cancel Download"
+                contentDescription = label
                 role = Role.Button
                 progressBarRangeInfo = progress?.let { ProgressBarRangeInfo(it.toFloat(), 0f..1f) } ?: ProgressBarRangeInfo.Indeterminate
                 onClick { cancel(); true }

@@ -16,7 +16,7 @@ fun SearchSongsScreen(keywords: String) {
     PlayableListScreen(
         title = keywords,
         playables = songs,
-        empty = EmptyState.NoSongs,
+        empty = noSongs(),
         load = { songs = app.core.search.searchPlayables(keywords) },
         filterPrompt = null,
         isLargeTitle = false,

@@ -35,7 +35,7 @@ class SwipeSettlingTest {
 class EpisodeDatesTest {
     private val now = Instant.parse("2026-10-17T12:00:00Z")
 
-    private fun label(createdAt: String) = EpisodeDates.label(createdAt, now, ZoneOffset.UTC, Locale.US)
+    private fun label(createdAt: String) = EpisodeDates.label(EnglishTexts, createdAt, now, ZoneOffset.UTC, Locale.US)
 
     @Test
     fun recentEpisodesReadRelative() {

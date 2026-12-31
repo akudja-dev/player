@@ -36,6 +36,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import phanan.koel.app.KoelApplication
 import phanan.koel.app.MainActivity
+import phanan.koel.app.R
 import phanan.koel.shared.player.PlayerController
 
 /**
@@ -59,7 +60,7 @@ class PlaybackService : MediaLibraryService() {
         val tree = MediaTree(app, packageName)
         session = MediaLibrarySession.Builder(this, ControllerBackedPlayer(app.engine.player, app.core.player), LibraryCallback(tree))
             .setSessionActivity(openApp)
-            .setMediaButtonPreferences(listOf(stopButton))
+            .setMediaButtonPreferences(listOf(stopButton()))
             .build()
         app.engine.onPlayerChanged = { player -> session?.player = ControllerBackedPlayer(player, app.core.player) }
         scope.launch {
@@ -75,6 +76,12 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
+
+    @OptIn(UnstableApi::class)
+    private fun stopButton() = CommandButton.Builder(CommandButton.ICON_STOP)
+        .setDisplayName(getString(R.string.stop))
+        .setSessionCommand(STOP)
+        .build()
 
     override fun onDestroy() {
         (application as KoelApplication).app.engine.onPlayerChanged = null
@@ -115,12 +122,6 @@ class PlaybackService : MediaLibraryService() {
 
         /** A custom command, as the system's media controls leave out a plain Stop. */
         val STOP = SessionCommand("phanan.koel.app.STOP", Bundle.EMPTY)
-
-        @OptIn(UnstableApi::class)
-        private val stopButton = CommandButton.Builder(CommandButton.ICON_STOP)
-            .setDisplayName("Stop")
-            .setSessionCommand(STOP)
-            .build()
     }
 
     @OptIn(UnstableApi::class)
@@ -157,7 +158,7 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = scope.future {
             runCatching {
                 tree.children(parentId)?.let { LibraryResult.ofItemList(it, params) }
-                    ?: LibraryResult.ofError(SessionError(SessionError.ERROR_SESSION_AUTHENTICATION_EXPIRED, "Log in on your phone to start listening."))
+                    ?: LibraryResult.ofError(SessionError(SessionError.ERROR_SESSION_AUTHENTICATION_EXPIRED, getString(R.string.log_in_on_phone)))
             }.getOrElse { LibraryResult.ofError(SessionError.ERROR_IO) }
         }
 

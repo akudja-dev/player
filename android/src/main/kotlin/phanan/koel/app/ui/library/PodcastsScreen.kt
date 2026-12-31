@@ -18,10 +18,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.ListPlaceholder
@@ -70,32 +72,32 @@ fun PodcastsScreen() {
     pendingUnsubscribe?.let { podcast -> PodcastUnsubscribe(podcast, { pendingUnsubscribe = null }) { actions.unsubscribe(podcast) } }
 
     RefreshableListScaffold(
-        title = "Podcasts",
+        title = stringResource(R.string.podcasts),
         loading = loading,
         isEmpty = podcasts.isEmpty(),
         placeholder = {
             ListPlaceholder(
                 loading,
-                emptyTitle = "No podcasts",
+                emptyTitle = stringResource(R.string.no_podcasts),
                 emptyIcon = Icons.Outlined.Mic,
-                emptyDescription = "Subscribe to a podcast and it'll show up here.",
-                emptyAction = PlaceholderAction("Add a Podcast") { isAdding = true },
+                emptyDescription = stringResource(R.string.no_podcasts_description),
+                emptyAction = PlaceholderAction(stringResource(R.string.add_a_podcast)) { isAdding = true },
             )
         },
         actions = {
             SortMenu(SortOptions.podcasts, sort) { sort = it }
-            IconButton(onClick = { isAdding = true }) { Icon(Icons.Default.Add, contentDescription = "Add Podcast") }
+            IconButton(onClick = { isAdding = true }) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_podcast)) }
         },
     ) { topPadding ->
         LazyColumn(contentPadding = PaddingValues(top = topPadding, bottom = ScreenBottomPadding)) {
             if (newEpisodes.isNotEmpty()) {
                 item(key = "new-episodes") {
-                    SectionTitle("New Episodes", Modifier.padding(top = 8.dp, bottom = SectionGapAboveRows))
+                    SectionTitle(stringResource(R.string.new_episodes), Modifier.padding(top = 8.dp, bottom = SectionGapAboveRows))
                 }
                 items(newEpisodes, key = { "episode-${it.id}" }) { Box(Modifier.animateItem()) { PlayableRow(it) } }
                 if (sorted.isNotEmpty()) {
                     item(key = "podcasts-title") {
-                        SectionTitle("All Podcasts", Modifier.padding(top = SectionSpacing, bottom = SectionGapAboveRows))
+                        SectionTitle(stringResource(R.string.all_podcasts), Modifier.padding(top = SectionSpacing, bottom = SectionGapAboveRows))
                     }
                 }
             }
@@ -103,7 +105,7 @@ fun PodcastsScreen() {
                 Box(Modifier.animateItem()) {
                     SwipeActions(
                         trailing = if (app.serverActions.offersLibraryChanges) {
-                            listOf(SwipeAction.destructive("Unsubscribe", Icons.Default.RemoveCircleOutline) { pendingUnsubscribe = podcast })
+                            listOf(SwipeAction.destructive(stringResource(R.string.unsubscribe), Icons.Default.RemoveCircleOutline) { pendingUnsubscribe = podcast })
                         } else {
                             emptyList()
                         },

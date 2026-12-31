@@ -25,12 +25,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phanan.koel.app.AppSheet
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.CardCarousel
+import phanan.koel.app.ui.components.title
 import phanan.koel.app.ui.library.AlbumCard
 import phanan.koel.app.ui.library.ArtistCard
 import phanan.koel.app.ui.library.PlayableCard
@@ -69,20 +72,20 @@ fun HomeScreen() {
     }
 
     RefreshableListScaffold(
-        title = AppTab.Home.title,
+        title = stringResource(AppTab.Home.title),
         loading = loading,
         isEmpty = isEmpty,
         placeholder = {
             ListPlaceholder(
                 loading,
-                emptyTitle = "No activities… yet",
+                emptyTitle = stringResource(R.string.no_activities_yet),
                 emptyIcon = Icons.Default.MusicNote,
-                emptyDescription = "Pull down to refresh this screen.",
+                emptyDescription = stringResource(R.string.pull_down_to_refresh_this_screen),
             )
         },
         actions = {
             IconButton(onClick = { app.navigator.push(Route.RecentlyPlayed) }) {
-                Icon(Icons.Outlined.Schedule, contentDescription = "Recently Played")
+                Icon(Icons.Outlined.Schedule, contentDescription = stringResource(R.string.recently_played))
             }
             ProfileMenu()
         },
@@ -112,9 +115,9 @@ private fun BlockShelf(block: HomeBlock, items: HomeBlockItems) {
     val app = LocalAppModel.current
     val onShowAll = { app.navigator.push(block.seeAll) }
     when (items) {
-        is HomeBlockItems.Songs -> CardCarousel(block.title, items.playables, key = { it.id }, onShowAll = onShowAll) { PlayableCard(it) }
-        is HomeBlockItems.Albums -> CardCarousel(block.title, items.albums, key = { it.id }, onShowAll = onShowAll) { AlbumCard(it) }
-        is HomeBlockItems.Artists -> CardCarousel(block.title, items.artists, key = { it.id }, onShowAll = onShowAll) { ArtistCard(it) }
+        is HomeBlockItems.Songs -> CardCarousel(stringResource(block.title), items.playables, key = { it.id }, onShowAll = onShowAll) { PlayableCard(it) }
+        is HomeBlockItems.Albums -> CardCarousel(stringResource(block.title), items.albums, key = { it.id }, onShowAll = onShowAll) { AlbumCard(it) }
+        is HomeBlockItems.Artists -> CardCarousel(stringResource(block.title), items.artists, key = { it.id }, onShowAll = onShowAll) { ArtistCard(it) }
     }
 }
 
@@ -136,7 +139,7 @@ private fun ProfileMenu() {
         IconButton(onClick = { isOpen = true }) {
             val avatar = user?.avatar
             if (avatar.isNullOrBlank()) {
-                Icon(Icons.Default.AccountCircle, contentDescription = "Profile")
+                Icon(Icons.Default.AccountCircle, contentDescription = stringResource(R.string.profile))
             } else {
                 Artwork(avatar, size = 30.dp, isCircle = true)
             }
@@ -151,7 +154,7 @@ private fun ProfileMenu() {
             }
             MenuItems(
                 listOf(
-                    MenuAction(PlaybackSettingsEntry.LABEL, PlaybackSettingsEntry.icon) { app.sheet = AppSheet.PlaybackSettings },
+                    MenuAction(stringResource(PlaybackSettingsEntry.label), PlaybackSettingsEntry.icon) { app.sheet = AppSheet.PlaybackSettings },
                 ),
             ) { isOpen = false }
             if (canScan) {
@@ -159,31 +162,31 @@ private fun ProfileMenu() {
                 MenuItems(
                     listOf(
                         MenuAction(
-                            if (isScanning) "Scanning media library…" else "Scan media library",
+                            if (isScanning) stringResource(R.string.scanning_media_library) else stringResource(R.string.scan_media_library),
                             Icons.Outlined.ManageSearch,
                             isEnabled = !isScanning,
                         ) { app.core.librarySync.syncNow() },
                     ),
                 ) {}
                 ToggleMenuItem(
-                    "Sync on launch",
+                    stringResource(R.string.sync_on_launch),
                     isOn = app.syncsLibraryOnLaunch,
                     onToggle = { app.syncsLibraryOnLaunch = it },
                 )
             }
             MenuItems(
                 listOf(
-                    MenuAction("Remove all downloads", Icons.Outlined.DownloadForOffline, isDestructive = true, isEnabled = downloaded.isNotEmpty(), startsSection = true) {
+                    MenuAction(stringResource(R.string.remove_all_downloads), Icons.Outlined.DownloadForOffline, isDestructive = true, isEnabled = downloaded.isNotEmpty(), startsSection = true) {
                         isConfirmingRemoveDownloads = true
                     },
-                    MenuAction("Log out", Icons.AutoMirrored.Filled.Logout, isDestructive = true) { isConfirmingLogOut = true },
+                    MenuAction(stringResource(R.string.log_out), Icons.AutoMirrored.Filled.Logout, isDestructive = true) { isConfirmingLogOut = true },
                 ),
             ) { isOpen = false }
         }
     }
 
     if (isConfirmingLogOut) {
-        ConfirmDialog(title = "Log out?", confirmLabel = "Confirm", onDismiss = { isConfirmingLogOut = false }) {
+        ConfirmDialog(title = stringResource(R.string.log_out_question), confirmLabel = stringResource(R.string.confirm), onDismiss = { isConfirmingLogOut = false }) {
             app.logOut()
         }
     }

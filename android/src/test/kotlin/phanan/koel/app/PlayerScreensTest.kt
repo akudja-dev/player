@@ -14,14 +14,14 @@ import phanan.koel.shared.models.Playlist
 class CollectionTextTest {
     @Test
     fun playlistDetailNamesTheKindThenCountsSongsAndLength() {
-        assertEquals("Standard playlist · 12 songs · 48 min", playlistDetail(Playlist(id = "1", name = "Mix"), songCount = 12, totalSeconds = 48 * 60.0))
-        assertEquals("Smart playlist · 1 song · 1 hr 2 min", playlistDetail(Playlist(id = "2", name = "Recent", isSmart = true), songCount = 1, totalSeconds = 62 * 60.0))
+        assertEquals("Standard playlist · 12 songs · 48 min", playlistDetail(EnglishTexts, Playlist(id = "1", name = "Mix"), songCount = 12, totalSeconds = 48 * 60.0))
+        assertEquals("Smart playlist · 1 song · 1 hr 2 min", playlistDetail(EnglishTexts, Playlist(id = "2", name = "Recent", isSmart = true), songCount = 1, totalSeconds = 62 * 60.0))
     }
 
     @Test
     fun emptyPlaylistsShowOnlyTheirKind() {
-        assertEquals("Standard playlist", playlistDetail(Playlist(id = "1", name = "Mix"), songCount = 0, totalSeconds = 0.0))
-        assertEquals("Smart playlist", playlistDetail(Playlist(id = "2", name = "Recent", isSmart = true), songCount = 0, totalSeconds = 0.0))
+        assertEquals("Standard playlist", playlistDetail(EnglishTexts, Playlist(id = "1", name = "Mix"), songCount = 0, totalSeconds = 0.0))
+        assertEquals("Smart playlist", playlistDetail(EnglishTexts, Playlist(id = "2", name = "Recent", isSmart = true), songCount = 0, totalSeconds = 0.0))
     }
 
 }
@@ -85,18 +85,18 @@ class EqualizerGeometryTest {
 class PlaybackSettingsFormatTest {
     @Test
     fun groupsPresetsAsBuiltInAndCustomOnlyOnceSomeAreSaved() {
-        val builtInOnly = PlaybackSettingsFormat.presetSections(emptyList())
+        val builtInOnly = PlaybackSettingsFormat.presetSections(emptyList(), EnglishTexts)
         assertEquals(listOf<String?>(null), builtInOnly.map { it.title })
         assertEquals(Equalizer.builtInPresets.size, builtInOnly.single().options.size)
 
-        val grouped = PlaybackSettingsFormat.presetSections(listOf(EqualizerPreset("saved-1", "Mine")))
+        val grouped = PlaybackSettingsFormat.presetSections(listOf(EqualizerPreset("saved-1", "Mine")), EnglishTexts)
         assertEquals(listOf("Built-in", "Custom"), grouped.map { it.title })
         assertEquals(listOf("saved-1" to "Mine"), grouped.last().options)
     }
 
     @Test
     fun crossfadeReadsOffAtZero() {
-        assertEquals("Off", PlaybackSettingsFormat.crossfade(0))
-        assertEquals("5 s", PlaybackSettingsFormat.crossfade(5))
+        assertEquals("Off", PlaybackSettingsFormat.crossfade(0, EnglishTexts))
+        assertEquals("5 s", PlaybackSettingsFormat.crossfade(5, EnglishTexts))
     }
 }

@@ -32,6 +32,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import phanan.koel.app.KoelApplication
 import phanan.koel.app.LaunchAction
+import phanan.koel.app.R
 
 /** The songs played last; tapping one plays it right from the home screen. */
 class RecentlyPlayedWidget : GlanceAppWidget() {
@@ -68,10 +69,10 @@ private fun RecentlyPlayedContent(recent: List<WidgetSnapshot.RecentItem>, cover
     val coverSize = minOf(cellWidth, rowHeight - labelHeight)
 
     Column(GlanceModifier.fillMaxWidth().fillMaxHeight()) {
-        Text("Recently Played", style = WidgetText.primary(14.sp, FontWeight.Bold), modifier = GlanceModifier.height(HeaderHeight))
+        Text(LocalContext.current.getString(R.string.recently_played), style = WidgetText.primary(14.sp, FontWeight.Bold), modifier = GlanceModifier.height(HeaderHeight))
         if (recent.isEmpty()) {
             Box(GlanceModifier.fillMaxWidth().defaultWeight(), contentAlignment = Alignment.Center) {
-                Text("Songs you play show up here.", style = WidgetText.secondary(12.sp))
+                Text(LocalContext.current.getString(R.string.songs_you_play_show_up_here), style = WidgetText.secondary(12.sp))
             }
             return@Column
         }

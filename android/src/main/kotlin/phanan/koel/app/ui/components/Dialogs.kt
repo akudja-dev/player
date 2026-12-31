@@ -53,12 +53,14 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import phanan.koel.app.R
 import phanan.koel.app.ui.theme.BrandMesh
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelInputs
@@ -98,7 +100,7 @@ private val FormSheetTitleStyle = TextStyle(fontSize = 24.sp, fontWeight = FontW
 fun FormSheet(
     title: String,
     fields: List<FormField>,
-    submitLabel: String = "Save",
+    submitLabel: String = stringResource(R.string.save),
     onDismiss: () -> Unit,
     onSubmit: suspend (List<String>) -> Unit,
 ) {
@@ -107,6 +109,7 @@ fun FormSheet(
     val scope = rememberCoroutineScope()
     var isSubmitting by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    val unexplainedFailure = stringResource(R.string.something_went_wrong)
     val firstField = remember { FocusRequester() }
     val canSubmit = !isSubmitting && fields.all { !it.isRequired || valueOf(it).isNotBlank() }
 
@@ -117,7 +120,7 @@ fun FormSheet(
         scope.launch {
             runCatching { onSubmit(fields.map { valueOf(it).trim() }) }
                 .onSuccess { onDismiss() }
-                .onFailure { error = it.message?.takeIf { message -> message.isNotBlank() && message.length < 120 } ?: "Something went wrong. Please try again." }
+                .onFailure { error = it.message?.takeIf { message -> message.isNotBlank() && message.length < 120 } ?: unexplainedFailure }
             isSubmitting = false
         }
     }
@@ -169,7 +172,7 @@ fun FormSheet(
                 Spacer(Modifier.height(32.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = onDismiss, enabled = !isSubmitting, modifier = Modifier.weight(1f)) {
-                        Text("Cancel", color = if (isSubmitting) KoelColors.hairline else Color.White.copy(alpha = 0.54f), fontSize = KoelType.callout.fontSize)
+                        Text(stringResource(R.string.cancel), color = if (isSubmitting) KoelColors.hairline else Color.White.copy(alpha = 0.54f), fontSize = KoelType.callout.fontSize)
                     }
                     Button(onClick = ::submit, enabled = canSubmit, shape = KoelInputs.shape, modifier = Modifier.weight(1f).height(48.dp)) {
                         if (isSubmitting) {
@@ -258,7 +261,7 @@ fun PickerRow(
                 section.options.forEach { (optionValue, optionLabel) ->
                     DropdownMenuItem(
                         text = { Text(optionLabel) },
-                        trailingIcon = { if (optionValue == value) Icon(Icons.Default.Check, contentDescription = "Selected") },
+                        trailingIcon = { if (optionValue == value) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected_option)) },
                         onClick = {
                             isOpen = false
                             onChange(optionValue)
@@ -301,7 +304,7 @@ fun ConfirmDialog(title: String, message: String? = null, confirmLabel: String, 
             ) { Text(confirmLabel, fontWeight = FontWeight.SemiBold, fontSize = KoelType.callout.fontSize) }
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                Text("Cancel", color = KoelColors.text, fontSize = KoelType.callout.fontSize)
+                Text(stringResource(R.string.cancel), color = KoelColors.text, fontSize = KoelType.callout.fontSize)
             }
         }
     }
@@ -352,7 +355,7 @@ fun MenuItems(actions: List<MenuAction>, onPicked: () -> Unit) {
 
 /** A button in an app bar that opens a menu: by default the "…" with the screen's less common actions. */
 @Composable
-fun OverflowMenu(actions: List<MenuAction>, icon: ImageVector = Icons.Default.MoreHoriz, label: String = "More") {
+fun OverflowMenu(actions: List<MenuAction>, icon: ImageVector = Icons.Default.MoreHoriz, label: String = stringResource(R.string.more)) {
     if (actions.isEmpty()) return
     var isOpen by remember { mutableStateOf(false) }
     Box {

@@ -32,8 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,6 +40,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.map
 import phanan.koel.app.AppSheet
+import phanan.koel.app.R
+import phanan.koel.app.Texts
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.player.playbackTime
 import phanan.koel.app.ui.theme.DownloadedColor
@@ -134,7 +135,7 @@ private fun PlayableRowContent(
             .combinedClickable(
                 onClick = play,
                 onLongClick = { app.sheet = AppSheet.Actions(playable) },
-                onLongClickLabel = "More",
+                onLongClickLabel = stringResource(R.string.more),
             )
             .padding(start = RowLayout.horizontalPadding, end = 8.dp, top = RowLayout.verticalPadding, bottom = RowLayout.verticalPadding),
         horizontalArrangement = Arrangement.spacedBy(RowLayout.artworkTextGap),
@@ -174,7 +175,7 @@ private fun PlayableRowContent(
             )
             if (style != PlayableRowStyle.File) {
                 Text(
-                    subtitle(playable, style),
+                    subtitle(app.texts, playable, style),
                     style = MaterialTheme.typography.bodyMedium.merge(KoelType.footnote),
                     color = KoelColors.secondaryText,
                     maxLines = 1,
@@ -203,9 +204,9 @@ private fun PlayableRowContent(
     }
 }
 
-private fun subtitle(playable: Playable, style: PlayableRowStyle): String = when (style) {
+private fun subtitle(texts: Texts, playable: Playable, style: PlayableRowStyle): String = when (style) {
     PlayableRowStyle.Album, PlayableRowStyle.Artist -> (playable as? Song)?.albumName ?: playable.subtitle
-    PlayableRowStyle.Episode -> EpisodeDates.label(playable.createdAt, Instant.now()).orEmpty()
+    PlayableRowStyle.Episode -> EpisodeDates.label(texts, playable.createdAt, Instant.now()).orEmpty()
     else -> playable.subtitle
 }
 
@@ -213,7 +214,7 @@ private fun subtitle(playable: Playable, style: PlayableRowStyle): String = when
 @Composable
 fun MoreButton(size: Dp = 32.dp, onClick: () -> Unit) {
     Box(
-        Modifier.size(size).clickable(onClick = onClick).semantics { contentDescription = "More" },
+        Modifier.size(size).clickable(onClick = onClick).describedAs(stringResource(R.string.more)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(Icons.Default.MoreHoriz, contentDescription = null, tint = KoelColors.text)
@@ -236,7 +237,7 @@ fun NowPlayingIndicator(isPlaying: Boolean = true, modifier: Modifier = Modifier
     Canvas(
         modifier
             .size(NowPlayingIndicatorWidth, NowPlayingIndicatorWidth * NowPlayingBars.ASPECT_RATIO.toFloat())
-            .semantics { contentDescription = if (isPlaying) "Now playing" else "Paused" },
+            .describedAs(if (isPlaying) stringResource(R.string.now_playing) else stringResource(R.string.paused)),
     ) {
         val bars = NowPlayingBars.BAR_COUNT
         val gap = size.width / (bars * NowPlayingBars.BAR_TO_GAP_RATIO.toFloat() + bars - 1)
@@ -259,7 +260,7 @@ fun FavoriteButton(playable: Playable) {
         Modifier
             .size(width = DownloadSlotWidth, height = DownloadSlotHeight)
             .clickable(enabled = !app.isOffline) { app.actions.toggleFavorite(playable) }
-            .semantics { contentDescription = if (playable.favorite) "Undo Favorite" else "Favorite" },
+            .describedAs(if (playable.favorite) stringResource(R.string.undo_favorite) else stringResource(R.string.favorite)),
         contentAlignment = Alignment.Center,
     ) {
         FavoriteIcon(
@@ -281,13 +282,13 @@ fun DownloadButton(playable: Playable, iconSize: Dp = DownloadIconSize) {
     when {
         playable.id in downloading -> DownloadProgressRing(progress[playable.id]) { app.actions.removeDownload(playable) }
         playable.id in downloaded -> Box(Modifier.size(width = DownloadSlotWidth, height = DownloadSlotHeight), contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.CheckCircle, contentDescription = "Downloaded", tint = DownloadedColor, modifier = Modifier.size(iconSize))
+            Icon(Icons.Default.CheckCircle, contentDescription = stringResource(R.string.downloaded), tint = DownloadedColor, modifier = Modifier.size(iconSize))
         }
         !app.isOffline -> Box(
             Modifier
                 .size(width = DownloadSlotWidth, height = DownloadSlotHeight)
                 .clickable { app.actions.download(playable) }
-                .semantics { contentDescription = "Download" },
+                .describedAs(stringResource(R.string.download)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Outlined.ArrowCircleDown, contentDescription = null, tint = KoelColors.secondaryText, modifier = Modifier.size(iconSize))

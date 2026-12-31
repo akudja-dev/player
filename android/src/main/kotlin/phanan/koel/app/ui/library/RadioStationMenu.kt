@@ -5,7 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.ActionsSheet
 import phanan.koel.app.ui.components.ConfirmDialog
@@ -21,27 +23,27 @@ import phanan.koel.shared.util.isWebUrl
 fun RadioStationFormSheet(station: RadioStation?, onDismiss: () -> Unit) {
     val app = LocalAppModel.current
     FormSheet(
-        title = if (station == null) "New Station" else "Edit Station",
+        title = if (station == null) stringResource(R.string.new_station) else stringResource(R.string.edit_station),
         fields = listOf(
-            FormField("Station Name", station?.name.orEmpty(), isRequired = true),
-            FormField("Stream URL", station?.url.orEmpty(), isRequired = true, keyboardType = KeyboardType.Uri),
-            FormField("Description (optional)", station?.description.orEmpty(), isSingleLine = false),
-            FormField("Accessible to all users", (station?.isPublic ?: false).toString(), kind = FormFieldKind.Toggle),
+            FormField(stringResource(R.string.station_name), station?.name.orEmpty(), isRequired = true),
+            FormField(stringResource(R.string.stream_url), station?.url.orEmpty(), isRequired = true, keyboardType = KeyboardType.Uri),
+            FormField(stringResource(R.string.description_optional), station?.description.orEmpty(), isSingleLine = false),
+            FormField(stringResource(R.string.accessible_to_all_users), (station?.isPublic ?: false).toString(), kind = FormFieldKind.Toggle),
         ),
-        submitLabel = if (station == null) "Add" else "Save",
+        submitLabel = if (station == null) stringResource(R.string.add) else stringResource(R.string.save),
         onDismiss = onDismiss,
     ) { (name, url, description, isPublic) ->
-        if (!url.isWebUrl) throw Exception("Enter a valid http or https stream address.")
+        if (!url.isWebUrl) throw Exception(app.texts[R.string.enter_a_valid_http_or_https_stream])
         val stations = app.core.radioStations
         if (station == null) {
-            runCatching { stations.create(name, url, description.ifBlank { null }, isPublic.toBoolean()) }.getOrElse { throw Exception("Could not add station.") }
-            app.messages.show("Station added")
+            runCatching { stations.create(name, url, description.ifBlank { null }, isPublic.toBoolean()) }.getOrElse { throw Exception(app.texts[R.string.could_not_add_station]) }
+            app.messages.show(app.texts[R.string.station_added])
         } else {
-            runCatching { stations.update(station, name, url, description.ifBlank { null }, isPublic.toBoolean()) }.getOrElse { throw Exception("Could not update station.") }
+            runCatching { stations.update(station, name, url, description.ifBlank { null }, isPublic.toBoolean()) }.getOrElse { throw Exception(app.texts[R.string.could_not_update_station]) }
             if (app.core.player.state.value.radioStation?.id == station.id) {
                 stations.byId(station.id)?.let(app.core.player::refreshRadioStation)
             }
-            app.messages.show("Station updated")
+            app.messages.show(app.texts[R.string.station_updated])
         }
     }
 }
@@ -64,9 +66,9 @@ fun RadioStationMenuSheet(station: RadioStation, onDismiss: () -> Unit) {
 @Composable
 fun RadioStationDeletion(station: RadioStation, onDismiss: () -> Unit, onDelete: () -> Unit) {
     ConfirmDialog(
-        title = "Delete station?",
-        message = "Delete “${station.name}”? This cannot be undone.",
-        confirmLabel = "Delete",
+        title = stringResource(R.string.delete_station_question),
+        message = stringResource(R.string.delete_named_message, station.name),
+        confirmLabel = stringResource(R.string.delete),
         onDismiss = onDismiss,
         onConfirm = onDelete,
     )

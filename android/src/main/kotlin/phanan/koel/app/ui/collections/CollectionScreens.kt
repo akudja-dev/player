@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import phanan.koel.app.AppModel
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.AlphabetIndexBarWidth
 import phanan.koel.app.ui.components.Artwork
@@ -89,7 +91,6 @@ import phanan.koel.shared.models.sorted
 import phanan.koel.shared.models.Album
 import phanan.koel.shared.session.Feature
 import phanan.koel.shared.util.plainText
-import phanan.koel.shared.util.pluralized
 
 @Composable
 fun AlbumScreen(albumId: String) {
@@ -128,7 +129,7 @@ fun AlbumScreen(albumId: String) {
                 title = current.name,
                 subtitle = current.artistName,
                 onSubtitleClick = if (current.hasBrowsableArtist && !app.isOffline) ({ app.navigator.push(Route.Artist(current.artistId)) }) else null,
-                detail = collectionDetail(current.year, displayed.size, displayed.sumOf { it.length }),
+                detail = collectionDetail(app.texts, current.year, displayed.size, displayed.sumOf { it.length }),
                 favorite = favoriteToggle(app, current.favorite) { app.core.albums.toggleFavorite(current) },
                 canPlay = displayed.isNotEmpty(),
                 onPlay = { app.actions.play(displayed) },
@@ -198,7 +199,7 @@ fun ArtistScreen(artistId: String) {
             )
         }
         item(key = "top-songs") {
-            SectionTitle("Top Songs", Modifier.padding(top = SectionSpacing, bottom = SectionGapAboveRows), onShowAll = { app.navigator.push(Route.ArtistSongs(artistId)) })
+            SectionTitle(stringResource(R.string.top_songs), Modifier.padding(top = SectionSpacing, bottom = SectionGapAboveRows), onShowAll = { app.navigator.push(Route.ArtistSongs(artistId)) })
         }
         if (songs.isEmpty() && loading.isBusy) {
             item(key = "top-songs-loading") { LoadingRows(TOP_SONG_COUNT) }
@@ -209,7 +210,7 @@ fun ArtistScreen(artistId: String) {
         if (albums.isNotEmpty()) {
             item(key = "albums") {
                 Box(Modifier.padding(top = SectionSpacing)) {
-                    CardCarousel("Albums", albums, key = { it.albumId }) { song ->
+                    CardCarousel(stringResource(R.string.albums), albums, key = { it.albumId }) { song ->
                         ArtworkCard(
                             song.albumCover,
                             song.albumName,
@@ -293,20 +294,20 @@ fun PlaylistScreen(playlistId: String) {
                 artworkUrl = playlist.cover ?: allSongs.firstOrNull()?.artworkUrl,
                 title = playlist.name,
                 subtitle = playlist.description?.takeIf { it.isNotBlank() },
-                detail = playlistDetail(playlist, displayed.size, displayed.sumOf { it.length }),
+                detail = playlistDetail(app.texts, playlist, displayed.size, displayed.sumOf { it.length }),
                 canPlay = displayed.isNotEmpty(),
                 onPlay = { app.actions.play(displayed) },
                 onShuffle = { app.actions.play(displayed, shuffled = true) },
             )
         }
-        songList(allSongs, displayed, filter, { filter = it }, loading, emptyTitle = "The playlist is empty.", emptyIcon = Icons.AutoMirrored.Filled.QueueMusic) { song ->
+        songList(allSongs, displayed, filter, { filter = it }, loading, emptyTitle = app.texts[R.string.the_playlist_is_empty], emptyIcon = Icons.AutoMirrored.Filled.QueueMusic) { song ->
             SwipeToRemove(
                 enabled = canRemoveSongs,
                 onRemove = {
                     scope.launch {
                         runCatching { app.core.playlists.removeFromPlaylist(listOf(song), playlist) }
-                            .onSuccess { app.messages.show("Removed from Playlist", icon = Icons.Default.RemoveCircleOutline) }
-                            .onFailure { app.messages.showError(message = "Could not remove from playlist.") }
+                            .onSuccess { app.messages.show(app.texts[R.string.removed_from_playlist], icon = Icons.Default.RemoveCircleOutline) }
+                            .onFailure { app.messages.showError(message = app.texts[R.string.could_not_remove_from_playlist]) }
                     }
                 },
             ) {
@@ -362,7 +363,7 @@ fun PodcastScreen(podcastId: String) {
                 artworkUrl = current.imageUrl,
                 title = current.title,
                 subtitle = current.author.takeIf { it.isNotBlank() },
-                detail = if (allEpisodes.isEmpty()) null else pluralized(allEpisodes.size, "episode"),
+                detail = if (allEpisodes.isEmpty()) null else app.texts.count(R.plurals.episodes, allEpisodes.size),
                 canPlay = displayed.isNotEmpty(),
                 onPlay = { app.actions.play(displayed) },
                 onShuffle = { app.actions.play(displayed, shuffled = true) },
@@ -370,7 +371,7 @@ fun PodcastScreen(podcastId: String) {
                 PodcastDescription(current.description.plainText)
             }
         }
-        songList(allEpisodes, displayed, filter, { filter = it }, loading, emptyTitle = "No episodes", emptyIcon = Icons.Default.Mic) { episode ->
+        songList(allEpisodes, displayed, filter, { filter = it }, loading, emptyTitle = app.texts[R.string.no_episodes], emptyIcon = Icons.Default.Mic) { episode ->
             PlayableRow(episode, style = PlayableRowStyle.Episode) { app.actions.play(episode) }
         }
     }
@@ -471,7 +472,7 @@ private fun About(load: suspend () -> String) {
         Modifier.fillMaxWidth().padding(top = SectionSpacing).animateContentSize(),
         verticalArrangement = Arrangement.spacedBy(SectionContentGap),
     ) {
-        SectionTitle("About")
+        SectionTitle(stringResource(R.string.about))
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SelectionContainer {
                 Text(
@@ -482,7 +483,7 @@ private fun About(load: suspend () -> String) {
                 )
             }
             Text(
-                if (isExpanded) "Less" else "More",
+                if (isExpanded) stringResource(R.string.less) else stringResource(R.string.more),
                 style = MaterialTheme.typography.bodyMedium.merge(KoelType.subheadline).copy(fontWeight = FontWeight.SemiBold),
                 color = KoelColors.highlight,
                 modifier = Modifier.clickable { isExpanded = !isExpanded },

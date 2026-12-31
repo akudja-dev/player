@@ -26,9 +26,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.ConfirmDialog
 import phanan.koel.app.ui.components.FormField
@@ -48,7 +51,6 @@ import phanan.koel.app.ui.main.Route
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.models.PlaylistFolder
-import phanan.koel.shared.util.pluralized
 import phanan.koel.app.ui.components.LibraryRow
 
 @Composable
@@ -77,16 +79,16 @@ fun PlaylistsScreen() {
     menuFor?.let { PlaylistMenuSheet(it) { menuFor = null } }
     pendingDeletion?.let { playlist -> PlaylistDeletion(playlist, { pendingDeletion = null }) { actions.delete(playlist) } }
     renamingFolder?.let { folder ->
-        FormSheet(title = "Rename Folder", fields = listOf(FormField("Folder Name", folder.name, isRequired = true)), onDismiss = { renamingFolder = null }) { (name) ->
-            runCatching { folderStore.rename(folder, name) }.getOrElse { throw Exception("Could not rename folder.") }
-            app.messages.show("Folder renamed")
+        FormSheet(title = stringResource(R.string.rename_folder), fields = listOf(FormField(stringResource(R.string.folder_name), folder.name, isRequired = true)), onDismiss = { renamingFolder = null }) { (name) ->
+            runCatching { folderStore.rename(folder, name) }.getOrElse { throw Exception(app.texts[R.string.could_not_rename_folder]) }
+            app.messages.show(app.texts[R.string.folder_renamed])
         }
     }
     removingFolder?.let { folder ->
         ConfirmDialog(
-            title = "Delete folder?",
-            message = "Delete “${folder.name}”? Its playlists stay in your library.",
-            confirmLabel = "Delete",
+            title = stringResource(R.string.delete_folder_question),
+            message = stringResource(R.string.delete_folder_message, folder.name),
+            confirmLabel = stringResource(R.string.delete),
             onDismiss = { removingFolder = null },
         ) {
             scope.launch {
@@ -94,8 +96,8 @@ fun PlaylistsScreen() {
                     folderStore.remove(folder)
                     store.fetchAll()
                 }
-                    .onSuccess { app.messages.show("Folder deleted", icon = Icons.Default.Delete) }
-                    .onFailure { app.messages.showError(message = "Could not delete folder.") }
+                    .onSuccess { app.messages.show(app.texts[R.string.folder_deleted], icon = Icons.Default.Delete) }
+                    .onFailure { app.messages.showError(message = app.texts[R.string.could_not_delete_folder]) }
             }
         }
     }
@@ -110,26 +112,26 @@ fun PlaylistsScreen() {
     }
 
     RefreshableListScaffold(
-        title = "Playlists",
+        title = stringResource(R.string.playlists),
         loading = loading,
         isEmpty = playlists.isEmpty() && folders.isEmpty(),
         placeholder = {
             ListPlaceholder(
                 loading,
-                emptyTitle = "No playlists",
+                emptyTitle = stringResource(R.string.no_playlists),
                 emptyIcon = Icons.AutoMirrored.Filled.QueueMusic,
-                emptyDescription = "Create a playlist to organize your favorite songs.",
-                emptyAction = PlaceholderAction("Create Playlist") { isCreatingPlaylist = true },
+                emptyDescription = stringResource(R.string.no_playlists_description),
+                emptyAction = PlaceholderAction(stringResource(R.string.create_playlist)) { isCreatingPlaylist = true },
             )
         },
         actions = {
             OverflowMenu(
                 listOf(
-                    MenuAction("New Playlist", Icons.AutoMirrored.Filled.QueueMusic) { isCreatingPlaylist = true },
-                    MenuAction("New Folder", Icons.Default.CreateNewFolder) { isCreatingFolder = true },
+                    MenuAction(stringResource(R.string.new_playlist), Icons.AutoMirrored.Filled.QueueMusic) { isCreatingPlaylist = true },
+                    MenuAction(stringResource(R.string.new_folder), Icons.Default.CreateNewFolder) { isCreatingFolder = true },
                 ),
                 icon = Icons.Default.Add,
-                label = "Add",
+                label = stringResource(R.string.add),
             )
         },
     ) { topPadding ->
@@ -171,7 +173,7 @@ private fun SwipeablePlaylistRow(playlist: Playlist, modifier: Modifier = Modifi
     val actions = app.entityActions
     SwipeActions(
         leading = listOf(SwipeAction.playLast { actions.queue(listOf(playlist)) }),
-        trailing = if (app.serverActions.offersDelete(playlist)) listOf(SwipeAction.destructive("Delete", Icons.Default.Delete, onDelete)) else emptyList(),
+        trailing = if (app.serverActions.offersDelete(playlist)) listOf(SwipeAction.destructive(stringResource(R.string.delete), Icons.Default.Delete, onDelete)) else emptyList(),
     ) {
         PlaylistRow(playlist, modifier, onLongClick = onMenu) { app.navigator.push(Route.Playlist(playlist.id)) }
     }
@@ -194,7 +196,7 @@ private fun FolderRow(
         SwipeActions(leading = listOf(SwipeAction.playLast(onQueue))) {
             LibraryRow(
                 title = folder.name,
-                subtitle = pluralized(playlistCount, "playlist"),
+                subtitle = pluralStringResource(R.plurals.playlists, playlistCount, playlistCount),
                 artwork = {
                     Box(Modifier.size(RowLayout.artworkSize), contentAlignment = Alignment.Center) {
                         Icon(Icons.Outlined.Folder, contentDescription = null, tint = KoelColors.secondaryText, modifier = Modifier.size(26.dp))
@@ -203,7 +205,7 @@ private fun FolderRow(
                 trailing = {
                     Icon(
                         Icons.Default.KeyboardArrowDown,
-                        contentDescription = if (isExpanded) "Collapse" else "Expand",
+                        contentDescription = if (isExpanded) stringResource(R.string.collapse) else stringResource(R.string.expand),
                         tint = KoelColors.faintText,
                         modifier = Modifier.size(22.dp).rotate(if (isExpanded) 0f else -90f),
                     )
@@ -216,8 +218,8 @@ private fun FolderRow(
         DropdownMenu(expanded = isMenuShown, onDismissRequest = { isMenuShown = false }) {
             MenuItems(
                 listOf(
-                    MenuAction("Rename…", Icons.Default.Edit, onClick = onRename),
-                    MenuAction("Delete", Icons.Default.Delete, isDestructive = true, onClick = onRemove),
+                    MenuAction(stringResource(R.string.rename_menu_item), Icons.Default.Edit, onClick = onRename),
+                    MenuAction(stringResource(R.string.delete), Icons.Default.Delete, isDestructive = true, onClick = onRemove),
                 ),
             ) { isMenuShown = false }
         }

@@ -16,8 +16,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import phanan.koel.app.R
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
 
@@ -44,7 +46,7 @@ fun SectionTitle(
 ) {
     Row(modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            modifier = if (onShowAll != null) Modifier.clickable(role = Role.Button, onClickLabel = "Show All", onClick = onShowAll) else Modifier,
+            modifier = if (onShowAll != null) Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.show_all), onClick = onShowAll) else Modifier,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -69,6 +71,6 @@ fun SectionTitle(
 @Composable
 fun SectionClearButton(onClick: () -> Unit) {
     TextButton(onClick = onClick) {
-        Text("Clear", color = KoelColors.destructiveSwipe, fontSize = KoelType.body.fontSize)
+        Text(stringResource(R.string.clear), color = KoelColors.destructiveSwipe, fontSize = KoelType.body.fontSize)
     }
 }

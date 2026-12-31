@@ -19,8 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import phanan.koel.app.R
 import phanan.koel.app.ui.components.SectionClearButton
 import phanan.koel.app.ui.components.SectionContentGap
 import phanan.koel.app.ui.components.SectionTitle
@@ -38,7 +40,7 @@ fun RecentSearches(store: SearchStore, run: (String) -> Unit) {
     if (searches.isEmpty()) return
 
     Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(SectionContentGap)) {
-        SectionTitle("Recently Searched") { SectionClearButton(store::clearRecentSearches) }
+        SectionTitle(stringResource(R.string.recently_searched)) { SectionClearButton(store::clearRecentSearches) }
         Column {
             searches.forEach { keywords ->
                 RecentSearchRow(keywords, run = { run(keywords) }, remove = { store.forgetSearch(keywords) })
@@ -50,7 +52,7 @@ fun RecentSearches(store: SearchStore, run: (String) -> Unit) {
 @Composable
 private fun RecentSearchRow(keywords: String, run: () -> Unit, remove: () -> Unit) {
     Column {
-        SwipeActions(trailing = listOf(SwipeAction.destructive("Remove", Icons.Default.RemoveCircleOutline, remove))) {
+        SwipeActions(trailing = listOf(SwipeAction.destructive(stringResource(R.string.remove), Icons.Default.RemoveCircleOutline, remove))) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = run).padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

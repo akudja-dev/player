@@ -8,6 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.SwipeAction
@@ -27,11 +29,11 @@ fun ArtistsScreen() {
     menuFor?.let { ArtistMenuSheet(it) { menuFor = null } }
 
     CollectionListScreen(
-        title = "Artists",
+        title = stringResource(R.string.artists),
         store = app.core.artists.sortedPaged(),
         sortOptions = SortOptions.artists,
         sortKey = "artists",
-        empty = EmptyState("No artists", Icons.Outlined.MicExternalOn),
+        empty = EmptyState(stringResource(R.string.no_artists), Icons.Outlined.MicExternalOn),
     ) { artist, _, modifier ->
         SwipeActions(trailing = listOf(SwipeAction.playLast { actions.playLast(artist) })) {
             LibraryRow(

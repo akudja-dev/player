@@ -11,8 +11,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.ActionsSheet
 import phanan.koel.app.ui.components.ConfirmDialog
@@ -22,6 +24,7 @@ import phanan.koel.app.ui.components.FormSheet
 import phanan.koel.app.ui.components.MenuAction
 import phanan.koel.app.ui.components.PreviewCard
 import phanan.koel.app.ui.components.SheetTitle
+import phanan.koel.app.ui.components.kindLabel
 import phanan.koel.shared.models.Playlist
 
 /** New Playlist when [playlist] is null, otherwise Edit Playlist; both offer a folder when there are folders. */
@@ -32,27 +35,27 @@ fun PlaylistFormSheet(playlist: Playlist?, onDismiss: () -> Unit, onCreate: (Pla
     val folderField = if (folders.isEmpty()) {
         null
     } else {
-        FormField("Folder", playlist?.folderId.orEmpty(), kind = FormFieldKind.Picker(listOf("" to "No folder") + folders.sortedBy { it.name.lowercase() }.map { it.id to it.name }))
+        FormField(stringResource(R.string.folder), playlist?.folderId.orEmpty(), kind = FormFieldKind.Picker(listOf("" to stringResource(R.string.no_folder)) + folders.sortedBy { it.name.lowercase() }.map { it.id to it.name }))
     }
     FormSheet(
-        title = if (playlist == null) "New Playlist" else "Edit Playlist",
+        title = if (playlist == null) stringResource(R.string.new_playlist) else stringResource(R.string.edit_playlist),
         fields = listOfNotNull(
-            FormField("Playlist Name", playlist?.name.orEmpty(), isRequired = true),
-            FormField("Description (optional)", playlist?.description.orEmpty(), isSingleLine = false),
+            FormField(stringResource(R.string.playlist_name), playlist?.name.orEmpty(), isRequired = true),
+            FormField(stringResource(R.string.description_optional), playlist?.description.orEmpty(), isSingleLine = false),
             folderField,
         ),
-        submitLabel = if (playlist == null) "Create" else "Save",
+        submitLabel = if (playlist == null) stringResource(R.string.create) else stringResource(R.string.save),
         onDismiss = onDismiss,
     ) { values ->
         val description = values[1].ifBlank { null }
         val folderId = values.getOrNull(2)?.ifBlank { null }
         if (playlist == null) {
-            val created = runCatching { app.core.playlists.create(values[0], description, folderId) }.getOrElse { throw Exception("Could not create playlist.") }
-            app.messages.show("Playlist added")
+            val created = runCatching { app.core.playlists.create(values[0], description, folderId) }.getOrElse { throw Exception(app.texts[R.string.could_not_create_playlist]) }
+            app.messages.show(app.texts[R.string.playlist_added])
             onCreate(created)
         } else {
-            runCatching { app.core.playlists.update(playlist, values[0], description, folderId) }.getOrElse { throw Exception("Could not update playlist.") }
-            app.messages.show("Playlist updated")
+            runCatching { app.core.playlists.update(playlist, values[0], description, folderId) }.getOrElse { throw Exception(app.texts[R.string.could_not_update_playlist]) }
+            app.messages.show(app.texts[R.string.playlist_updated])
         }
     }
 }
@@ -68,7 +71,7 @@ fun PlaylistMenuSheet(playlist: Playlist, onDismiss: () -> Unit) {
         "move" -> FolderPickerSheet(playlist, onDismiss) { actions.move(playlist, it) }
         "delete" -> PlaylistDeletion(playlist, onDismiss) { actions.delete(playlist) }
         else -> ActionsSheet(onDismiss, actions.playlistMenu(playlist, onEdit = { shown = "edit" }, onMove = { shown = "move" }, onDelete = { shown = "delete" })) {
-            PreviewCard(playlist.cover, playlist.name, playlist.kindLabel)
+            PreviewCard(playlist.cover, playlist.name, stringResource(playlist.kindLabel))
         }
     }
 }
@@ -76,9 +79,9 @@ fun PlaylistMenuSheet(playlist: Playlist, onDismiss: () -> Unit) {
 @Composable
 fun PlaylistDeletion(playlist: Playlist, onDismiss: () -> Unit, onDelete: () -> Unit) {
     ConfirmDialog(
-        title = "Delete playlist?",
-        message = "Delete “${playlist.name}”? This cannot be undone.",
-        confirmLabel = "Delete",
+        title = stringResource(R.string.delete_playlist_question),
+        message = stringResource(R.string.delete_named_message, playlist.name),
+        confirmLabel = stringResource(R.string.delete),
         onDismiss = onDismiss,
         onConfirm = onDelete,
     )
@@ -88,7 +91,7 @@ fun PlaylistDeletion(playlist: Playlist, onDismiss: () -> Unit, onDelete: () -> 
 fun FolderPickerSheet(playlist: Playlist, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
     val app = LocalAppModel.current
     val folders by app.core.playlistFolders.folders.collectAsStateWithLifecycle()
-    val options = listOf<Pair<String?, String>>(null to "No folder") + folders.sortedBy { it.name.lowercase() }.map { it.id to it.name }
+    val options = listOf<Pair<String?, String>>(null to stringResource(R.string.no_folder)) + folders.sortedBy { it.name.lowercase() }.map { it.id to it.name }
     ActionsSheet(
         onDismiss,
         options.map { (id, name) ->
@@ -97,15 +100,15 @@ fun FolderPickerSheet(playlist: Playlist, onDismiss: () -> Unit, onPick: (String
             }
         },
     ) {
-        SheetTitle("Move to Folder", Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+        SheetTitle(stringResource(R.string.move_to_folder), Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
     }
 }
 
 @Composable
 fun FolderFormSheet(onDismiss: () -> Unit) {
     val app = LocalAppModel.current
-    FormSheet(title = "New Folder", fields = listOf(FormField("Folder Name", isRequired = true)), submitLabel = "Create", onDismiss = onDismiss) { (name) ->
-        runCatching { app.core.playlistFolders.create(name) }.getOrElse { throw Exception("Could not create folder.") }
-        app.messages.show("Folder created", icon = Icons.Default.Folder)
+    FormSheet(title = stringResource(R.string.new_folder), fields = listOf(FormField(stringResource(R.string.folder_name), isRequired = true)), submitLabel = stringResource(R.string.create), onDismiss = onDismiss) { (name) ->
+        runCatching { app.core.playlistFolders.create(name) }.getOrElse { throw Exception(app.texts[R.string.could_not_create_folder]) }
+        app.messages.show(app.texts[R.string.folder_created], icon = Icons.Default.Folder)
     }
 }

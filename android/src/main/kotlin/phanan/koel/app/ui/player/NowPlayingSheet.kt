@@ -1,6 +1,7 @@
 package phanan.koel.app.ui.player
 
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -78,8 +79,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -106,6 +106,8 @@ import phanan.koel.app.ui.components.SheetDragHandle
 import phanan.koel.app.ui.components.SwipeToRemove
 import phanan.koel.app.ui.components.ToastHost
 import phanan.koel.app.ui.components.ToastSpacing
+import phanan.koel.app.ui.components.describedAs
+import phanan.koel.app.ui.components.failureMessage
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelMotion
 import phanan.koel.app.ui.theme.LocalBrandColor
@@ -161,7 +163,7 @@ fun NowPlayingSheet(onDismiss: () -> Unit) {
     }
 
     LaunchedEffect(state.hasFailed) {
-        if (state.hasFailed) app.messages.showError(state.failureMessage)
+        if (state.hasFailed) app.messages.showError(app.texts[state.failureMessage])
     }
 
     ModalBottomSheet(
@@ -182,7 +184,7 @@ fun NowPlayingSheet(onDismiss: () -> Unit) {
                 }
                 if (queue.isNotEmpty()) {
                     item(key = "queue-heading") {
-                        SectionTitle("Queued") { SectionClearButton { app.core.player.clearQueue() } }
+                        SectionTitle(stringResource(R.string.queued)) { SectionClearButton { app.core.player.clearQueue() } }
                     }
                     items(queue, key = { it.id }) { playable ->
                         ReorderableItem(reorderState, key = playable.id, modifier = Modifier.animateItem()) {
@@ -192,7 +194,7 @@ fun NowPlayingSheet(onDismiss: () -> Unit) {
                                     style = PlayableRowStyle.Queue,
                                     trailing = {
                                         Box(
-                                            Modifier.size(32.dp).draggableHandle().semantics { contentDescription = "Reorder" },
+                                            Modifier.size(32.dp).draggableHandle().describedAs(stringResource(R.string.reorder)),
                                             contentAlignment = Alignment.Center,
                                         ) {
                                             Icon(Icons.Default.Menu, contentDescription = null, tint = KoelColors.secondaryText, modifier = Modifier.size(20.dp))
@@ -233,7 +235,7 @@ private fun Player(state: PlaybackState, modifier: Modifier) {
         if (station != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Sensors, contentDescription = null, tint = KoelColors.secondaryText, modifier = Modifier.size(16.dp))
-                Text("Live", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = KoelColors.secondaryText, modifier = Modifier.padding(start = 6.dp))
+                Text(stringResource(R.string.live), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = KoelColors.secondaryText, modifier = Modifier.padding(start = 6.dp))
             }
             Spacer(Modifier.height(20.dp))
         } else if (current != null) {
@@ -284,7 +286,7 @@ private fun TitleRow(state: PlaybackState) {
                     current.favorite,
                     size = PlayerActionIcon,
                     tint = if (current.favorite) brandColor else Color.White,
-                    contentDescription = if (current.favorite) "Undo Favorite" else "Favorite",
+                    contentDescription = if (current.favorite) stringResource(R.string.undo_favorite) else stringResource(R.string.favorite),
                 )
             }
             DownloadButton(current, iconSize = PlayerActionIcon)
@@ -293,7 +295,7 @@ private fun TitleRow(state: PlaybackState) {
                     Modifier.size(PlayerActionIcon).border(1.5.dp, Color.White, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Default.MoreHoriz, contentDescription = "More", tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.MoreHoriz, contentDescription = stringResource(R.string.more), tint = Color.White, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -313,11 +315,11 @@ private fun TransportControls(state: PlaybackState) {
         horizontalArrangement = if (isRadio) Arrangement.Center else Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (!isRadio) TransportButton(Icons.Default.FastRewind, "Previous") { app.core.player.skipToPrevious() }
-        GlassCircle(84.dp, onClick = { app.core.player.togglePlayPause() }, Modifier.semantics { contentDescription = if (state.isPlaying) "Pause" else "Play" }) {
+        if (!isRadio) TransportButton(Icons.Default.FastRewind, stringResource(R.string.previous)) { app.core.player.skipToPrevious() }
+        GlassCircle(84.dp, onClick = { app.core.player.togglePlayPause() }, Modifier.describedAs(if (state.isPlaying) stringResource(R.string.pause) else stringResource(R.string.play))) {
             PlayPauseIcon(state.isPlaying, size = 36.dp)
         }
-        if (!isRadio) TransportButton(Icons.Default.FastForward, "Next") { app.core.player.skipToNext() }
+        if (!isRadio) TransportButton(Icons.Default.FastForward, stringResource(R.string.next)) { app.core.player.skipToNext() }
     }
 }
 
@@ -338,14 +340,14 @@ private fun BottomBar(state: PlaybackState) {
 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { app.sheet = AppSheet.PlaybackSettings }) {
-            Icon(PlaybackSettingsEntry.icon, contentDescription = PlaybackSettingsEntry.LABEL, tint = KoelColors.secondaryText)
+            Icon(PlaybackSettingsEntry.icon, contentDescription = stringResource(PlaybackSettingsEntry.label), tint = KoelColors.secondaryText)
         }
         IconButton(onClick = { showOutputSwitcher(context) }) {
-            Icon(Icons.Default.SpeakerGroup, contentDescription = "Choose Output", tint = KoelColors.secondaryText)
+            Icon(Icons.Default.SpeakerGroup, contentDescription = stringResource(R.string.choose_output), tint = KoelColors.secondaryText)
         }
         if (current != null && !state.isRadioMode) {
             IconButton(onClick = { app.sheet = AppSheet.Details(current) }) {
-                Icon(Icons.Outlined.Info, contentDescription = "Details", tint = KoelColors.secondaryText)
+                Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.details), tint = KoelColors.secondaryText)
             }
         } else {
             Spacer(Modifier.size(BottomBarButtonSize))
@@ -363,7 +365,7 @@ private fun PlaybackSpeedButton(playable: Playable, speed: Double) {
     Box {
         TextButton(
             onClick = { isOpen = true },
-            modifier = Modifier.semantics { contentDescription = "Playback speed" },
+            modifier = Modifier.describedAs(stringResource(R.string.playback_speed)),
         ) {
             Text(PlaybackSpeed.label(speed), color = KoelColors.secondaryText, fontWeight = FontWeight.SemiBold)
         }
@@ -371,7 +373,7 @@ private fun PlaybackSpeedButton(playable: Playable, speed: Double) {
             PlaybackSpeed.choices.forEach { choice ->
                 DropdownMenuItem(
                     text = { Text(PlaybackSpeed.label(choice)) },
-                    trailingIcon = { if (choice == speed) Icon(Icons.Default.Check, contentDescription = "Selected") },
+                    trailingIcon = { if (choice == speed) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected_option)) },
                     onClick = {
                         isOpen = false
                         settings.setPlaybackSpeed(playable, choice)
@@ -459,17 +461,18 @@ private fun RepeatButton(mode: RepeatMode) {
     IconButton(onClick = { app.core.player.rotateRepeatMode() }) {
         Icon(
             if (mode == RepeatMode.ONE) Icons.Default.RepeatOne else Icons.Default.Repeat,
-            contentDescription = "Repeat: ${repeatLabel(mode)}",
+            contentDescription = stringResource(R.string.repeat_mode, stringResource(repeatLabel(mode))),
             tint = if (mode == RepeatMode.NONE) KoelColors.secondaryText else LocalBrandColor.current,
         )
     }
 }
 
 /** How iOS names the repeat modes to VoiceOver. */
-fun repeatLabel(mode: RepeatMode): String = when (mode) {
-    RepeatMode.ALL -> "All"
-    RepeatMode.ONE -> "One"
-    else -> "Off"
+@StringRes
+private fun repeatLabel(mode: RepeatMode): Int = when (mode) {
+    RepeatMode.ALL -> R.string.all
+    RepeatMode.ONE -> R.string.one
+    else -> R.string.off
 }
 
 @Composable

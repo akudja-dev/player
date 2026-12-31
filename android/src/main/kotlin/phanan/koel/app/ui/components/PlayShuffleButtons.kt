@@ -9,7 +9,9 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import phanan.koel.app.R
 
 /** Play and Shuffle glass buttons above a list of songs. */
 @Composable
@@ -18,7 +20,7 @@ fun PlayShuffleButtons(onPlay: () -> Unit, onShuffle: () -> Unit, enabled: Boole
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        GlassButton("Play", onPlay, Modifier.weight(1f), Icons.Default.PlayArrow, enabled, isLarge = true)
-        GlassButton("Shuffle", onShuffle, Modifier.weight(1f), Icons.Default.Shuffle, enabled, isLarge = true)
+        GlassButton(stringResource(R.string.play), onPlay, Modifier.weight(1f), Icons.Default.PlayArrow, enabled, isLarge = true)
+        GlassButton(stringResource(R.string.shuffle), onShuffle, Modifier.weight(1f), Icons.Default.Shuffle, enabled, isLarge = true)
     }
 }

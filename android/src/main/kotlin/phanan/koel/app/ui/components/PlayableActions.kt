@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Delete
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import phanan.koel.app.AppModel
+import phanan.koel.app.R
 import phanan.koel.app.ui.main.Route
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.PlayableLink
@@ -56,12 +57,12 @@ class PlayableActions(private val app: AppModel) {
 
     fun removeFromQueue(playable: Playable) {
         player.removeFromQueue(playable)
-        app.messages.show("Removed", "Removed from queue.", Icons.Filled.PlaylistRemove)
+        app.messages.show(app.texts[R.string.removed], app.texts[R.string.removed_from_queue], Icons.Filled.PlaylistRemove)
     }
 
-    private fun showQueuedNext() = app.messages.show("Queued", "To be played next.", Icons.Filled.ArrowCircleRight)
+    private fun showQueuedNext() = app.messages.show(app.texts[R.string.queued], app.texts[R.string.to_be_played_next], Icons.Filled.ArrowCircleRight)
 
-    private fun showQueuedLast() = app.messages.show("Queued", "Queued to bottom.", Icons.Filled.ArrowCircleDown)
+    private fun showQueuedLast() = app.messages.show(app.texts[R.string.queued], app.texts[R.string.queued_to_bottom], Icons.Filled.ArrowCircleDown)
 
     fun toggleFavorite(playable: Playable) {
         scope.launch {
@@ -71,15 +72,15 @@ class PlayableActions(private val app: AppModel) {
 
     fun download(playable: Playable) {
         scope.launch {
-            runCatching { app.core.downloads.download(playable) }.onFailure { app.messages.showError("Download failed") }
+            runCatching { app.core.downloads.download(playable) }.onFailure { app.messages.showError(app.texts[R.string.download_failed]) }
         }
     }
 
     fun addToPlaylist(playables: List<Playable>, playlist: Playlist) {
         scope.launch {
             runCatching { app.core.playlists.addToPlaylist(playables, playlist) }
-                .onSuccess { app.messages.show("Added", "Item added to playlist.", Icons.AutoMirrored.Filled.PlaylistAdd) }
-                .onFailure { app.messages.showError(message = "Could not add to playlist.") }
+                .onSuccess { app.messages.show(app.texts[R.string.added], app.texts[R.string.item_added_to_playlist], Icons.AutoMirrored.Filled.PlaylistAdd) }
+                .onFailure { app.messages.showError(message = app.texts[R.string.could_not_add_to_playlist]) }
         }
     }
 
@@ -93,8 +94,8 @@ class PlayableActions(private val app: AppModel) {
         scope.launch {
             runCatching { app.core.playables.deleteFromLibrary(listOf(song)) }.onSuccess {
                 if (song.id in app.core.downloads.downloadedIds.value) removeDownload(song)
-                app.messages.show("Deleted", "Removed from the library.", Icons.Default.Delete)
-            }.onFailure { app.messages.showError(message = "Could not delete the song.") }
+                app.messages.show(app.texts[R.string.deleted], app.texts[R.string.removed_from_the_library], Icons.Default.Delete)
+            }.onFailure { app.messages.showError(message = app.texts[R.string.could_not_delete_the_song]) }
         }
     }
 

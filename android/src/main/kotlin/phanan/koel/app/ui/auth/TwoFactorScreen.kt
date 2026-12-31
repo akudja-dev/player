@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import phanan.koel.app.R
 import phanan.koel.app.ui.components.BrandMeshBackground
 import phanan.koel.app.ui.theme.KoelColors
 
@@ -69,12 +71,12 @@ fun TwoFactorScreen(login: LoginViewModel, onCancel: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    "Two-Factor Authentication",
+                    stringResource(R.string.two_factor_authentication),
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    if (usesRecoveryCode) "Enter one of your recovery codes." else "Enter the code from your authenticator app.",
+                    if (usesRecoveryCode) stringResource(R.string.enter_one_of_your_recovery_codes) else stringResource(R.string.enter_the_code_from_your_authenticator_app),
                     color = KoelColors.secondaryText,
                     textAlign = TextAlign.Center,
                 )
@@ -83,7 +85,7 @@ fun TwoFactorScreen(login: LoginViewModel, onCancel: () -> Unit) {
                         TextField(
                             value = code,
                             onValueChange = { login.twoFactorCode = it.uppercase() },
-                            placeholder = { Text("Recovery code", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                            placeholder = { Text(stringResource(R.string.recovery_code), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                             singleLine = true,
                             textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace, letterSpacing = 2.sp, textAlign = TextAlign.Center),
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, imeAction = ImeAction.Go),
@@ -102,12 +104,12 @@ fun TwoFactorScreen(login: LoginViewModel, onCancel: () -> Unit) {
                         modifier = Modifier.focusRequester(focusRequester),
                     )
                 }
-                ProminentButton("Verify", onClick = login::verifyTwoFactorCode, enabled = !isVerifying, isBusy = isVerifying, modifier = Modifier.fillMaxWidth())
-                FooterButton(if (usesRecoveryCode) "Use authenticator code instead" else "Use a recovery code", enabled = !isVerifying) {
+                ProminentButton(stringResource(R.string.verify), onClick = login::verifyTwoFactorCode, enabled = !isVerifying, isBusy = isVerifying, modifier = Modifier.fillMaxWidth())
+                FooterButton(if (usesRecoveryCode) stringResource(R.string.use_authenticator_code_instead) else stringResource(R.string.use_a_recovery_code), enabled = !isVerifying) {
                     usesRecoveryCode = !usesRecoveryCode
                     login.twoFactorCode = ""
                 }
-                FooterButton("Back to login", enabled = !isVerifying, onClick = onCancel)
+                FooterButton(stringResource(R.string.back_to_login), enabled = !isVerifying, onClick = onCancel)
             }
         }
     }

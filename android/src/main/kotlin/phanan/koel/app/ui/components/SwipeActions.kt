@@ -37,10 +37,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import phanan.koel.app.R
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelMotion
 import phanan.koel.app.ui.theme.KoelType
@@ -49,9 +51,12 @@ import kotlin.math.roundToInt
 
 class SwipeAction(val label: String, val icon: ImageVector, val color: Color, val onClick: () -> Unit) {
     companion object {
-        fun playNext(onClick: () -> Unit) = SwipeAction("Play Next", Icons.AutoMirrored.Filled.PlaylistPlay, KoelColors.playNextSwipe, onClick)
-        fun playLast(onClick: () -> Unit) = SwipeAction("Play Last", Icons.AutoMirrored.Filled.QueueMusic, KoelColors.playLastSwipe, onClick)
-        fun queue(onClick: () -> Unit) = SwipeAction("Queue", Icons.AutoMirrored.Filled.PlaylistAdd, KoelColors.queueSwipe, onClick)
+        @Composable
+        fun playNext(onClick: () -> Unit) = SwipeAction(stringResource(R.string.play_next), Icons.AutoMirrored.Filled.PlaylistPlay, KoelColors.playNextSwipe, onClick)
+        @Composable
+        fun playLast(onClick: () -> Unit) = SwipeAction(stringResource(R.string.play_last), Icons.AutoMirrored.Filled.QueueMusic, KoelColors.playLastSwipe, onClick)
+        @Composable
+        fun queue(onClick: () -> Unit) = SwipeAction(stringResource(R.string.queue), Icons.AutoMirrored.Filled.PlaylistAdd, KoelColors.queueSwipe, onClick)
         fun destructive(label: String, icon: ImageVector, onClick: () -> Unit) = SwipeAction(label, icon, KoelColors.destructiveSwipe, onClick)
     }
 }
@@ -183,7 +188,7 @@ internal val LocalRowRemoval = compositionLocalOf<SwipeAction?> { null }
 fun SwipeToRemove(
     enabled: Boolean = true,
     onRemove: () -> Unit,
-    label: String = "Remove",
+    label: String = stringResource(R.string.remove),
     icon: ImageVector = Icons.Default.RemoveCircleOutline,
     content: @Composable () -> Unit,
 ) {

@@ -1,5 +1,6 @@
 package phanan.koel.app.ui.library
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,11 +33,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.ArtworkCard
 import phanan.koel.app.ui.components.Chevron
@@ -57,17 +60,17 @@ import phanan.koel.shared.models.Album
 import phanan.koel.shared.session.Feature
 
 /** The rows at the top of the Library tab, in Flutter's order. */
-enum class LibraryDestination(val title: String, val icon: ImageVector, val route: Route) {
-    Songs("Songs", Icons.Default.MusicNote, Route.Songs),
-    Favorites("Favorites", Icons.Outlined.FavoriteBorder, Route.Favorites),
-    Playlists("Playlists", Icons.AutoMirrored.Filled.QueueMusic, Route.Playlists),
-    Artists("Artists", Icons.Outlined.MicExternalOn, Route.Artists),
-    Albums("Albums", Icons.Outlined.AutoAwesomeMotion, Route.Albums),
-    Genres("Genres", Icons.Outlined.Piano, Route.Genres),
-    Podcasts("Podcasts", Icons.Outlined.Mic, Route.Podcasts),
-    Radio("Radio", Icons.Default.CellTower, Route.RadioStations),
-    Downloads("Downloaded", Icons.Outlined.ArrowCircleDown, Route.Downloads),
-    MediaBrowser(MediaBrowserTitle, Icons.Outlined.AccountTree, Route.MediaBrowser(folderId = null, name = MediaBrowserTitle));
+enum class LibraryDestination(@get:StringRes val title: Int, val icon: ImageVector, val route: Route) {
+    Songs(R.string.songs, Icons.Default.MusicNote, Route.Songs),
+    Favorites(R.string.favorites, Icons.Outlined.FavoriteBorder, Route.Favorites),
+    Playlists(R.string.playlists, Icons.AutoMirrored.Filled.QueueMusic, Route.Playlists),
+    Artists(R.string.artists, Icons.Outlined.MicExternalOn, Route.Artists),
+    Albums(R.string.albums, Icons.Outlined.AutoAwesomeMotion, Route.Albums),
+    Genres(R.string.genres, Icons.Outlined.Piano, Route.Genres),
+    Podcasts(R.string.podcasts, Icons.Outlined.Mic, Route.Podcasts),
+    Radio(R.string.radio, Icons.Default.CellTower, Route.RadioStations),
+    Downloads(R.string.downloaded, Icons.Outlined.ArrowCircleDown, Route.Downloads),
+    MediaBrowser(R.string.media_browser, Icons.Outlined.AccountTree, Route.MediaBrowser(folderId = null, name = ""));
 
     companion object {
         /** Podcasts, radio and the media browser only show when the server has them; offline, only downloads can play. */
@@ -99,7 +102,7 @@ fun LibraryScreen() {
         if (!app.isOffline && recentlyAddedAlbums.isEmpty()) runCatching { app.core.overview.refresh() }
     }
 
-    ScreenScaffold(title = AppTab.Library.title) { padding ->
+    ScreenScaffold(title = stringResource(AppTab.Library.title)) { padding ->
         LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = ScreenBottomPadding)) {
             items(destinations, key = { it.name }) { destination ->
                 Row(
@@ -113,7 +116,7 @@ fun LibraryScreen() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(destination.icon, contentDescription = null, tint = LocalBrandColor.current, modifier = Modifier.size(24.dp))
-                    Text(destination.title, fontSize = KoelType.title3.fontSize, modifier = Modifier.weight(1f))
+                    Text(stringResource(destination.title), fontSize = KoelType.title3.fontSize, modifier = Modifier.weight(1f))
                     Chevron()
                 }
             }
@@ -125,7 +128,7 @@ fun LibraryScreen() {
             if (!app.isOffline && mostPlayedSongs.isNotEmpty()) {
                 item(key = "most-played") {
                     Box(Modifier.animateItem()) {
-                        SectionTitle("Most played", Modifier.padding(top = SectionSpacing, bottom = SectionGapAboveRows))
+                        SectionTitle(stringResource(R.string.most_played_albums), Modifier.padding(top = SectionSpacing, bottom = SectionGapAboveRows))
                     }
                 }
                 items(mostPlayedSongs, key = { "most-played-${it.id}" }) { Box(Modifier.animateItem()) { PlayableRow(it) } }
@@ -140,7 +143,7 @@ private fun RecentlyAddedAlbums(albums: List<Album>, onLongClick: (Album) -> Uni
     val app = LocalAppModel.current
 
     Column(Modifier.padding(top = SectionSpacing)) {
-        SectionTitle("Recently added", Modifier.padding(bottom = SectionContentGap))
+        SectionTitle(stringResource(R.string.recently_added), Modifier.padding(bottom = SectionContentGap))
         BoxWithConstraints(Modifier.padding(horizontal = 16.dp)) {
             val columnCount = AlbumGrid.columnCount(maxWidth)
             Column(verticalArrangement = Arrangement.spacedBy(AlbumGrid.rowSpacing)) {

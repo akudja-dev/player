@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.collections.ArtistInfoSheet
 import phanan.koel.app.ui.components.ActionsSheet
@@ -30,8 +32,8 @@ fun ArtistMenuSheet(artist: Artist, onDismiss: () -> Unit) {
 @Composable
 fun ArtistEditSheet(artist: Artist, onDismiss: () -> Unit) {
     val app = LocalAppModel.current
-    FormSheet(title = "Edit Artist", fields = listOf(FormField("Artist Name", artist.name, isRequired = true)), onDismiss = onDismiss) { (name) ->
-        runCatching { app.core.artists.update(artist, name) }.getOrElse { throw Exception("Could not update artist.") }
-        app.messages.show("Artist updated")
+    FormSheet(title = stringResource(R.string.edit_artist), fields = listOf(FormField(stringResource(R.string.artist_name), artist.name, isRequired = true)), onDismiss = onDismiss) { (name) ->
+        runCatching { app.core.artists.update(artist, name) }.getOrElse { throw Exception(app.texts[R.string.could_not_update_artist]) }
+        app.messages.show(app.texts[R.string.artist_updated])
     }
 }

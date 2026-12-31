@@ -22,13 +22,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import phanan.koel.app.R
+import phanan.koel.app.ui.components.describedAs
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
 
@@ -53,7 +54,7 @@ fun OneTimeCodeInput(code: String, onChange: (String) -> Unit, modifier: Modifie
         cursorBrush = SolidColor(Color.Transparent),
         modifier = modifier
             .onFocusChanged { isFocused = it.isFocused }
-            .semantics { contentDescription = "Authentication code" },
+            .describedAs(stringResource(R.string.authentication_code)),
         decorationBox = { innerTextField ->
             Box {
                 Box(Modifier.alpha(0f)) { innerTextField() }

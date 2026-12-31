@@ -151,21 +151,13 @@ class PlayerControllerTest {
     }
 
     @Test
-    fun theFailureNamesWhatCouldntPlay() = runTest(UnconfinedTestDispatcher()) {
+    fun aStationThatBreaksOffHasFailed() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
-        engine.failEveryLoad = true
 
-        player.replaceQueue(songs("s1"), shuffle = false, autoPlay = true)
-        assertEquals("Couldn't play this song", player.state.value.failureMessage)
-
-        player.replaceQueue(store.sync(JsonArray(listOf(Fixtures.episode("e1")))), shuffle = false, autoPlay = true)
-        assertEquals("Couldn't play this episode", player.state.value.failureMessage)
-
-        engine.failEveryLoad = false
         player.playRadio(station("r1"))
         engine.failMidStream()
+
         assertTrue(player.state.value.hasFailed)
-        assertEquals("Couldn't play this station", player.state.value.failureMessage)
     }
 
     @Test

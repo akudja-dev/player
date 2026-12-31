@@ -1,5 +1,6 @@
 package phanan.koel.app.ui
 
+import androidx.compose.ui.res.stringResource
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.components.BrandMeshBackground
 import phanan.koel.app.ui.components.GlassButton
@@ -47,7 +48,6 @@ import phanan.koel.app.AppModel
 import phanan.koel.app.ui.auth.LoginScreen
 import phanan.koel.app.ui.main.MainScreen
 import phanan.koel.shared.session.AppPhase
-import phanan.koel.shared.ui.LoadFailure
 
 val LocalAppModel = staticCompositionLocalOf<AppModel> { error("No AppModel provided") }
 
@@ -79,8 +79,8 @@ private fun NoConnectionScreen() {
     val app = LocalAppModel.current
 
     LaunchBackdrop {
-        StatusMessage(Icons.Default.WifiOff, "You are offline.", "Please connect to the internet and try again.")
-        GlassButton("View downloaded songs", onClick = app::goOffline, isLarge = true)
+        StatusMessage(Icons.Default.WifiOff, stringResource(R.string.you_are_offline), stringResource(R.string.offline_description))
+        GlassButton(stringResource(R.string.view_downloaded_songs), onClick = app::goOffline, isLarge = true)
     }
 }
 
@@ -112,20 +112,20 @@ private fun DataLoadingScreen() {
         if (hasFailed) {
             StatusMessage(
                 Icons.Default.CloudOff,
-                LoadFailure.TITLE,
-                LoadFailure.MESSAGE,
+                stringResource(R.string.load_failed_title),
+                stringResource(R.string.load_failed_message),
             )
-            GlassButton(LoadFailure.RETRY, onClick = { attempt++ }, isLarge = true)
-            if (hasDownloads) GlassButton("View Downloads", onClick = app::goOffline, isLarge = true)
+            GlassButton(stringResource(R.string.retry), onClick = { attempt++ }, isLarge = true)
+            if (hasDownloads) GlassButton(stringResource(R.string.view_downloads), onClick = app::goOffline, isLarge = true)
             TextButton(onClick = { app.logOut() }) {
-                Text("Log Out", color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.log_out_button), color = MaterialTheme.colorScheme.error)
             }
         } else {
             LargeSpinner()
             AnimatedVisibility(isTakingLong) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                    Text("This is taking longer than usual…", color = KoelColors.secondaryText, textAlign = TextAlign.Center)
-                    if (hasDownloads) GlassButton("View Downloads", onClick = app::goOffline, isLarge = true)
+                    Text(stringResource(R.string.taking_longer), color = KoelColors.secondaryText, textAlign = TextAlign.Center)
+                    if (hasDownloads) GlassButton(stringResource(R.string.view_downloads), onClick = app::goOffline, isLarge = true)
                 }
             }
         }
@@ -137,7 +137,7 @@ private fun DataLoadingScreen() {
 private fun LaunchLogo() {
     Image(
         painter = painterResource(R.drawable.logo),
-        contentDescription = "Koel",
+        contentDescription = stringResource(R.string.koel),
         modifier = Modifier.size(120.dp),
     )
 }

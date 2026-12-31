@@ -45,12 +45,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
+import phanan.koel.app.R
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelMotion
 import phanan.koel.app.ui.theme.LocalBrandColor
@@ -100,8 +102,8 @@ fun EqualizerPanel(equalizer: EqualizerPreset, onChange: (EqualizerPreset) -> Un
     ) {
         EqualizerBandSlider(
             decibels = preamp,
-            label = "Preamp",
-            description = "Preamp",
+            label = stringResource(R.string.preamp),
+            description = stringResource(R.string.preamp),
             onChange = { onChange(equalizer.withPreamp(it)) },
             onDraggingChange = { isDragging -> draggedBand = PREAMP.takeIf { isDragging } },
         )

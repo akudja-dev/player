@@ -35,11 +35,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import phanan.koel.app.AppSheet
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
@@ -82,26 +84,26 @@ fun PlayableActionsSheet(playable: Playable, onDismiss: () -> Unit) {
 
     val queueActions = buildList {
         if (!isCurrent) {
-            add(MenuAction("Play Next", Icons.AutoMirrored.Filled.PlaylistPlay) { actions.playNext(playable) })
-            add(MenuAction("Play Last", Icons.AutoMirrored.Filled.QueueMusic) { actions.playLast(playable) })
+            add(MenuAction(stringResource(R.string.play_next), Icons.AutoMirrored.Filled.PlaylistPlay) { actions.playNext(playable) })
+            add(MenuAction(stringResource(R.string.play_last), Icons.AutoMirrored.Filled.QueueMusic) { actions.playLast(playable) })
         }
-        if (isQueued) add(MenuAction("Remove from Queue", Icons.Default.RemoveCircleOutline) { actions.removeFromQueue(playable) })
+        if (isQueued) add(MenuAction(stringResource(R.string.remove_from_queue), Icons.Default.RemoveCircleOutline) { actions.removeFromQueue(playable) })
     }
     val navigationActions = buildList {
         if (serverActions.offersServerLookups) {
             playable.albumLink?.let { album ->
-                add(MenuAction(album.goToLabel, Icons.Default.LibraryMusic, startsSection = true) { leaveNowPlaying { actions.goTo(album) } })
+                add(MenuAction(app.texts[album.goToLabel], Icons.Default.LibraryMusic, startsSection = true) { leaveNowPlaying { actions.goTo(album) } })
             }
             val creator = playable.creatorLink
-            add(MenuAction(creator.goToLabel, Icons.Default.Mic, startsSection = isEmpty()) { leaveNowPlaying { actions.goTo(creator) } })
+            add(MenuAction(app.texts[creator.goToLabel], Icons.Default.Mic, startsSection = isEmpty()) { leaveNowPlaying { actions.goTo(creator) } })
         }
         if (serverActions.offersLibraryChanges) {
-            add(MenuAction("Add to a Playlist…", Icons.AutoMirrored.Filled.PlaylistAdd, startsSection = isEmpty()) {
+            add(MenuAction(stringResource(R.string.add_to_a_playlist_menu_item), Icons.AutoMirrored.Filled.PlaylistAdd, startsSection = isEmpty()) {
                 app.sheet = AppSheet.AddToPlaylist(listOf(playable))
             })
         }
         if (canDeleteSong) {
-            add(MenuAction("Delete from library", Icons.Default.Delete, isDestructive = true, startsSection = true, opensFollowUp = true) {
+            add(MenuAction(stringResource(R.string.delete_from_library), Icons.Default.Delete, isDestructive = true, startsSection = true, opensFollowUp = true) {
                 isConfirmingDeletion = true
             })
         }
@@ -114,15 +116,15 @@ fun PlayableActionsSheet(playable: Playable, onDismiss: () -> Unit) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (serverActions.offersLibraryChanges) {
                     QuickAction(
-                        if (playable.favorite) "Undo Favorite" else "Favorite",
+                        if (playable.favorite) stringResource(R.string.undo_favorite) else stringResource(R.string.favorite),
                         if (playable.favorite) Icons.Default.HeartBroken else Icons.Default.FavoriteBorder,
                     ) { run { actions.toggleFavorite(playable) } }
                 }
-                QuickAction("Details", Icons.Outlined.Info) { run { app.sheet = AppSheet.Details(playable) } }
+                QuickAction(stringResource(R.string.details), Icons.Outlined.Info) { run { app.sheet = AppSheet.Details(playable) } }
                 if (playable.id in downloaded) {
-                    QuickAction("Remove Download", Icons.Outlined.RemoveCircleOutline, isDestructive = true) { run { actions.removeDownload(playable) } }
+                    QuickAction(stringResource(R.string.remove_download), Icons.Outlined.RemoveCircleOutline, isDestructive = true) { run { actions.removeDownload(playable) } }
                 } else if (serverActions.offersServerLookups) {
-                    QuickAction("Download", Icons.Outlined.ArrowCircleDown, isEnabled = playable.id !in downloading) {
+                    QuickAction(stringResource(R.string.download), Icons.Outlined.ArrowCircleDown, isEnabled = playable.id !in downloading) {
                         run { actions.download(playable) }
                     }
                 }
@@ -137,9 +139,9 @@ fun PlayableActionsSheet(playable: Playable, onDismiss: () -> Unit) {
 @Composable
 fun SongDeletion(song: Song, onDismiss: () -> Unit, onDelete: () -> Unit) {
     ConfirmDialog(
-        title = "Delete from library?",
-        message = "Delete “${song.title}” from the server, file included? This cannot be undone.",
-        confirmLabel = "Delete",
+        title = stringResource(R.string.delete_from_library_question),
+        message = stringResource(R.string.delete_song_message, song.title),
+        confirmLabel = stringResource(R.string.delete),
         onDismiss = onDismiss,
         onConfirm = onDelete,
     )

@@ -11,7 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class MessagesTest {
-    private val messages = Messages()
+    private val messages = Messages(EnglishTexts)
 
     private fun nextToast(post: () -> Unit): Messages.Toast = runBlocking {
         val toast = async(start = CoroutineStart.UNDISPATCHED) { messages.all.first() }

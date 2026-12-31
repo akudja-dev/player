@@ -28,10 +28,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.AlphabetIndexBarWidth
 import phanan.koel.app.ui.components.ConfirmDialog
@@ -75,14 +77,13 @@ class ListSort(
 )
 
 /** The red swipe that takes a song out of a list, e.g. "Undo Favorite" on Favorites. */
-class ListRemoval(val label: String = "Remove", val icon: ImageVector = Icons.Default.RemoveCircleOutline, val onRemove: (Playable) -> Unit)
+class ListRemoval(val label: String, val icon: ImageVector = Icons.Default.RemoveCircleOutline, val onRemove: (Playable) -> Unit)
 
 /** What a list shows when there's nothing in it, and when it couldn't load. */
-class EmptyState(val title: String, val icon: ImageVector = Icons.Default.MusicNote, val description: String? = null, val hint: IconHint? = null) {
-    companion object {
-        val NoSongs = EmptyState("No songs")
-    }
-}
+class EmptyState(val title: String, val icon: ImageVector = Icons.Default.MusicNote, val description: String? = null, val hint: IconHint? = null)
+
+@Composable
+fun noSongs() = EmptyState(stringResource(R.string.no_songs))
 
 /**
  * A titled screen of songs with a filter, Play and Shuffle on top, pull to refresh, and loading,
@@ -97,7 +98,7 @@ fun PlayableListScreen(
     load: suspend (forceRefresh: Boolean) -> Unit = {},
     sort: ListSort? = null,
     removal: ListRemoval? = null,
-    filterPrompt: String? = "Filter",
+    filterPrompt: String? = stringResource(R.string.filter),
     searchServer: (suspend (String) -> List<Playable>)? = null,
     isLargeTitle: Boolean = true,
     canRefresh: Boolean = true,
@@ -172,7 +173,7 @@ fun PlayableListScreen(
                     SwipeToRemove(
                         enabled = removal != null,
                         onRemove = { removal?.onRemove?.invoke(playable) },
-                        label = removal?.label ?: "Remove",
+                        label = removal?.label ?: stringResource(R.string.remove),
                         icon = removal?.icon ?: Icons.Default.RemoveCircleOutline,
                     ) {
                         PlayableRow(playable, modifier = Modifier.padding(end = if (isIndexed) AlphabetIndexBarWidth else 0.dp))
@@ -205,9 +206,9 @@ fun FavoritesScreen() {
     val supportsCustomOrder = app.core.session.supports(Feature.CUSTOM_FAVORITES_ORDER)
     val scope = rememberCoroutineScope()
     PlayableListScreen(
-        "Favorites",
+        stringResource(R.string.favorites),
         favorites,
-        EmptyState("No favorites", Icons.Default.FavoriteBorder, hint = IconHint(Icons.Default.FavoriteBorder, "icon in a song’s menu to mark it as favorite.")),
+        EmptyState(stringResource(R.string.no_favorites), Icons.Default.FavoriteBorder, hint = IconHint(Icons.Default.FavoriteBorder, stringResource(R.string.favorite_hint))),
         load = { forceRefresh -> app.core.favorites.fetch(forceRefresh) },
         sort = ListSort(
             SortOptions.favorites(supportsCustomOrder),
@@ -215,7 +216,7 @@ fun FavoritesScreen() {
             default = SortSetting(if (supportsCustomOrder) PlayableSortField.POSITION else PlayableSortField.TITLE, SortOrder.ASC),
         ),
         removal = if (app.serverActions.offersLibraryChanges) {
-            ListRemoval("Undo Favorite", Icons.Default.HeartBroken) { playable ->
+            ListRemoval(stringResource(R.string.undo_favorite), Icons.Default.HeartBroken) { playable ->
                 scope.launch { runCatching { app.core.favorites.unlike(playable) }.onFailure { app.messages.showError() } }
             }
         } else {
@@ -229,9 +230,9 @@ fun RecentlyPlayedScreen() {
     val app = LocalAppModel.current
     val recent by app.core.recentlyPlayed.items.collectAsStateWithLifecycle()
     PlayableListScreen(
-        "Recently Played",
+        stringResource(R.string.recently_played),
         recent,
-        EmptyState("No recently played songs", Icons.Default.History, "You have not played any songs yet."),
+        EmptyState(stringResource(R.string.no_recently_played_songs), Icons.Default.History, stringResource(R.string.you_have_not_played_any_songs_yet)),
         load = { app.core.recentlyPlayed.fetchUnlessLoaded() },
         canRefresh = false,
     )
@@ -246,17 +247,17 @@ fun DownloadsScreen() {
     if (isConfirmingRemoveAll) RemoveAllDownloadsConfirmation { isConfirmingRemoveAll = false }
 
     PlayableListScreen(
-        "Downloaded",
+        stringResource(R.string.downloaded),
         downloads,
-        EmptyState("No downloaded songs", Icons.Outlined.ArrowCircleDown, hint = IconHint(Icons.Outlined.ArrowCircleDown, "icon next to a song to download it for offline playback.")),
+        EmptyState(stringResource(R.string.no_downloaded_songs), Icons.Outlined.ArrowCircleDown, hint = IconHint(Icons.Outlined.ArrowCircleDown, stringResource(R.string.download_hint))),
         load = {},
         canRefresh = false,
         sort = ListSort(SortOptions.songs, key = "downloads", default = SortSetting(PlayableSortField.TITLE, SortOrder.ASC)),
-        removal = ListRemoval { app.actions.removeDownload(it) },
+        removal = ListRemoval(stringResource(R.string.remove)) { app.actions.removeDownload(it) },
         actions = { isEmpty ->
             if (!isEmpty) {
                 IconButton(onClick = { isConfirmingRemoveAll = true }) {
-                    Icon(Icons.Outlined.DownloadForOffline, contentDescription = "Remove all", tint = KoelColors.destructiveSwipe)
+                    Icon(Icons.Outlined.DownloadForOffline, contentDescription = stringResource(R.string.remove_all), tint = KoelColors.destructiveSwipe)
                 }
             }
         },
@@ -267,9 +268,9 @@ fun DownloadsScreen() {
 fun RemoveAllDownloadsConfirmation(onDismiss: () -> Unit) {
     val app = LocalAppModel.current
     ConfirmDialog(
-        title = "Remove all downloads?",
-        message = "Downloaded songs will no longer play without a connection.",
-        confirmLabel = "Remove all downloads",
+        title = stringResource(R.string.remove_all_downloads_question),
+        message = stringResource(R.string.remove_all_downloads_message),
+        confirmLabel = stringResource(R.string.remove_all_downloads),
         onDismiss = onDismiss,
     ) { app.core.downloads.clear() }
 }
@@ -283,16 +284,16 @@ fun SongsScreen() {
     val hasMore by store.hasMoreSongs.collectAsStateWithLifecycle()
 
     PlayableListScreen(
-        title = "All songs",
+        title = stringResource(R.string.all_songs),
         playables = songs,
-        empty = EmptyState.NoSongs,
+        empty = noSongs(),
         sort = ListSort(
             SortOptions.songs,
             key = "songs",
             default = SortSetting(store.songSortField, store.songSortOrder),
             fetch = { store.refreshSongs(it.field, it.order) },
         ),
-        filterPrompt = "Search Songs",
+        filterPrompt = stringResource(R.string.search_songs),
         searchServer = { app.core.search.searchPlayables(it) },
         playButtons = { sort -> AllSongsPlayButtons(sort) },
     ) {

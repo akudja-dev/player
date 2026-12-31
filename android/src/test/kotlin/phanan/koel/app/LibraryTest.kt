@@ -51,7 +51,7 @@ class LibraryDestinationTest {
         val destinations = LibraryDestination.visible(supportsPodcasts = true, supportsRadio = true, usesMediaBrowser = true, isOffline = false)
 
         assertEquals(LibraryDestination.MediaBrowser, destinations.last())
-        assertEquals(Route.MediaBrowser(folderId = null, name = "Media Browser"), LibraryDestination.MediaBrowser.route)
+        assertEquals(Route.MediaBrowser(folderId = null, name = ""), LibraryDestination.MediaBrowser.route)
     }
 
     @Test

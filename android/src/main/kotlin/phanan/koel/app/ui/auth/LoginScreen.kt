@@ -42,6 +42,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
@@ -57,6 +58,7 @@ import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.BrandMeshBackground
 import phanan.koel.app.ui.components.GlassCircle
+import phanan.koel.app.ui.components.describedAs
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.shared.stores.TwoFactorChallenge
 
@@ -108,7 +110,7 @@ fun LoginScreen() {
                 ) {
                     Image(
                         painter = painterResource(R.drawable.logo),
-                        contentDescription = "Koel",
+                        contentDescription = stringResource(R.string.koel),
                         modifier = Modifier.size(120.dp),
                     )
 
@@ -117,19 +119,19 @@ fun LoginScreen() {
                             CardField(
                                 value = login.host,
                                 onValueChange = { login.host = it },
-                                label = "Host",
+                                label = stringResource(R.string.host),
                                 hint = "https://www.koel.music",
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next, autoCorrectEnabled = false),
                                 modifier = Modifier
                                     .focusRequester(focusRequesters.getValue(LoginField.Host))
-                                    .semantics { contentDescription = "Host" },
+                                    .describedAs(stringResource(R.string.host)),
                             )
                         }
                         GlassField {
                             CardField(
                                 value = login.email,
                                 onValueChange = { login.email = it },
-                                label = "Email",
+                                label = stringResource(R.string.email),
                                 hint = "you@koel.music",
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next, autoCorrectEnabled = false),
                                 modifier = Modifier.focusRequester(focusRequesters.getValue(LoginField.Email)),
@@ -139,7 +141,7 @@ fun LoginScreen() {
                             CardField(
                                 value = login.password,
                                 onValueChange = { login.password = it },
-                                label = "Password",
+                                label = stringResource(R.string.password),
                                 visualTransformation = if (isPasswordShown) VisualTransformation.None else PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
                                 keyboardActions = KeyboardActions(onGo = { logIn() }),
@@ -147,7 +149,7 @@ fun LoginScreen() {
                                     IconButton(onClick = { isPasswordShown = !isPasswordShown }) {
                                         Icon(
                                             if (isPasswordShown) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                            contentDescription = if (isPasswordShown) "Hide Password" else "Show Password",
+                                            contentDescription = if (isPasswordShown) stringResource(R.string.hide_password) else stringResource(R.string.show_password),
                                             tint = KoelColors.secondaryText,
                                         )
                                     }
@@ -158,9 +160,9 @@ fun LoginScreen() {
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ProminentButton("Log In", onClick = ::logIn, enabled = !login.isLoggingIn, isBusy = login.isLoggingIn, modifier = Modifier.weight(1f))
+                        ProminentButton(stringResource(R.string.log_in), onClick = ::logIn, enabled = !login.isLoggingIn, isBusy = login.isLoggingIn, modifier = Modifier.weight(1f))
                         GlassCircle(56.dp, onClick = ::logInWithQrCode, enabled = !login.isLoggingIn) {
-                            Icon(Icons.Default.QrCodeScanner, contentDescription = "Log In with QR Code")
+                            Icon(Icons.Default.QrCodeScanner, contentDescription = stringResource(R.string.log_in_with_qr_code))
                         }
                     }
                 }

@@ -23,7 +23,6 @@ data class Episode(
     override val artworkUrl: String? get() = imageUrl
     override val subtitle: String get() = podcastAuthor
     override val collectionName: String get() = podcastTitle
-    override val noun: String get() = "episode"
     override val supportsCrossfade: Boolean get() = false
     override val resumesWhereLeftOff: Boolean get() = true
     override val hasWaveform: Boolean get() = false

@@ -17,6 +17,7 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
+import phanan.koel.app.R
 import phanan.koel.shared.models.Equalizer
 import phanan.koel.shared.models.EqualizerPreset
 import phanan.koel.shared.player.AudioEngine
@@ -293,7 +294,7 @@ class ExoPlayerEngine(private val context: Context) : AudioEngine {
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
-                    val message = error.localizedMessage ?: "Playback failed."
+                    val message = error.localizedMessage ?: context.getString(R.string.playback_failed)
                     val load = pendingLoad
                     pendingLoad = null
                     when {

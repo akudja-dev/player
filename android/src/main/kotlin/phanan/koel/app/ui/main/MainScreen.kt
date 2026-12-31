@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.res.stringResource
+import phanan.koel.app.R
 import phanan.koel.app.ui.library.AddToPlaylistSheet
 import phanan.koel.app.ui.theme.LocalBrandColor
 import phanan.koel.app.ui.theme.KoelBars
@@ -203,13 +205,13 @@ private fun androidx.compose.foundation.layout.RowScope.TabItem(tab: AppTab, ico
     val isSelected = navigator.selectedTab == tab
     val tint = if (isSelected) LocalBrandColor.current else Color.White.copy(alpha = 0.54f)
     Box(
-        Modifier.weight(1f).fillMaxHeight().clickable(onClickLabel = tab.title, onClick = { navigator.select(tab) }),
+        Modifier.weight(1f).fillMaxHeight().clickable(onClickLabel = stringResource(tab.title), onClick = { navigator.select(tab) }),
         contentAlignment = Alignment.Center,
     ) {
         if (isSelected) {
             Box(Modifier.size(KoelBars.indicatorSize).background(KoelGlass.fill, KoelBars.indicator))
         }
-        Icon(icon, contentDescription = tab.title, tint = tint)
+        Icon(icon, contentDescription = stringResource(tab.title), tint = tint)
     }
 }
 
@@ -264,11 +266,11 @@ private fun ConnectivityBanner() {
     val isRestored by app.connectionRestored.collectAsStateWithLifecycle()
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
         if (isRestored) {
-            GlassButton("Connection restored! Tap to refresh.", onClick = app::reconnect, icon = Icons.Default.Wifi)
+            GlassButton(stringResource(R.string.connection_restored), onClick = app::reconnect, icon = Icons.Default.Wifi)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(Icons.Default.WifiOff, contentDescription = null, tint = KoelColors.secondaryText, modifier = Modifier.size(16.dp))
-                Text("No internet connection", style = MaterialTheme.typography.bodyMedium, color = KoelColors.secondaryText)
+                Text(stringResource(R.string.no_internet_connection), style = MaterialTheme.typography.bodyMedium, color = KoelColors.secondaryText)
             }
         }
     }

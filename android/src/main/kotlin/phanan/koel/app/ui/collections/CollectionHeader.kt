@@ -1,8 +1,6 @@
 package phanan.koel.app.ui.collections
 
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,11 +51,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import phanan.koel.app.R
+import phanan.koel.app.Texts
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.CoverBackground
@@ -69,6 +70,8 @@ import phanan.koel.app.ui.components.LocalCoverTint
 import phanan.koel.app.ui.components.ScreenBottomPadding
 import phanan.koel.app.ui.components.SideIndex
 import phanan.koel.app.ui.components.SortSetting
+import phanan.koel.app.ui.components.describedAs
+import phanan.koel.app.ui.components.kindLabel
 import phanan.koel.app.ui.components.rememberCoverColor
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
@@ -76,7 +79,6 @@ import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.PlayableSortField
 import phanan.koel.shared.models.Playlist
 import phanan.koel.shared.ui.SectionIndex
-import phanan.koel.shared.util.pluralized
 
 class FavoriteToggle(val isFavorite: Boolean, val toggle: () -> Unit)
 
@@ -145,7 +147,7 @@ fun CollectionActions(favorite: FavoriteToggle?, canPlay: Boolean, onPlay: () ->
 
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally)) {
         if (favorite != null) {
-            GlassCircle(48.dp, onClick = favorite.toggle, Modifier.semantics { contentDescription = if (favorite.isFavorite) "Undo Favorite" else "Favorite" }) {
+            GlassCircle(48.dp, onClick = favorite.toggle, Modifier.describedAs(if (favorite.isFavorite) stringResource(R.string.undo_favorite) else stringResource(R.string.favorite))) {
                 FavoriteIcon(favorite.isFavorite, size = 22.dp)
             }
         }
@@ -157,9 +159,9 @@ fun CollectionActions(favorite: FavoriteToggle?, canPlay: Boolean, onPlay: () ->
             modifier = Modifier.height(48.dp),
         ) {
             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-            Text("Play", fontWeight = FontWeight.SemiBold, fontSize = KoelType.callout.fontSize, modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
+            Text(stringResource(R.string.play), fontWeight = FontWeight.SemiBold, fontSize = KoelType.callout.fontSize, modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
         }
-        GlassCircle(48.dp, onClick = onShuffle, Modifier.semantics { contentDescription = "Shuffle" }, enabled = canPlay) {
+        GlassCircle(48.dp, onClick = onShuffle, Modifier.describedAs(stringResource(R.string.shuffle)), enabled = canPlay) {
             Icon(Icons.Default.Shuffle, contentDescription = null, modifier = Modifier.size(22.dp))
         }
     }
@@ -226,7 +228,7 @@ fun CollectionScreen(
                             title = { if (isHeaderScrolledAway) Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             navigationIcon = {
                                 IconButton(onClick = { navigator.pop() }) {
-                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                                 }
                             },
                             actions = actions,
@@ -292,19 +294,20 @@ class SongIndex(val songs: List<Playable>, val firstRow: Int) {
 }
 
 /** "2019 · 12 songs · 48 min", skipping whatever is unknown. */
-fun collectionDetail(year: Int? = null, songCount: Int, totalSeconds: Double): String? {
+fun collectionDetail(texts: Texts, year: Int? = null, songCount: Int, totalSeconds: Double): String? {
     val yearLabel = year?.toString()
     if (songCount == 0) return yearLabel
-    return listOfNotNull(yearLabel, pluralized(songCount, "song"), totalLength(totalSeconds)).joinToString(" · ")
+    return listOfNotNull(yearLabel, texts.count(R.plurals.songs, songCount), totalLength(texts, totalSeconds)).joinToString(" · ")
 }
 
 /** "Standard playlist · 12 songs · 48 min", or just the kind while it has no songs, as on iOS. */
-fun playlistDetail(playlist: Playlist, songCount: Int, totalSeconds: Double): String {
-    if (songCount == 0) return playlist.kindLabel
-    return "${playlist.kindLabel} · ${pluralized(songCount, "song")} · ${totalLength(totalSeconds)}"
+fun playlistDetail(texts: Texts, playlist: Playlist, songCount: Int, totalSeconds: Double): String {
+    val kind = texts[playlist.kindLabel]
+    if (songCount == 0) return kind
+    return listOf(kind, texts.count(R.plurals.songs, songCount), totalLength(texts, totalSeconds)).joinToString(" · ")
 }
 
-private fun totalLength(seconds: Double): String {
+private fun totalLength(texts: Texts, seconds: Double): String {
     val minutes = (seconds / 60).toInt()
-    return if (minutes >= 60) "${minutes / 60} hr ${minutes % 60} min" else "$minutes min"
+    return if (minutes >= 60) texts[R.string.hours_minutes_short, minutes / 60, minutes % 60] else texts[R.string.minutes_short, minutes]
 }

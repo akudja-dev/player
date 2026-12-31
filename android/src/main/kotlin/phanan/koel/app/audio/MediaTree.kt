@@ -14,7 +14,7 @@ import phanan.koel.shared.models.Playable
  * `favorites|<songId>`.
  */
 class MediaTree(private val app: AppModel, private val packageName: String) {
-    val root: MediaItem = folder(ROOT, "Koel")
+    val root: MediaItem = folder(ROOT, app.texts[R.string.koel])
 
     /** The fixed folders, whose contents all change with who is logged in and whether the app is offline. */
     val folderIds = listOf(ROOT, RECENT, PLAYLISTS, LIBRARY, RADIO, FAVORITES, ALBUMS, ARTISTS, PODCASTS, DOWNLOADS)
@@ -26,19 +26,19 @@ class MediaTree(private val app: AppModel, private val packageName: String) {
 
         val core = app.core
         return when {
-            parentId == ROOT && app.playsDownloadsOnly -> listOf(folder(DOWNLOADS, "Downloaded", icon = R.drawable.ic_car_downloaded))
+            parentId == ROOT && app.playsDownloadsOnly -> listOf(folder(DOWNLOADS, app.texts[R.string.downloaded], icon = R.drawable.ic_car_downloaded))
             parentId == ROOT -> listOf(
-                folder(RECENT, "Recently Played", icon = R.drawable.ic_car_recent),
-                folder(PLAYLISTS, "Playlists", icon = R.drawable.ic_car_playlists),
-                folder(LIBRARY, "Library", icon = R.drawable.ic_car_library),
-                folder(RADIO, "Radio", icon = R.drawable.ic_car_radio),
+                folder(RECENT, app.texts[R.string.recently_played], icon = R.drawable.ic_car_recent),
+                folder(PLAYLISTS, app.texts[R.string.playlists], icon = R.drawable.ic_car_playlists),
+                folder(LIBRARY, app.texts[R.string.library], icon = R.drawable.ic_car_library),
+                folder(RADIO, app.texts[R.string.radio], icon = R.drawable.ic_car_radio),
             )
             parentId == LIBRARY -> listOf(
-                folder(FAVORITES, "Favorites", icon = R.drawable.ic_car_favorites),
-                folder(ALBUMS, "Albums", icon = R.drawable.ic_car_albums),
-                folder(ARTISTS, "Artists", icon = R.drawable.ic_car_artists),
-                folder(PODCASTS, "Podcasts", icon = R.drawable.ic_car_podcasts),
-                folder(DOWNLOADS, "Downloaded", icon = R.drawable.ic_car_downloaded),
+                folder(FAVORITES, app.texts[R.string.favorites], icon = R.drawable.ic_car_favorites),
+                folder(ALBUMS, app.texts[R.string.albums], icon = R.drawable.ic_car_albums),
+                folder(ARTISTS, app.texts[R.string.artists], icon = R.drawable.ic_car_artists),
+                folder(PODCASTS, app.texts[R.string.podcasts], icon = R.drawable.ic_car_podcasts),
+                folder(DOWNLOADS, app.texts[R.string.downloaded], icon = R.drawable.ic_car_downloaded),
             )
             parentId == PLAYLISTS -> {
                 core.playlists.fetchAll()

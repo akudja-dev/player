@@ -67,7 +67,8 @@ class AppModel(private val context: Context) {
     init {
         SortSetting.store = PreferencesKeyValueStore(context)
     }
-    val messages = Messages()
+    val texts: Texts = ResourceTexts(context)
+    val messages = Messages(texts)
     val actions = PlayableActions(this)
     val entityActions = EntityActions(this)
 
@@ -147,8 +148,8 @@ class AppModel(private val context: Context) {
         scope.launch {
             core.librarySync.lastResult.filterNotNull().collect { result ->
                 when {
-                    !result.isSuccessful -> messages.showError("Library scan failed")
-                    result.wasAskedByUser -> messages.show("Library scanned", icon = Icons.Default.Refresh)
+                    !result.isSuccessful -> messages.showError(texts[R.string.library_scan_failed])
+                    result.wasAskedByUser -> messages.show(texts[R.string.library_scanned], icon = Icons.Default.Refresh)
                 }
             }
         }

@@ -21,18 +21,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.ArtworkWithOverlay
 import phanan.koel.app.ui.components.FloatingBar
 import phanan.koel.app.ui.components.PlayPauseIcon
 import phanan.koel.app.ui.components.RowLayout
+import phanan.koel.app.ui.components.describedAs
+import phanan.koel.app.ui.components.failureMessage
 import phanan.koel.app.ui.theme.KoelBars
 import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelType
@@ -54,7 +56,7 @@ fun MiniPlayer(isCompact: Boolean = false, modifier: Modifier = Modifier, onOpen
     val title = station?.let { state.radioStreamTitle ?: it.name } ?: state.current?.title.orEmpty()
     val subtitle = when {
         station == null -> state.current?.subtitle
-        state.isBuffering -> "Connecting…"
+        state.isBuffering -> stringResource(R.string.connecting)
         state.radioStreamTitle != null -> station.name
         else -> null
     }
@@ -63,7 +65,7 @@ fun MiniPlayer(isCompact: Boolean = false, modifier: Modifier = Modifier, onOpen
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClickLabel = "Open Now Playing", onClick = onOpen)
+                .clickable(onClickLabel = stringResource(R.string.open_now_playing), onClick = onOpen)
                 .padding(horizontal = 12.dp, vertical = if (isCompact) 6.dp else 10.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -80,11 +82,11 @@ fun MiniPlayer(isCompact: Boolean = false, modifier: Modifier = Modifier, onOpen
                     Text(it, style = MaterialTheme.typography.bodySmall.merge(KoelType.caption), color = KoelColors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            MiniButton(if (state.isPlaying) "Pause" else "Play", { app.core.player.togglePlayPause() }) {
+            MiniButton(if (state.isPlaying) stringResource(R.string.pause) else stringResource(R.string.play), { app.core.player.togglePlayPause() }) {
                 PlayPauseIcon(state.isPlaying, size = 24.dp)
             }
             if (!state.isRadioMode && !isCompact) {
-                MiniButton("Next", { app.core.player.skipToNext() }) { MiniIcon(Icons.Default.FastForward) }
+                MiniButton(stringResource(R.string.next), { app.core.player.skipToNext() }) { MiniIcon(Icons.Default.FastForward) }
             }
         }
     }
@@ -102,7 +104,7 @@ private fun MiniArtwork(url: String?, state: PlaybackState) {
         if (state.hasFailed) {
             Icon(
                 Icons.Default.Warning,
-                contentDescription = state.failureMessage,
+                contentDescription = stringResource(state.failureMessage),
                 tint = Color.White,
                 modifier = Modifier.size(14.dp),
             )
@@ -115,7 +117,7 @@ private fun MiniArtwork(url: String?, state: PlaybackState) {
 @Composable
 private fun MiniButton(label: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
     Box(
-        Modifier.size(32.dp).clickable(onClick = onClick).semantics { contentDescription = label },
+        Modifier.size(32.dp).clickable(onClick = onClick).describedAs(label),
         contentAlignment = Alignment.Center,
     ) { icon() }
 }

@@ -91,7 +91,6 @@ import phanan.koel.shared.models.RadioStation
 import phanan.koel.shared.player.RepeatMode
 import phanan.koel.shared.models.Song
 import phanan.koel.shared.session.AppPhase
-import phanan.koel.shared.ui.LoadFailure
 
 /** Logs in to [MockKoelServer] and drives the song menu and the queue. */
 @OptIn(ExperimentalTestApi::class)
@@ -834,12 +833,12 @@ class PlayerUiTest {
         openGenre()
         val list = compose.onAllNodes(hasScrollToNodeAction).onLast()
         list.performScrollToNode(hasText("Genre Song %03d".format(MockKoelServer.GENRE_FIRST_PAGE_SIZE)))
-        compose.waitUntilAtLeastOneExists(hasText(LoadFailure.RETRY), 10_000)
+        compose.waitUntilAtLeastOneExists(hasText("Retry"), 10_000)
 
         server.failsLaterGenrePages = false
-        list.performScrollToNode(hasText(LoadFailure.RETRY))
-        compose.onNode(hasClickAction() and hasText(LoadFailure.RETRY)).assertHeightIsAtLeast(48.dp)
-        compose.onNodeWithText(LoadFailure.RETRY).performClick()
+        list.performScrollToNode(hasText("Retry"))
+        compose.onNode(hasClickAction() and hasText("Retry")).assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithText("Retry").performClick()
 
         compose.waitUntil(10_000) { runCatching { list.performScrollToNode(hasText(MockKoelServer.GENRE_LAST_PAGE_SONG)) }.isSuccess }
     }

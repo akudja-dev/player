@@ -134,7 +134,7 @@ private fun Medium(nowPlaying: WidgetSnapshot.NowPlaying, cover: Bitmap?) {
 private fun SkipButton() {
     ControlButton(
         R.drawable.ic_skip_next,
-        "Next",
+        LocalContext.current.getString(R.string.next),
         actionStartActivity(WidgetActionActivity.skipNext(LocalContext.current)),
         hasBackground = true,
     )
@@ -154,8 +154,8 @@ private fun NothingPlaying() {
     Column(GlanceModifier.fillMaxWidth().fillMaxHeight()) {
         WidgetCover(null, null, GlanceModifier.size(48.dp))
         Spacer(GlanceModifier.defaultWeight())
-        Text("Not Playing", style = WidgetText.primary(14.sp, FontWeight.Bold))
-        Text("Open Koel to start listening.", style = WidgetText.secondary(12.sp))
+        Text(LocalContext.current.getString(R.string.not_playing), style = WidgetText.primary(14.sp, FontWeight.Bold))
+        Text(LocalContext.current.getString(R.string.open_koel_to_start_listening), style = WidgetText.secondary(12.sp))
     }
 }
 
@@ -163,7 +163,7 @@ private fun NothingPlaying() {
 private fun PlayPauseButton(isPlaying: Boolean) {
     ControlButton(
         if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play,
-        if (isPlaying) "Pause" else "Play",
+        if (isPlaying) LocalContext.current.getString(R.string.pause) else LocalContext.current.getString(R.string.play),
         actionStartActivity(WidgetActionActivity.togglePlayback(LocalContext.current)),
         hasBackground = true,
     )

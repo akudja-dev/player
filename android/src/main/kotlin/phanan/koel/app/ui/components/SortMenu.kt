@@ -1,5 +1,6 @@
 package phanan.koel.app.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
@@ -22,6 +23,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import phanan.koel.app.R
 import phanan.koel.shared.models.SortOption
 import phanan.koel.shared.models.SortOrder
 import phanan.koel.shared.storage.KeyValueStore
@@ -52,9 +55,9 @@ data class SortSetting(val field: String, val order: SortOrder) {
 }
 
 /** Whether a collection list shows a grid of covers or rows, kept per list across launches like its sort. */
-enum class CollectionLayout(val label: String, val icon: ImageVector) {
-    Grid("Grid", Icons.Default.GridView),
-    List("List", Icons.AutoMirrored.Filled.ViewList),
+enum class CollectionLayout(@get:StringRes val label: Int, val icon: ImageVector) {
+    Grid(R.string.grid, Icons.Default.GridView),
+    List(R.string.list, Icons.AutoMirrored.Filled.ViewList),
     ;
 
     companion object {
@@ -81,15 +84,15 @@ fun SortMenu(
 
     Box {
         IconButton(onClick = { isOpen = true }) {
-            Icon(Icons.Default.FilterList, contentDescription = "Sort")
+            Icon(Icons.Default.FilterList, contentDescription = stringResource(R.string.sort))
         }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             if (layout != null) {
                 CollectionLayout.entries.forEach { option ->
                     DropdownMenuItem(
-                        text = { Text(option.label) },
+                        text = { Text(stringResource(option.label)) },
                         leadingIcon = { Icon(option.icon, contentDescription = null) },
-                        trailingIcon = { if (option == layout) Icon(Icons.Default.Check, contentDescription = "Selected") },
+                        trailingIcon = { if (option == layout) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected_option)) },
                         onClick = {
                             isOpen = false
                             onLayoutChange(option)
@@ -101,12 +104,12 @@ fun SortMenu(
             options.forEach { option ->
                 val isSelected = option.field == setting.field
                 DropdownMenuItem(
-                    text = { Text(option.label) },
+                    text = { Text(stringResource(option.label)) },
                     trailingIcon = {
                         if (isSelected) {
                             Icon(
                                 if (setting.order == SortOrder.ASC) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                contentDescription = if (setting.order == SortOrder.ASC) "Ascending" else "Descending",
+                                contentDescription = if (setting.order == SortOrder.ASC) stringResource(R.string.ascending) else stringResource(R.string.descending),
                             )
                         }
                     },

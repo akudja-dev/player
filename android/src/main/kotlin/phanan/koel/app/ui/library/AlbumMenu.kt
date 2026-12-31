@@ -5,7 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.ActionsSheet
 import phanan.koel.app.ui.components.FormField
@@ -32,15 +34,15 @@ fun AlbumMenuSheet(album: Album, onDismiss: () -> Unit) {
 fun AlbumEditSheet(album: Album, onDismiss: () -> Unit) {
     val app = LocalAppModel.current
     FormSheet(
-        title = "Edit Album",
+        title = stringResource(R.string.edit_album),
         fields = listOf(
-            FormField("Album Name", album.name, isRequired = true),
-            FormField("Year (optional)", album.year?.toString().orEmpty(), keyboardType = KeyboardType.Number, sanitize = YearInput::sanitized),
+            FormField(stringResource(R.string.album_name), album.name, isRequired = true),
+            FormField(stringResource(R.string.year_optional), album.year?.toString().orEmpty(), keyboardType = KeyboardType.Number, sanitize = YearInput::sanitized),
         ),
         onDismiss = onDismiss,
     ) { (name, year) ->
         runCatching { app.core.albums.update(album, name, YearInput.value(year)) }
-            .getOrElse { throw Exception("Could not update album.") }
-        app.messages.show("Album updated")
+            .getOrElse { throw Exception(app.texts[R.string.could_not_update_album]) }
+        app.messages.show(app.texts[R.string.album_updated])
     }
 }

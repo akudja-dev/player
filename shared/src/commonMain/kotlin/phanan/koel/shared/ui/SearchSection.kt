@@ -3,12 +3,12 @@ package phanan.koel.shared.ui
 import phanan.koel.shared.stores.SearchResult
 
 /** The groups a search result is shown in, in Flutter's order. */
-enum class SearchSection(val title: String) {
-    SONGS("Songs"),
-    ALBUMS("Albums"),
-    ARTISTS("Artists"),
-    PODCASTS("Podcasts"),
-    RADIO_STATIONS("Radio Stations"),
+enum class SearchSection {
+    SONGS,
+    ALBUMS,
+    ARTISTS,
+    PODCASTS,
+    RADIO_STATIONS,
     ;
 
     companion object {

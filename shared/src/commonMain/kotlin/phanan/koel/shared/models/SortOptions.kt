@@ -1,18 +1,18 @@
 package phanan.koel.shared.models
 
-data class SortOption(val field: String, val label: String)
+data class SortOption(val field: String)
 
 /** The sort fields each list offers, matching the Flutter app's sort menus. */
 object SortOptions {
-    private val title = SortOption(PlayableSortField.TITLE, "Title")
-    private val artist = SortOption(PlayableSortField.ARTIST_NAME, "Artist")
-    private val album = SortOption(PlayableSortField.ALBUM_NAME, "Album or podcast")
-    private val track = SortOption(PlayableSortField.TRACK, "Track number")
-    private val length = SortOption(PlayableSortField.LENGTH, "Duration")
-    private val customOrder = SortOption(PlayableSortField.POSITION, "Custom order")
-    private val recentlyAdded = SortOption(PlayableSortField.CREATED_AT, "Recently added")
-    private val name = SortOption(AlbumSortField.NAME, "Name")
-    private val year = SortOption(AlbumSortField.YEAR, "Year")
+    private val title = SortOption(PlayableSortField.TITLE)
+    private val artist = SortOption(PlayableSortField.ARTIST_NAME)
+    private val album = SortOption(PlayableSortField.ALBUM_NAME)
+    private val track = SortOption(PlayableSortField.TRACK)
+    private val length = SortOption(PlayableSortField.LENGTH)
+    private val customOrder = SortOption(PlayableSortField.POSITION)
+    private val recentlyAdded = SortOption(PlayableSortField.CREATED_AT)
+    private val name = SortOption(AlbumSortField.NAME)
+    private val year = SortOption(AlbumSortField.YEAR)
 
     val songs = listOf(title, artist, length, recentlyAdded)
     val albums = listOf(name, artist, year, recentlyAdded)
@@ -21,7 +21,7 @@ object SortOptions {
     val albumSongs = listOf(track, title, length, recentlyAdded)
     val artistSongs = listOf(title, album, length, recentlyAdded)
     val podcastEpisodes = listOf(title, recentlyAdded)
-    val podcasts = PodcastSortOption.entries.map { SortOption(it.id, it.label) }
+    val podcasts = PodcastSortOption.entries.map { SortOption(it.id) }
 
     /** Servers that keep a custom order offer it first, as the default. */
     fun playlistSongs(supportsCustomOrder: Boolean) = customOrderable(supportsCustomOrder)
@@ -33,11 +33,11 @@ object SortOptions {
 }
 
 /** The ways Podcasts can be sorted. [id] is the field a saved sort keeps. */
-enum class PodcastSortOption(val id: String, val label: String, val field: PodcastSortField) {
-    LAST_PLAYED("lastPlayedAt", "Last played", PodcastSortField.LAST_PLAYED_AT),
-    SUBSCRIBED("subscribedAt", "Subscribed", PodcastSortField.SUBSCRIBED_AT),
-    TITLE("title", "Title", PodcastSortField.TITLE),
-    AUTHOR("author", "Author", PodcastSortField.AUTHOR),
+enum class PodcastSortOption(val id: String, val field: PodcastSortField) {
+    LAST_PLAYED("lastPlayedAt", PodcastSortField.LAST_PLAYED_AT),
+    SUBSCRIBED("subscribedAt", PodcastSortField.SUBSCRIBED_AT),
+    TITLE("title", PodcastSortField.TITLE),
+    AUTHOR("author", PodcastSortField.AUTHOR),
     ;
 
     companion object {

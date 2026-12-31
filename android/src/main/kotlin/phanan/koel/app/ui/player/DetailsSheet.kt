@@ -27,8 +27,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.Artwork
 import phanan.koel.app.ui.components.ContentUnavailable
@@ -65,8 +67,6 @@ fun DetailsSheet(playable: Playable, onDismiss: () -> Unit) {
     }
 }
 
-private val Panes = listOf("Artist", "Album")
-
 @OptIn(ExperimentalMaterial3Api::class)
 /** The cover with the title and artist beside it, like Apple Music's sheets. */
 @Composable
@@ -92,7 +92,7 @@ private fun DetailsHeader(playable: Playable) {
 @Composable
 private fun SongDetails(song: Song) {
     var pane by rememberSaveable { mutableIntStateOf(0) }
-    SegmentedTabs(Panes, selectedIndex = pane, onSelect = { pane = it }, modifier = Modifier.padding(16.dp))
+    SegmentedTabs(listOf(stringResource(R.string.artist), stringResource(R.string.album)), selectedIndex = pane, onSelect = { pane = it }, modifier = Modifier.padding(16.dp))
     when (pane) {
         0 -> ArtistPane(song)
         else -> AlbumPane(song)
@@ -105,7 +105,7 @@ private fun ArtistPane(song: Song) {
     val biography by produceState<Result<String>?>(null, song.artistId) {
         value = runCatching { app.core.mediaInfo.fetchForArtist(song.artistId).biography }
     }
-    InfoPane(biography, emptyTitle = "No artist information available.", isEmpty = { it.isBlank() }) { HtmlText(it) }
+    InfoPane(biography, emptyTitle = stringResource(R.string.no_artist_information_available), isEmpty = { it.isBlank() }) { HtmlText(it) }
 }
 
 @Composable
@@ -114,12 +114,12 @@ private fun AlbumPane(song: Song) {
     val info by produceState<Result<AlbumInfo>?>(null, song.albumId) {
         value = runCatching { app.core.mediaInfo.fetchForAlbum(song.albumId) }
     }
-    InfoPane(info, emptyTitle = "No album information available.", isEmpty = { it.information.isBlank() && it.tracks.isEmpty() }) { album ->
+    InfoPane(info, emptyTitle = stringResource(R.string.no_album_information_available), isEmpty = { it.information.isBlank() && it.tracks.isEmpty() }) { album ->
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             if (album.information.isNotBlank()) HtmlText(album.information)
             if (album.tracks.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Tracks", style = MaterialTheme.typography.titleMedium.merge(KoelType.headline))
+                    Text(stringResource(R.string.tracks), style = MaterialTheme.typography.titleMedium.merge(KoelType.headline))
                     val trackStyle = MaterialTheme.typography.bodyMedium.merge(KoelType.subheadline).copy(fontFeatureSettings = "tnum")
                     album.tracks.forEachIndexed { index, track ->
                         Row {

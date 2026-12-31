@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import phanan.koel.app.AppModel
+import phanan.koel.app.R
 import phanan.koel.shared.session.AppPhase
 import phanan.koel.shared.stores.TwoFactorChallenge
 
@@ -44,7 +45,7 @@ class LoginViewModel(private val app: AppModel) : ViewModel() {
                     finishLogin()
                 }
             } catch (error: Exception) {
-                errorMessage = authErrorMessage(error, "Invalid email or password.", "There was a problem logging in. Please try again.")
+                errorMessage = authErrorMessage(error, app.texts[R.string.invalid_credentials], app.texts[R.string.login_failed])
             } finally {
                 isLoggingIn = false
             }
@@ -59,7 +60,7 @@ class LoginViewModel(private val app: AppModel) : ViewModel() {
                 app.core.auth.loginWithOneTimeToken(payload.host.normalizedHost, payload.token)
                 finishLogin()
             } catch (error: Exception) {
-                errorMessage = authErrorMessage(error, "Invalid login token.", "There was a problem logging in. Please try again.")
+                errorMessage = authErrorMessage(error, app.texts[R.string.invalid_login_token], app.texts[R.string.login_failed])
             } finally {
                 isLoggingIn = false
             }
@@ -76,7 +77,7 @@ class LoginViewModel(private val app: AppModel) : ViewModel() {
                 finishLogin()
             } catch (error: Exception) {
                 twoFactorCode = ""
-                errorMessage = authErrorMessage(error, "Invalid authentication code.", "There was a problem verifying the code. Please try again.")
+                errorMessage = authErrorMessage(error, app.texts[R.string.invalid_authentication_code], app.texts[R.string.code_verification_failed])
             } finally {
                 isLoggingIn = false
             }

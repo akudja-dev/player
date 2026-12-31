@@ -30,7 +30,6 @@ sealed interface Playable {
     val collectionName: String
 
     /** What messages call it, as in "Couldn't play this song". */
-    val noun: String
 
     /** Whether it fades into a next item that does too. */
     val supportsCrossfade: Boolean
@@ -53,19 +52,12 @@ sealed interface Playable {
 /** A library page a playable leads to. */
 sealed interface PlayableLink {
     val id: String
-    val goToLabel: String
 
-    data class Album(override val id: String) : PlayableLink {
-        override val goToLabel: String get() = "Go to Album"
-    }
+    data class Album(override val id: String) : PlayableLink
 
-    data class Artist(override val id: String) : PlayableLink {
-        override val goToLabel: String get() = "Go to Artist"
-    }
+    data class Artist(override val id: String) : PlayableLink
 
-    data class Podcast(override val id: String) : PlayableLink {
-        override val goToLabel: String get() = "Go to Podcast"
-    }
+    data class Podcast(override val id: String) : PlayableLink
 }
 
 /** Payloads without a type, like those cached by early app versions, are songs. */

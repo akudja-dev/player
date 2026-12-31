@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlin.time.Duration.Companion.seconds
 
 /** Brief confirmations such as "Queued", and errors, as Flutter's message overlay showed them. */
-class Messages {
+class Messages(private val texts: Texts) {
     data class Toast(val caption: String, val message: String?, val icon: ImageVector)
 
     private val flow = MutableSharedFlow<Toast>(extraBufferCapacity = 4, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -21,7 +21,7 @@ class Messages {
         flow.tryEmit(Toast(caption, message, icon))
     }
 
-    fun showError(caption: String = "Error", message: String? = null) = show(caption, message, Icons.Default.WarningAmber)
+    fun showError(caption: String = texts[R.string.error], message: String? = null) = show(caption, message, Icons.Default.WarningAmber)
 
     companion object {
         val duration = 2.seconds

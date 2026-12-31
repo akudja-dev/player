@@ -22,11 +22,4 @@ data class PlaybackState(
 
     /** Whether the position is moving: not while paused, nor while waiting on a slow or lost connection. */
     val isAdvancing: Boolean get() = isPlaying && !isBuffering
-
-    /** What to tell the listener when the current song, episode or station won't play. */
-    val failureMessage: String
-        get() {
-            val noun = if (isRadioMode) "station" else current?.noun ?: "song"
-            return "Couldn't play this $noun"
-        }
 }

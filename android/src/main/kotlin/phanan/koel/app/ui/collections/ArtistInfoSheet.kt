@@ -24,9 +24,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.ContentUnavailable
 import phanan.koel.app.ui.components.LoadingSpinner
@@ -50,13 +52,13 @@ fun ArtistInfoSheet(artist: Artist, onDismiss: () -> Unit) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 SheetTitle(artist.name, Modifier.align(Alignment.Center).padding(horizontal = 72.dp))
                 Row(Modifier.align(Alignment.CenterEnd)) {
-                    TextButton(onClick = onDismiss) { Text("Done", color = KoelColors.highlight, fontWeight = FontWeight.SemiBold) }
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.done), color = KoelColors.highlight, fontWeight = FontWeight.SemiBold) }
                 }
             }
             val text = biography
             when {
                 text == null -> LoadingSpinner(Modifier.fillMaxWidth().padding(48.dp))
-                text.isBlank() -> ContentUnavailable("No artist information available.", Icons.Outlined.Info)
+                text.isBlank() -> ContentUnavailable(stringResource(R.string.no_artist_information_available), Icons.Outlined.Info)
                 else -> SelectionContainer {
                     Text(
                         text,

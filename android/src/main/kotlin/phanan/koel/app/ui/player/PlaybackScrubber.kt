@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -36,6 +37,7 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
+import phanan.koel.app.R
 import phanan.koel.app.ui.theme.KoelMotion
 
 /**
@@ -77,12 +79,14 @@ fun PlaybackScrubber(
     val elapsed = if (isCarriedForward) max(now - positionUpdatedAt, 0L) / 1000.0 else 0.0
     val fraction = if (length > 0) ((position + elapsed) / length).coerceIn(0.0, 1.0).toFloat() else 0f
 
+    val label = stringResource(R.string.position)
+
     Canvas(
         modifier
             .fillMaxWidth()
             .height(44.dp)
             .semantics {
-                contentDescription = "Position"
+                contentDescription = label
                 stateDescription = position.playbackTime
             }
             .pointerInput(length) {

@@ -34,10 +34,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.CardCarousel
 import phanan.koel.app.ui.components.PlayableSection
@@ -46,6 +48,7 @@ import phanan.koel.app.ui.components.LoadingRows
 import phanan.koel.app.ui.components.NoResults
 import phanan.koel.app.ui.components.SectionSpacing
 import phanan.koel.app.ui.components.ScreenBottomPadding
+import phanan.koel.app.ui.components.title
 import phanan.koel.app.ui.library.AlbumCard
 import phanan.koel.app.ui.library.ArtistCard
 import phanan.koel.app.ui.library.PodcastCard
@@ -108,7 +111,7 @@ fun SearchScreen() {
         ) {
             item(key = "title") {
                 Text(
-                    AppTab.Search.title,
+                    stringResource(AppTab.Search.title),
                     style = MaterialTheme.typography.headlineLarge.merge(KoelType.largeTitle),
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 56.dp),
                 )
@@ -139,10 +142,10 @@ fun SearchScreen() {
                     Box(Modifier.animateItem().padding(top = if (section == sections.first()) 8.dp else SectionSpacing).onAnyTap { app.core.search.rememberSearch(searchedKeywords) }) {
                         when (section) {
                             SearchSection.SONGS -> SongResults(found!!, searchedKeywords)
-                            SearchSection.ALBUMS -> CardCarousel(section.title, found!!.albums, key = { it.id }) { AlbumCard(it) }
-                            SearchSection.ARTISTS -> CardCarousel(section.title, found!!.artists, key = { it.id }) { ArtistCard(it) }
-                            SearchSection.PODCASTS -> CardCarousel(section.title, found!!.podcasts, key = { it.id }) { PodcastCard(it) }
-                            SearchSection.RADIO_STATIONS -> CardCarousel(section.title, found!!.radioStations, key = { it.id }) { RadioStationCard(it) }
+                            SearchSection.ALBUMS -> CardCarousel(stringResource(section.title), found!!.albums, key = { it.id }) { AlbumCard(it) }
+                            SearchSection.ARTISTS -> CardCarousel(stringResource(section.title), found!!.artists, key = { it.id }) { ArtistCard(it) }
+                            SearchSection.PODCASTS -> CardCarousel(stringResource(section.title), found!!.podcasts, key = { it.id }) { PodcastCard(it) }
+                            SearchSection.RADIO_STATIONS -> CardCarousel(stringResource(section.title), found!!.radioStations, key = { it.id }) { RadioStationCard(it) }
                         }
                     }
                 }
@@ -164,11 +167,11 @@ private fun SearchField(query: String, onChange: (String) -> Unit, onSubmit: () 
     TextField(
         value = query,
         onValueChange = onChange,
-        placeholder = { Text("Search your library") },
+        placeholder = { Text(stringResource(R.string.search_your_library)) },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = {
             if (query.isNotEmpty()) {
-                IconButton(onClick = { onChange("") }) { Icon(Icons.Default.Cancel, contentDescription = "Clear") }
+                IconButton(onClick = { onChange("") }) { Icon(Icons.Default.Cancel, contentDescription = stringResource(R.string.clear)) }
             }
         },
         singleLine = true,
@@ -190,7 +193,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit, onSubmit: () 
 @Composable
 private fun SongResults(result: SearchResult, keywords: String) {
     val app = LocalAppModel.current
-    PlayableSection(SearchSection.SONGS.title, result.playables) { app.navigator.push(Route.SearchSongs(keywords)) }
+    PlayableSection(stringResource(SearchSection.SONGS.title), result.playables) { app.navigator.push(Route.SearchSongs(keywords)) }
 }
 
 /** Notices a tap anywhere inside without taking it from the buttons and cards there. */

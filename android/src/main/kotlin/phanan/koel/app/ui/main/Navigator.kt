@@ -1,5 +1,6 @@
 package phanan.koel.app.ui.main
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -7,13 +8,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import org.json.JSONArray
 import org.json.JSONObject
+import phanan.koel.app.R
 import phanan.koel.shared.storage.KeyValueStore
 
 /** The dock's tabs, with the one caption each is known by. */
-enum class AppTab(val title: String) {
-    Home("Home"),
-    Library("Library"),
-    Search("Search"),
+enum class AppTab(@get:StringRes val title: Int) {
+    Home(R.string.home),
+    Library(R.string.library),
+    Search(R.string.search),
 }
 
 sealed interface Route {

@@ -18,8 +18,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import phanan.koel.app.R
 import phanan.koel.app.ui.LocalAppModel
 import phanan.koel.app.ui.components.ArtworkWithOverlay
 import phanan.koel.app.ui.components.ListPlaceholder
@@ -55,21 +57,21 @@ fun RadioStationsScreen() {
     pendingDeletion?.let { station -> RadioStationDeletion(station, { pendingDeletion = null }) { actions.delete(station) } }
 
     RefreshableListScaffold(
-        title = "Radio",
+        title = stringResource(R.string.radio),
         loading = loading,
         isEmpty = stations.isEmpty(),
         placeholder = {
             ListPlaceholder(
                 loading,
-                emptyTitle = "No radio stations",
+                emptyTitle = stringResource(R.string.no_radio_stations),
                 emptyIcon = Icons.Outlined.CellTower,
-                emptyDescription = "No radio stations available.",
-                emptyAction = if (canAddStations) PlaceholderAction("Add a Station") { isAdding = true } else null,
+                emptyDescription = stringResource(R.string.no_radio_stations_available),
+                emptyAction = if (canAddStations) PlaceholderAction(stringResource(R.string.add_a_station)) { isAdding = true } else null,
             )
         },
         actions = {
             if (canAddStations) {
-                IconButton(onClick = { isAdding = true }) { Icon(Icons.Default.Add, contentDescription = "New Station") }
+                IconButton(onClick = { isAdding = true }) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_station)) }
             }
         },
     ) { topPadding ->
@@ -78,7 +80,7 @@ fun RadioStationsScreen() {
                 Box(Modifier.animateItem()) {
                     SwipeActions(
                         trailing = if (app.serverActions.offersDelete(station)) {
-                            listOf(SwipeAction.destructive("Delete", Icons.Default.Delete) { pendingDeletion = station })
+                            listOf(SwipeAction.destructive(stringResource(R.string.delete), Icons.Default.Delete) { pendingDeletion = station })
                         } else {
                             emptyList()
                         },
@@ -93,7 +95,7 @@ fun RadioStationsScreen() {
                             },
                             trailing = {
                                 if (station.favorite) {
-                                    Icon(Icons.Default.Favorite, contentDescription = "Favorite", tint = KoelColors.secondaryText, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Default.Favorite, contentDescription = stringResource(R.string.favorite), tint = KoelColors.secondaryText, modifier = Modifier.size(14.dp))
                                 }
                             },
                             showsChevron = false,

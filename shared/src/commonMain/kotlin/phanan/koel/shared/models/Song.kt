@@ -45,7 +45,6 @@ data class Song(
     override val artworkUrl: String? get() = albumCover
     override val subtitle: String get() = artistName
     override val collectionName: String get() = albumName
-    override val noun: String get() = "song"
     override val supportsCrossfade: Boolean get() = true
     override val resumesWhereLeftOff: Boolean get() = false
     override val hasWaveform: Boolean get() = true
