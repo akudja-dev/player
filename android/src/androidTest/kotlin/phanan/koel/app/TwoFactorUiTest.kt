@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -52,6 +53,18 @@ class TwoFactorUiTest {
         runBlocking(Dispatchers.Main) { app.logOut().join() }
         scenario.close()
         server.stop()
+    }
+
+    @Test
+    fun anUnencryptedHostIsPointedOutBeforeLoggingIn() {
+        val warning = hasText("This address isn't encrypted", substring = true)
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Host"), 10_000)
+
+        compose.onNodeWithContentDescription("Host").performTextReplacement("https://koel.test")
+        compose.onNode(warning).assertDoesNotExist()
+
+        compose.onNodeWithContentDescription("Host").performTextReplacement("http://koel.test")
+        compose.waitUntilAtLeastOneExists(warning, 5_000)
     }
 
     @Test

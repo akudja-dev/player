@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -43,7 +44,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -60,6 +63,7 @@ import phanan.koel.app.ui.components.BrandMeshBackground
 import phanan.koel.app.ui.components.GlassCircle
 import phanan.koel.app.ui.components.describedAs
 import phanan.koel.app.ui.theme.KoelColors
+import phanan.koel.app.ui.theme.KoelType
 import phanan.koel.shared.stores.TwoFactorChallenge
 
 @Composable
@@ -81,7 +85,10 @@ fun LoginScreen() {
     }
 
     fun logInWithQrCode() {
-        scope.launch { scanLoginQrCode(context)?.let(login::logIn) }
+        scope.launch {
+            val scan = scanLoginQrCode(context)
+            if (scan is LoginQrScan.Login) login.logIn(scan.payload) else login.errorMessage = scan.errorMessage?.let { app.texts[it] }
+        }
     }
 
     login.errorMessage?.let { ErrorAlert(it) { login.errorMessage = null } }
@@ -130,6 +137,7 @@ fun LoginScreen() {
                                     .describedAs(stringResource(R.string.host)),
                             )
                         }
+                        if (login.host.isUnencryptedHost) UnencryptedHostWarning()
                         GlassField {
                             CardField(
                                 value = login.email,
@@ -172,6 +180,16 @@ fun LoginScreen() {
             }
         }
     }
+}
+
+@Composable
+private fun UnencryptedHostWarning() {
+    Text(
+        stringResource(R.string.unencrypted_host_warning),
+        style = MaterialTheme.typography.bodySmall.merge(KoelType.footnote),
+        color = KoelColors.secondaryText,
+        modifier = Modifier.padding(horizontal = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 /** The two-factor page slides in over the login form like a pushed page, and back out when cancelled. */
@@ -229,6 +247,9 @@ enum class LoginField {
         }
     }
 }
+
+/** Worth allowing, as home servers often have no certificate, but not without a word. */
+val String.isUnencryptedHost: Boolean get() = trim().startsWith("http://", ignoreCase = true)
 
 /** Adds https:// when no scheme is given and drops a trailing slash. */
 val String.normalizedHost: String

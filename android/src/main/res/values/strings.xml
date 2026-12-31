@@ -36,6 +36,7 @@
     <string name="chill">Chill</string>
     <string name="choose_output">Choose Output</string>
     <string name="clear">Clear</string>
+    <string name="code_scanner_unavailable">The code scanner isn\'t available on this device. Please log in with your email and password.</string>
     <string name="code_verification_failed">There was a problem verifying the code. Please try again.</string>
     <string name="collapse">Collapse</string>
     <string name="confirm">Confirm</string>
@@ -182,6 +183,7 @@
     <string name="no_songs">No songs</string>
     <string name="no_songs_found">No songs found.</string>
     <string name="normalize_volume">Play songs at about the same volume</string>
+    <string name="not_a_login_code">This isn\'t a Koel login code.</string>
     <string name="not_enough_mood_songs">Not enough analyzed songs for this mood yet.</string>
     <string name="not_playing">Not Playing</string>
     <string name="now_playing">Now playing</string>
@@ -296,6 +298,7 @@
     <string name="tracks">Tracks</string>
     <string name="two_factor_authentication">Two-Factor Authentication</string>
     <string name="undo_favorite">Undo Favorite</string>
+    <string name="unencrypted_host_warning">This address isn\'t encrypted, so others on the network could read your password. Only use it on a network you trust.</string>
     <string name="unsubscribe">Unsubscribe</string>
     <string name="unsubscribe_message">Unsubscribe from “%1$s”?</string>
     <string name="unsubscribe_question">Unsubscribe?</string>
