@@ -83,6 +83,24 @@ class AndroidAutoTest {
     }
 
     @Test
+    fun aFolderIsHandedOutAPageAtATime() {
+        val server = MockKoelServer(ByteArray(0)).apply { start() }
+        try {
+            startSession(server.host)
+
+            val pages = runBlocking(Dispatchers.Main) {
+                withBrowser { browser, rootId ->
+                    List(3) { page -> browser.getChildren(rootId, page, 3, null).await().value?.titles() }
+                }
+            }
+
+            assertEquals(listOf(LIBRARY_TABS.take(3), LIBRARY_TABS.drop(3), emptyList()), pages)
+        } finally {
+            server.stop()
+        }
+    }
+
+    @Test
     fun aRejectedLoginAsksToLogInOnThePhone() {
         val server = MockKoelServer(ByteArray(0)).apply {
             rejectsToken = true

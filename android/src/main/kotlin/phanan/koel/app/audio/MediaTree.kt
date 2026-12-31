@@ -8,6 +8,12 @@ import phanan.koel.app.AppModel
 import phanan.koel.app.R
 import phanan.koel.shared.models.Playable
 
+/** Page [page], counting from 0, of a list handed out [pageSize] items at a time. */
+fun <T> List<T>.page(page: Int, pageSize: Int): List<T> {
+    val start = page.toLong() * pageSize
+    return if (start >= size) emptyList() else drop(start.toInt()).take(pageSize)
+}
+
 /**
  * The library as Android Auto browses it, in the same tabs as CarPlay. A playable item's id names
  * the list it came from, so picking it plays that list from there: `album:<id>|<songId>`,

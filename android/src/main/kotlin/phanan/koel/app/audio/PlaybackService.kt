@@ -157,7 +157,7 @@ class PlaybackService : MediaLibraryService() {
             params: LibraryParams?,
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = scope.future {
             runCatching {
-                tree.children(parentId)?.let { LibraryResult.ofItemList(it, params) }
+                tree.children(parentId)?.let { LibraryResult.ofItemList(it.page(page, pageSize), params) }
                     ?: LibraryResult.ofError(SessionError(SessionError.ERROR_SESSION_AUTHENTICATION_EXPIRED, getString(R.string.log_in_on_phone)))
             }.getOrElse { LibraryResult.ofError(SessionError.ERROR_IO) }
         }
