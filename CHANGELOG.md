@@ -5,6 +5,33 @@ All notable changes to this Android fork are documented here. The format follows
 [Semantic Versioning](https://semver.org). Every release is tagged `vX.Y.Z`, and the top section
 of this file becomes the GitHub Release notes, so add an entry for a version before tagging it.
 
+## Unreleased
+
+### Fixed
+
+- Deleting a song from the library also takes it out of the queue, instead of leaving an entry that
+  can't play.
+- The scan at startup no longer overwrites a media folder that was changed on the server.
+- On Android 15 and up, Play on the widget and the Quick Settings tile works while the app is closed.
+- The Quick Settings tile no longer crashes on Android 8 and 9.
+- Android Auto gets long folders a page at a time, as it asks for them.
+- Failures of scans the app starts by itself are no longer announced.
+
+### Added
+
+- Downloads go on while the app is in the background, and show their progress in a notification when
+  the app is allowed to post them.
+- The app returns to the login screen with an explanation when the server stops accepting the login.
+- A warning for server addresses without encryption, and a message when a QR code can't be used.
+- Screen readers can seek with the player's progress bar.
+- The mini player shows how far the song is, in a line along its bottom edge.
+
+### Changed
+
+- Large responses and downloads are read and written off the main thread.
+- Login tokens and downloads are left out of cloud backups.
+- All texts live in `strings.xml`, ready to be translated.
+
 ## v3.0.0 - 2026-12-28
 
 First user-facing build of the Android fork.
