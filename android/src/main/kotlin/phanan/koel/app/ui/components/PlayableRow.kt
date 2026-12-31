@@ -113,8 +113,9 @@ private fun PlayableRowContent(
     // those two, instead of the whole player state, keeps every other row still when an unrelated
     // field (buffering, volume, speed, repeat) changes, which is most of what a list recomposes for.
     val player = app.core.player
+    val initialNowPlaying = remember(player) { player.state.value.let { it.current?.id to it.isPlaying } }
     val nowPlaying by remember(player) { player.state.map { it.current?.id to it.isPlaying } }
-        .collectAsStateWithLifecycle(player.state.value.let { it.current?.id to it.isPlaying })
+        .collectAsStateWithLifecycle(initialNowPlaying)
     val isCurrent = nowPlaying.first == playable.id
     val isPlaying = isCurrent && nowPlaying.second
     val play = onClick ?: { app.actions.play(playable) }

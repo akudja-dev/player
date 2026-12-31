@@ -123,8 +123,8 @@ class PlaybackService : MediaLibraryService() {
             .build()
     }
 
+    @OptIn(UnstableApi::class)
     private inner class LibraryCallback(private val tree: MediaTree) : MediaLibrarySession.Callback {
-        @OptIn(UnstableApi::class)
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult =
             MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(STOP).build())
@@ -158,7 +158,7 @@ class PlaybackService : MediaLibraryService() {
             runCatching {
                 tree.children(parentId)?.let { LibraryResult.ofItemList(it, params) }
                     ?: LibraryResult.ofError(SessionError(SessionError.ERROR_SESSION_AUTHENTICATION_EXPIRED, "Log in on your phone to start listening."))
-            }.getOrElse { LibraryResult.ofError(LibraryResult.RESULT_ERROR_IO) }
+            }.getOrElse { LibraryResult.ofError(SessionError.ERROR_IO) }
         }
 
         override fun onGetItem(

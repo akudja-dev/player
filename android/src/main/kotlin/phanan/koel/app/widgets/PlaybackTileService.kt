@@ -3,6 +3,7 @@ package phanan.koel.app.widgets
 import android.content.ComponentName
 import android.content.Context
 import android.graphics.drawable.Icon
+import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import kotlinx.coroutines.MainScope
@@ -29,7 +30,7 @@ class PlaybackTileService : TileService() {
         val tile = qsTile ?: return
         val nowPlaying = app.widgetSnapshot.value.nowPlaying
         tile.label = nowPlaying?.title ?: getString(R.string.app_name)
-        tile.subtitle = nowPlaying?.subtitle
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) tile.subtitle = nowPlaying?.subtitle
         tile.icon = Icon.createWithResource(this, if (nowPlaying?.isPlaying == true) R.drawable.ic_pause else R.drawable.ic_play)
         tile.state = when {
             nowPlaying == null -> Tile.STATE_UNAVAILABLE
