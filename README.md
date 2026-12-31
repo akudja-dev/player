@@ -61,8 +61,8 @@ checkout always produce a directly installable APK.
 
 ## Releases
 
-The `release` workflow runs on every `v*` tag: it builds a signed APK and publishes it as a GitHub
-Release (marked Latest) using the top section of `CHANGELOG.md` as the notes. In CI the APK is
+The `release` workflow runs on every `v*` tag: it runs the unit tests, builds a signed APK and
+publishes it as a GitHub Release (marked Latest) using the top section of `CHANGELOG.md` as the notes. In CI the APK is
 signed with the debug keystore; a local `key.properties` keystore is used only when present.
 
 ## Project layout
@@ -70,6 +70,8 @@ signed with the debug keystore; a local `key.properties` keystore is used only w
 - `shared/`: Kotlin Multiplatform code (models, API, state) the app is built on. Tests:
   `./gradlew :shared:testAndroidHostTest`.
 - `android/`: the Jetpack Compose Android app. Build: `./gradlew :android:assembleDebug`.
+  Unit tests and lint: `./gradlew :android:testDebugUnitTest :android:lintDebug`. UI tests, on a
+  running emulator: `./gradlew :android:connectedDebugAndroidTest`.
 
 ## License
 
