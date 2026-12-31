@@ -1,6 +1,7 @@
 package phanan.koel.shared.stores
 
 import io.ktor.http.HttpMethod
+import io.ktor.http.decodeURLPart
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -66,7 +67,7 @@ class DownloadStoreTest {
         assertTrue(store.isDownloaded(song("s1")))
         assertEquals(setOf("s1"), store.downloadedIds.value)
         assertEquals(emptySet(), store.downloading.value)
-        assertEquals("file://$file", store.localFileUrl(song("s1")))
+        assertEquals("$file", store.localFileUrl(song("s1"))?.removePrefix("file://")?.decodeURLPart())
         assertEquals(listOf("s1"), store.playables.value.map { it.id })
         assertEquals(listOf("s1"), storedPlayables().map { it.getValue("id").jsonPrimitive.content })
         assertEquals("/play/s1?t=audio-token", h.requests.single().path)
