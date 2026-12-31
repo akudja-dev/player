@@ -3,9 +3,13 @@ package phanan.koel.shared.stores
 import io.ktor.http.HttpMethod
 import io.ktor.http.decodeURLPart
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.yield
 import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.test.runTest
@@ -41,8 +45,8 @@ class DownloadStoreTest {
     private val metadataFile = Path(documents, "Downloads.gs")
     private val metadataKey = "https://koel.test.me@koel.test.songs"
 
-    private fun CoroutineScope.store() =
-        DownloadStore(h.api, playableStore, h.session, h.preferences, documents.toString(), this)
+    private fun CoroutineScope.store(background: CoroutineDispatcher = Dispatchers.Unconfined) =
+        DownloadStore(h.api, playableStore, h.session, h.preferences, documents.toString(), this, background)
 
     private fun song(id: String, favorite: Boolean = false): Playable =
         KoelJson.decodeFromJsonElement(Playable.serializer(), Fixtures.song(id, favorite = favorite))
@@ -142,6 +146,37 @@ class DownloadStoreTest {
         playableStore.reset()
         val restored = backgroundScope.store()
         assertTrue(restored.playables.value.single().favorite)
+    }
+
+    @Test
+    fun theSavedListIsReadInTheBackground() = runTest(UnconfinedTestDispatcher()) {
+        metadataFile.writeText("""{"$metadataKey":[${Fixtures.song("s1")}]}""")
+        Path(userDirectory, "CACHE_s1.mp3").writeText("one")
+
+        val store = backgroundScope.store(background = StandardTestDispatcher(testScheduler))
+        assertEquals(emptyList(), store.playables.value)
+
+        runCurrent()
+        assertEquals(listOf("s1"), store.playables.value.map { it.id })
+    }
+
+    @Test
+    fun theListIsSavedInTheBackgroundInTheOrderItChanged() = runTest(UnconfinedTestDispatcher()) {
+        val store = backgroundScope.store(background = StandardTestDispatcher(testScheduler))
+        runCurrent()
+        listOf("s1", "s2").forEach { id ->
+            serveAudio(id)
+            launch { store.download(song(id)) }
+            runCurrent()
+        }
+
+        store.remove(song("s1"))
+        playableStore.update("s2") { it.withFavorite(true) }
+        assertEquals(listOf("s1", "s2"), storedPlayables().map { it.getValue("id").jsonPrimitive.content })
+
+        runCurrent()
+        assertEquals("s2", storedPlayables().single().getValue("id").jsonPrimitive.content)
+        assertTrue(storedPlayables().single().getValue("favorite").jsonPrimitive.boolean)
     }
 
     @Test

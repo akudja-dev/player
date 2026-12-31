@@ -9,6 +9,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import phanan.koel.shared.api.ApiClient
 import phanan.koel.shared.models.Playable
+import phanan.koel.shared.models.PlayableListSerializer
 
 /**
  * Favorite songs and episodes, in the server's order, which is the user's custom order on
@@ -27,7 +28,7 @@ class FavoriteStore internal constructor(
     suspend fun fetch(forceRefresh: Boolean = false): List<Playable> = onMain {
         if (loaded && !forceRefresh) return@onMain items.value
 
-        list.ids = playables.sync(api.get("songs/favorite")).map(Playable::id)
+        list.ids = playables.sync(api.get("songs/favorite", PlayableListSerializer)).map(Playable::id)
         loaded = true
         items.value
     }

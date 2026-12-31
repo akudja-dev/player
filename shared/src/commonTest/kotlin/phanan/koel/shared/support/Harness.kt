@@ -86,7 +86,7 @@ class Harness {
         },
     )
 
-    val api = ApiClient(engine, preferences)
+    val api = ApiClient(engine, preferences, background = Dispatchers.Unconfined)
 
     fun on(method: HttpMethod, path: String, status: Int = 200, body: () -> String) {
         routes[method to path] = { Reply(status, body()) }

@@ -5,6 +5,7 @@ import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.contentLength
 import io.ktor.http.encodeURLPath
 import io.ktor.utils.io.readBuffer
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -13,6 +14,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
@@ -37,7 +41,9 @@ class DownloadStore internal constructor(
     private val session: Session,
     private val preferences: Preferences,
     documentsPath: String,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
+    /** Where files are read and written, as neither may hold up the main thread. */
+    private val background: CoroutineDispatcher,
 ) : Resettable() {
     private val documents = Path(documentsPath)
     private val metadata = GetStorageContainer(documents, "Downloads")
@@ -64,8 +70,11 @@ class DownloadStore internal constructor(
     private val discardedDownloads = mutableSetOf<String>()
     private val runningFetches = mutableMapOf<String, Job>()
 
+    /** Keeps reads and writes of the stored lists in the order they were asked for. */
+    private val storageTurn = Mutex()
+
     init {
-        load()
+        scope.launch { load() }
         scope.launch { playables.collect { persist() } }
     }
 
@@ -79,13 +88,17 @@ class DownloadStore internal constructor(
         return "file://" + owner.fileFor(playable).toString().encodeURLPath()
     }
 
-    /** Re-reads the current user's downloads; called on start and after every login. */
-    internal fun load() {
+    /** Reads the current user's downloads unless they are listed already; called on start and after every login. */
+    internal suspend fun load() {
         val owner = currentOwner() ?: return reset()
-        this.owner = owner
+        if (owner == this.owner) return
 
-        val stored = storedPlayables(owner)
-        val present = stored.filter { SystemFileSystem.exists(owner.fileFor(it)) }.distinctBy(Playable::id)
+        val present = inStorage {
+            storedPlayables(owner).filter { SystemFileSystem.exists(owner.fileFor(it)) }.distinctBy(Playable::id)
+        }
+        if (owner != currentOwner()) return
+
+        this.owner = owner
         setIds(playableStore.sync(present).map(Playable::id))
     }
 
@@ -98,14 +111,15 @@ class DownloadStore internal constructor(
         downloadingState.update { it + playable.id }
 
         try {
-            SystemFileSystem.createDirectories(owner.directory)
+            val url = session.sourceUrl(playable)
             val fetch = coroutineScope {
-                launch { fetchTo(session.sourceUrl(playable), temporaryFile, playable.id) }.also { runningFetches[playable.id] = it }
+                launch(background) { fetchTo(url, temporaryFile, playable.id) }.also { runningFetches[playable.id] = it }
             }
             if (discardedDownloads.remove(playable.id) || fetch.isCancelled) return@onMain
             SystemFileSystem.atomicMove(temporaryFile, file)
 
-            if (owner == this.owner) addToLiveList(playable) else addToStoredList(owner, playable)
+            if (owner != this.owner) addToStoredList(owner, playable)
+            if (owner == this.owner) addToLiveList(playable)
         } finally {
             runningFetches -= playable.id
             deleteFile(temporaryFile)
@@ -132,7 +146,7 @@ class DownloadStore internal constructor(
      * Moves the downloads the Flutter app filed under the email it had stored (which can differ in case or
      * spacing, or be missing after a QR login) to the email the server confirmed for the migrated session.
      */
-    internal fun adoptFlutterDownloads() {
+    internal suspend fun adoptFlutterDownloads() {
         val flutterEmail = preferences.flutterDownloadsEmail ?: return
         val host = preferences.host ?: return
         val email = preferences.userEmail ?: return
@@ -142,9 +156,12 @@ class DownloadStore internal constructor(
         val owner = Owner.of(documents, host, email)
         if (flutterOwner == owner) return
 
-        moveFiles(flutterOwner.directory, owner.directory)
-        writeStoredPlayables(owner, (storedPlayables(owner) + storedPlayables(flutterOwner)).distinctBy(Playable::id))
-        metadata[flutterOwner.metadataKey] = null
+        this.owner = null
+        inStorage {
+            moveFiles(flutterOwner.directory, owner.directory)
+            writeStoredPlayables(owner, (storedPlayables(owner) + storedPlayables(flutterOwner)).distinctBy(Playable::id))
+            metadata[flutterOwner.metadataKey] = null
+        }
         load()
     }
 
@@ -155,6 +172,7 @@ class DownloadStore internal constructor(
     }
 
     private suspend fun fetchTo(url: String, file: Path, id: String) {
+        file.parent?.let(SystemFileSystem::createDirectories)
         api.stream(url) { response ->
             val size = response.contentLength()?.takeIf { it > 0 }
             var received = 0L
@@ -181,9 +199,11 @@ class DownloadStore internal constructor(
     }
 
     /** For a download that finished after its owner logged out. */
-    private fun addToStoredList(owner: Owner, playable: Playable) {
+    private suspend fun addToStoredList(owner: Owner, playable: Playable) = inStorage {
         writeStoredPlayables(owner, storedPlayables(owner).filterNot { it.id == playable.id } + playable)
     }
+
+    private suspend fun <T> inStorage(work: () -> T): T = storageTurn.withLock { withContext(background) { work() } }
 
     private fun storedPlayables(owner: Owner): List<Playable> = metadata[owner.metadataKey]?.let(::decodePlayables).orEmpty()
 
@@ -214,7 +234,7 @@ class DownloadStore internal constructor(
         // The vault is cleared on logout, possibly before we are; never let that wipe the metadata.
         if (items.size != liveList.ids.size || persisted == owner to items) return
         persisted = owner to items
-        writeStoredPlayables(owner, items)
+        scope.launch { inStorage { writeStoredPlayables(owner, items) } }
     }
 
     private fun decodePlayables(json: JsonElement): List<Playable> =

@@ -13,7 +13,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import phanan.koel.shared.api.ApiClient
-import phanan.koel.shared.json.KoelJson
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.PlayableListSerializer
 import phanan.koel.shared.models.Song
@@ -68,10 +67,8 @@ class DownloadSyncStore internal constructor(
     }
 
     private suspend fun syncWithServer(local: List<Playable>): DownloadSyncResult {
-        val response = api.post("songs/by-ids", buildJsonObject {
-            put("ids", JsonArray(local.map { JsonPrimitive(it.id) }))
-        })
-        val remote = KoelJson.decodeFromJsonElement(PlayableListSerializer, response)
+        val ids = buildJsonObject { put("ids", JsonArray(local.map { JsonPrimitive(it.id) })) }
+        val remote = api.post("songs/by-ids", ids, PlayableListSerializer)
         val remoteIds = remote.map(Playable::id).toSet()
 
         val gone = local.filterNot { it.id in remoteIds }

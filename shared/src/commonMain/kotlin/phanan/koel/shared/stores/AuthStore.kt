@@ -25,7 +25,7 @@ class AuthStore internal constructor(
     private val preferences: Preferences,
     private val scope: CoroutineScope,
     private val onSessionRejected: () -> Unit = {},
-    private val onUserConfirmed: () -> Unit = {},
+    private val onUserConfirmed: suspend () -> Unit = {},
 ) {
     private val userState = MutableStateFlow<User?>(null)
     val currentUser: StateFlow<User?> = userState.asStateFlow()

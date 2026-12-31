@@ -33,6 +33,8 @@ class MediaBrowserStore internal constructor(private val api: ApiClient, private
     /** Every song in [folder] and the folders below it. */
     @Throws(Exception::class)
     suspend fun fetchSongsUnder(folder: Folder): List<Playable> = onMain {
-        playables.sync(api.post("songs/by-folders", buildJsonObject { putJsonArray("folders") { add(folder.id) } }))
+        playables.sync(
+            api.post("songs/by-folders", buildJsonObject { putJsonArray("folders") { add(folder.id) } }, PlayableListSerializer),
+        )
     }
 }

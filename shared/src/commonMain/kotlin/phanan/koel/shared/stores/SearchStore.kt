@@ -12,6 +12,7 @@ import phanan.koel.shared.json.decodeList
 import phanan.koel.shared.models.Album
 import phanan.koel.shared.models.Artist
 import phanan.koel.shared.models.Playable
+import phanan.koel.shared.models.PlayableListSerializer
 import phanan.koel.shared.models.Podcast
 import phanan.koel.shared.models.RadioStation
 import phanan.koel.shared.storage.Preferences
@@ -79,7 +80,7 @@ class SearchStore internal constructor(
     suspend fun searchPlayables(keywords: String): List<Playable> = onMain {
         playableCache[keywords]?.let { cached -> return@onMain cached.map { playableStore.byId(it.id) ?: it } }
 
-        val result = playableStore.sync(api.get("search/songs?q=${keywords.encodeURLParameter()}"))
+        val result = playableStore.sync(api.get("search/songs?q=${keywords.encodeURLParameter()}", PlayableListSerializer))
         playableCache[keywords] = result
         result
     }

@@ -14,6 +14,7 @@ import phanan.koel.shared.json.KoelJson
 import phanan.koel.shared.models.Playable
 import phanan.koel.shared.models.PlayableListSerializer
 import phanan.koel.shared.models.PlayableSortField
+import phanan.koel.shared.models.QueueState
 import phanan.koel.shared.models.Song
 import phanan.koel.shared.models.SortOrder
 import kotlin.time.Duration
@@ -111,12 +112,12 @@ class PlayableStore internal constructor(
 
     @Throws(Exception::class)
     suspend fun fetchRandomForGenre(genreId: String, limit: Int = 500): List<Playable> = onMain {
-        sync(api.get("genres/$genreId/songs/queue?limit=$limit&random=1"))
+        sync(api.get("genres/$genreId/songs/queue?limit=$limit&random=1", PlayableListSerializer))
     }
 
     @Throws(Exception::class)
     suspend fun fetchRandom(limit: Int = 500): List<Playable> = onMain {
-        sync(api.get("queue/fetch?order=rand&limit=$limit"))
+        sync(api.get("queue/fetch?order=rand&limit=$limit", PlayableListSerializer))
     }
 
     @Throws(Exception::class)
@@ -124,12 +125,18 @@ class PlayableStore internal constructor(
         sortField: String = PlayableSortField.TITLE,
         sortOrder: SortOrder = SortOrder.ASC,
         limit: Int = 500,
-    ): List<Playable> = onMain { sync(api.get("queue/fetch?order=${sortOrder.value}&sort=$sortField&limit=$limit")) }
+    ): List<Playable> = onMain {
+        sync(api.get("queue/fetch?order=${sortOrder.value}&sort=$sortField&limit=$limit", PlayableListSerializer))
+    }
 
     internal fun sync(json: JsonElement): List<Playable> =
         vault.sync(KoelJson.decodeFromJsonElement(PlayableListSerializer, json))
 
     internal fun sync(playables: List<Playable>): List<Playable> = vault.sync(playables)
+
+    internal fun sync(queueState: QueueState) {
+        vault.sync(queueState.playables + listOfNotNull(queueState.currentPlayable))
+    }
 
     /**
      * Deletes songs from the server's library. Servers answer once the records are gone and take the
@@ -184,7 +191,7 @@ class PlayableStore internal constructor(
         val cached = collections.value[key]
         if (cached != null && !forceRefresh) return cached.mapNotNull(vault::get)
 
-        val playables = sync(api.get(path, timeout))
+        val playables = sync(api.get(path, PlayableListSerializer, timeout))
         collections.update { it + (key to playables.map(Playable::id)) }
         return playables
     }

@@ -16,6 +16,9 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
@@ -56,6 +59,8 @@ class ApiClient(
     engine: HttpClientEngine,
     private val preferences: Preferences,
     stallTimeout: Duration = 15.seconds,
+    /** Where responses are decoded, as a long list would hold up the main thread. */
+    private val background: CoroutineDispatcher = Dispatchers.Default,
 ) {
     private val http = HttpClient(engine) {
         expectSuccess = false
@@ -66,10 +71,6 @@ class ApiClient(
     }
 
     suspend fun get(path: String): JsonElement = request(HttpMethod.Get, path, null)
-
-    /** For the few calls the server takes minutes to answer, which [timeout] then allows for. */
-    internal suspend fun get(path: String, timeout: Duration?): JsonElement =
-        request(HttpMethod.Get, path, null, timeoutOverride = timeout)
 
     suspend fun post(path: String, body: JsonElement = EMPTY_BODY): JsonElement = request(HttpMethod.Post, path, body)
 
@@ -96,17 +97,25 @@ class ApiClient(
             read(response)
         }
 
-    internal suspend fun <T> get(path: String, deserializer: DeserializationStrategy<T>): T =
-        KoelJson.decodeFromJsonElement(deserializer, get(path))
+    /** For the few calls the server takes minutes to answer, [timeout] allows for that. */
+    internal suspend fun <T> get(path: String, deserializer: DeserializationStrategy<T>, timeout: Duration? = null): T =
+        requestDecoded(HttpMethod.Get, path, null, timeoutOverride = timeout) { KoelJson.decodeFromJsonElement(deserializer, it) }
+
+    internal suspend fun <T> post(path: String, body: JsonElement, deserializer: DeserializationStrategy<T>): T =
+        requestDecoded(HttpMethod.Post, path, body) { KoelJson.decodeFromJsonElement(deserializer, it) }
+
+    /** For responses that take more than a deserializer to make sense of. */
+    internal suspend fun <T> getDecoded(path: String, decode: (JsonElement) -> T): T =
+        requestDecoded(HttpMethod.Get, path, null, decode = decode)
 
     internal suspend fun <T> getList(path: String, serializer: KSerializer<T>): List<T> =
         get(path, ListSerializer(serializer))
 
     internal suspend fun <T> getPage(path: String, itemsDeserializer: DeserializationStrategy<List<T>>): Page<T> =
-        Page.parse(get(path), itemsDeserializer)
+        getDecoded(path) { Page.parse(it, itemsDeserializer) }
 
     internal suspend fun <T> getCursorPage(path: String, itemsDeserializer: DeserializationStrategy<List<T>>): CursorPage<T> =
-        CursorPage.parse(get(path), itemsDeserializer)
+        getDecoded(path) { CursorPage.parse(it, itemsDeserializer) }
 
     private suspend fun request(
         method: HttpMethod,
@@ -114,7 +123,16 @@ class ApiClient(
         body: JsonElement?,
         apiToken: String? = preferences.apiToken,
         timeoutOverride: Duration? = null,
-    ): JsonElement {
+    ): JsonElement = requestDecoded(method, path, body, apiToken, timeoutOverride) { it }
+
+    private suspend fun <T> requestDecoded(
+        method: HttpMethod,
+        path: String,
+        body: JsonElement?,
+        apiToken: String? = preferences.apiToken,
+        timeoutOverride: Duration? = null,
+        decode: (JsonElement) -> T,
+    ): T {
         val baseUrl = preferences.apiBaseUrl ?: throw NoHostException()
 
         val response = http.request("$baseUrl/$path") {
@@ -136,10 +154,16 @@ class ApiClient(
         }
 
         val text = response.bodyAsText()
-        if (preferences.apiToken != apiToken) throw SessionChangedException()
+        ensureSessionStillUses(apiToken)
         if (!response.status.isSuccess()) throw HttpResponseException(response.status.value, text)
 
-        return runCatching { KoelJson.parseToJsonElement(text) }.getOrDefault(JsonNull)
+        val decoded = withContext(background) { decode(runCatching { KoelJson.parseToJsonElement(text) }.getOrDefault(JsonNull)) }
+        ensureSessionStillUses(apiToken)
+        return decoded
+    }
+
+    private fun ensureSessionStillUses(apiToken: String?) {
+        if (preferences.apiToken != apiToken) throw SessionChangedException()
     }
 
     companion object {

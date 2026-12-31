@@ -2,12 +2,20 @@ package phanan.koel.shared.api
 
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.http.HttpMethod
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.json.JsonElement
+import phanan.koel.shared.support.BackgroundProbe
 import phanan.koel.shared.support.Harness
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 
 class ApiClientTest {
@@ -19,6 +27,34 @@ class ApiClientTest {
         val api = ApiClient(h.engine, h.preferences, stallTimeout = 100.milliseconds)
 
         assertFailsWith<SocketTimeoutException> { api.get("data") }
+    }
+
+    @Test
+    fun decodesResponsesInTheBackground() = runTest {
+        h.on(HttpMethod.Get, "songs") { "[]" }
+        val background = BackgroundProbe()
+        val api = ApiClient(h.engine, h.preferences, background = background)
+        val wasDecodedInBackground = object : DeserializationStrategy<Boolean> {
+            override val descriptor = JsonElement.serializer().descriptor
+            override fun deserialize(decoder: Decoder): Boolean {
+                decoder.decodeSerializableValue(JsonElement.serializer())
+                return background.isRunning
+            }
+        }
+
+        assertTrue(api.get("songs", wasDecodedInBackground))
+    }
+
+    @Test
+    fun aResponseDecodedAfterLoggingOutIsDropped() = runTest {
+        h.on(HttpMethod.Get, "songs") { "[]" }
+        val background = StandardTestDispatcher(testScheduler)
+        val api = ApiClient(h.engine, h.preferences, background = background)
+        val request = async(start = CoroutineStart.UNDISPATCHED) { runCatching { api.get("songs") } }
+
+        h.preferences.apiToken = null
+
+        assertTrue(request.await().exceptionOrNull() is SessionChangedException)
     }
 
     @Test

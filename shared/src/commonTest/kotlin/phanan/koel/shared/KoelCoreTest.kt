@@ -2,6 +2,7 @@ package phanan.koel.shared
 
 import io.ktor.http.HttpMethod
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -39,7 +40,7 @@ class KoelCoreTest {
     private val h = Harness()
 
     private fun TestScope.core() =
-        KoelCore(h.keyValueStore, temporaryDirectory().toString(), FakeAudioEngine(), h.engine, backgroundScope)
+        KoelCore(h.keyValueStore, temporaryDirectory().toString(), FakeAudioEngine(), h.engine, backgroundScope, background = Dispatchers.Unconfined)
 
     private fun dataResponse(version: String = "v8.1.0", usesMediaBrowser: Boolean? = null, usesMoodMixes: Boolean? = null) = buildJsonObject {
         put("current_version", version)
@@ -64,7 +65,7 @@ class KoelCoreTest {
         h.on(HttpMethod.Get, "me") {
             """{"id":"u1","name":"Me","email":"me@koel.test","preferences":{"equalizer":{"preamp":-5,"gains":[4,0,0,0,0,0,0,0,0,0]}}}"""
         }
-        val core = KoelCore(h.keyValueStore, temporaryDirectory().toString(), engine, h.engine, backgroundScope)
+        val core = KoelCore(h.keyValueStore, temporaryDirectory().toString(), engine, h.engine, backgroundScope, background = Dispatchers.Unconfined)
         assertEquals(0.0, engine.equalizer?.preamp)
 
         core.auth.fetchCurrentUser()
@@ -78,7 +79,7 @@ class KoelCoreTest {
         val engine = FakeAudioEngine()
         h.on(HttpMethod.Patch, "me/preferences") { "" }
         h.on(HttpMethod.Delete, "me", status = 404) { "{}" }
-        val core = KoelCore(h.keyValueStore, temporaryDirectory().toString(), engine, h.engine, backgroundScope)
+        val core = KoelCore(h.keyValueStore, temporaryDirectory().toString(), engine, h.engine, backgroundScope, background = Dispatchers.Unconfined)
         core.playbackSettings.setEqualizer(phanan.koel.shared.models.Equalizer.builtInPresets.last())
         core.playbackSettings.setCrossfadeDuration(5)
 
@@ -107,7 +108,7 @@ class KoelCoreTest {
         h.on(HttpMethod.Put, "queue/state") { "" }
         h.on(HttpMethod.Patch, "me/preferences") { "" }
         val engine = FakeAudioEngine()
-        val core = KoelCore(h.keyValueStore, temporaryDirectory().toString(), engine, h.engine, backgroundScope)
+        val core = KoelCore(h.keyValueStore, temporaryDirectory().toString(), engine, h.engine, backgroundScope, background = Dispatchers.Unconfined)
 
         core.loadData()
         assertEquals(-6.0, engine.normalizationGain)
@@ -241,7 +242,7 @@ class KoelCoreTest {
         h.on(HttpMethod.Put, "queue/playback-status") { "" }
         h.on(HttpMethod.Patch, "me/preferences", status = 500) { "" }
         h.on(HttpMethod.Get, "me", status = 401) { """{"message":"Unauthenticated."}""" }
-        val core = KoelCore(h.keyValueStore, temporaryDirectory().toString(), engine, h.engine, backgroundScope)
+        val core = KoelCore(h.keyValueStore, temporaryDirectory().toString(), engine, h.engine, backgroundScope, background = Dispatchers.Unconfined)
         core.loadData()
         core.playbackSettings.setCrossfadeDuration(5)
 
@@ -259,7 +260,7 @@ class KoelCoreTest {
 
     private suspend fun TestScope.coreQueueing(vararg ids: String, engine: FakeAudioEngine = FakeAudioEngine()): KoelCore {
         h.on(HttpMethod.Delete, "songs", status = 204) { "" }
-        val core = KoelCore(h.keyValueStore, temporaryDirectory().toString(), engine, h.engine, backgroundScope)
+        val core = KoelCore(h.keyValueStore, temporaryDirectory().toString(), engine, h.engine, backgroundScope, background = Dispatchers.Unconfined)
         core.player.replaceQueue(core.playables.sync(JsonArray(ids.map { Fixtures.song(it) })), shuffle = false, autoPlay = true)
         return core
     }
@@ -335,7 +336,7 @@ class KoelCoreTest {
     fun downloadsFromAFlutterQrLoginStayListedOnceTheServerConfirmsTheEmail() = runTest(UnconfinedTestDispatcher()) {
         val documents = flutterDocuments(email = null)
         Path(documents, "75b71484992804d510c5975c1ab2ee61cd7bc6d2b8c17fcbb577fe3e72aea66b/CACHE_s1.mp3").writeText("one")
-        val core = KoelCore(InMemoryKeyValueStore(), documents.toString(), FakeAudioEngine(), h.engine, backgroundScope)
+        val core = KoelCore(InMemoryKeyValueStore(), documents.toString(), FakeAudioEngine(), h.engine, backgroundScope, background = Dispatchers.Unconfined)
 
         core.migrateFlutterData()
         assertEquals(listOf("s1"), core.downloads.playables.value.map { it.id })
@@ -351,7 +352,7 @@ class KoelCoreTest {
     fun flutterQrLoginDownloadsSurviveTheMigratedTokenBeingRejected() = runTest(UnconfinedTestDispatcher()) {
         val documents = flutterDocuments(email = null)
         Path(documents, "75b71484992804d510c5975c1ab2ee61cd7bc6d2b8c17fcbb577fe3e72aea66b/CACHE_s1.mp3").writeText("one")
-        val core = KoelCore(InMemoryKeyValueStore(), documents.toString(), FakeAudioEngine(), h.engine, backgroundScope)
+        val core = KoelCore(InMemoryKeyValueStore(), documents.toString(), FakeAudioEngine(), h.engine, backgroundScope, background = Dispatchers.Unconfined)
         core.migrateFlutterData()
         h.on(HttpMethod.Get, "me", status = 401) { """{"message":"Unauthenticated."}""" }
         assertNull(core.auth.fetchCurrentUser())
@@ -370,7 +371,7 @@ class KoelCoreTest {
     fun downloadsFiledUnderADifferentlyCasedFlutterEmailStayListed() = runTest(UnconfinedTestDispatcher()) {
         val documents = flutterDocuments(email = "Me@Koel.test")
         Path(documents, "$CONFIRMED_USER_DIRECTORY/CACHE_s1.mp3").writeText("one")
-        val core = KoelCore(InMemoryKeyValueStore(), documents.toString(), FakeAudioEngine(), h.engine, backgroundScope)
+        val core = KoelCore(InMemoryKeyValueStore(), documents.toString(), FakeAudioEngine(), h.engine, backgroundScope, background = Dispatchers.Unconfined)
 
         core.migrateFlutterData()
         core.auth.fetchCurrentUser()

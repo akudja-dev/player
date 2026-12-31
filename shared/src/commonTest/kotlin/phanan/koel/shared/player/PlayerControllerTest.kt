@@ -1326,19 +1326,18 @@ class PlayerControllerTest {
     }
 
     @Test
-    fun parsesTheQueueStateIntoTheVault() {
+    fun parsesTheQueueState() {
         val json = buildJsonObject {
             put("songs", JsonArray(listOf(Fixtures.song("s1"), Fixtures.song("s2"))))
             put("current_song", Fixtures.song("s2"))
             put("playback_position", 42)
         }
 
-        val queueState = QueueState.parse(json, store)
+        val queueState = QueueState.parse(json)
 
         assertEquals(listOf("s1", "s2"), queueState.playables.map(Playable::id))
         assertEquals("s2", queueState.currentPlayable?.id)
         assertEquals(42.0, queueState.playbackPosition)
-        assertEquals("s1", store.byId("s1")?.id)
     }
 
     @Test
@@ -1349,7 +1348,7 @@ class PlayerControllerTest {
             put("playback_position", 0)
         }
 
-        assertEquals(QueueState.EMPTY, QueueState.parse(json, store))
+        assertEquals(QueueState.EMPTY, QueueState.parse(json))
     }
 
     // Crossfade

@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import phanan.koel.shared.api.ApiClient
 import phanan.koel.shared.models.Playable
+import phanan.koel.shared.models.PlayableListSerializer
 
 class RecentlyPlayedStore internal constructor(
     private val api: ApiClient,
@@ -21,7 +22,7 @@ class RecentlyPlayedStore internal constructor(
 
     @Throws(Exception::class)
     suspend fun fetch(): List<Playable> = onMain {
-        list.ids = playables.sync(api.get("songs/recently-played")).map(Playable::id)
+        list.ids = playables.sync(api.get("songs/recently-played", PlayableListSerializer)).map(Playable::id)
         loadedState.value = true
         items.value
     }

@@ -2,6 +2,7 @@ package phanan.koel.shared.stores
 
 import io.ktor.http.HttpMethod
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -34,7 +35,7 @@ class DownloadSyncStoreTest {
         KoelJson.decodeFromJsonElement(Playable.serializer(), Fixtures.song(id, title = title))
 
     private suspend fun CoroutineScope.downloadsOf(vararg ids: String): DownloadStore {
-        val downloads = DownloadStore(h.api, playableStore, h.session, h.preferences, documents.toString(), this)
+        val downloads = DownloadStore(h.api, playableStore, h.session, h.preferences, documents.toString(), this, background = Dispatchers.Unconfined)
         ids.forEach { id ->
             h.on(HttpMethod.Get, "/play/$id") { "audio of $id" }
             downloads.download(song(id))
