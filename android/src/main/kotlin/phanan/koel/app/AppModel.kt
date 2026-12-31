@@ -73,6 +73,9 @@ class AppModel(private val context: Context) {
     var sheet by mutableStateOf<AppSheet?>(null)
     var isNowPlayingShown by mutableStateOf(false)
 
+    /** Set when the server stopped accepting the login mid-session, for the login screen to explain. */
+    var hasSessionExpired by mutableStateOf(false)
+
     private val syncsLibraryOnLaunchState = mutableStateOf(core.preferences.syncLibraryOnLaunch)
 
     /** Whether the app has the server look for media the library is missing each time it comes up. */
@@ -145,6 +148,13 @@ class AppModel(private val context: Context) {
         scope.launch { keepWidgetsCurrent() }
         scope.launch {
             core.librarySync.lastResult.filterNotNull().collect(messages::announce)
+        }
+        scope.launch {
+            core.auth.sessionExpired.collect {
+                appLaunch.logOut()
+                clearSession()
+                hasSessionExpired = true
+            }
         }
         scope.launch { phase.collect { core.isOffline = playsDownloadsOnly } }
         scope.launch {

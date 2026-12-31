@@ -47,6 +47,10 @@ class MockKoelServer(private val audio: ByteArray) {
     @Volatile
     var rejectsToken = false
 
+    /** Turns down every request but logging in, as a server does once a token was revoked. */
+    @Volatile
+    var hasRevokedToken = false
+
     @Volatile
     var logsOutSlowly = false
 
@@ -107,6 +111,10 @@ class MockKoelServer(private val audio: ByteArray) {
         }
 
         if (failsRequests && path.startsWith("/api/")) return MockResponse.Builder().code(500).body("{}").build()
+
+        if (hasRevokedToken && path.startsWith("/api/") && request.method != "POST") {
+            return MockResponse.Builder().code(401).body("{}").build()
+        }
 
         return when (request.method to path) {
             "DELETE" to "/api/songs" -> MockResponse.Builder().code(204).build()

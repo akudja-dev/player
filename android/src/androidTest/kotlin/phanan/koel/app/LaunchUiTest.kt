@@ -21,6 +21,7 @@ import org.junit.runner.RunWith
 import phanan.koel.app.ui.main.AppTab
 import phanan.koel.app.ui.main.Route
 import phanan.koel.shared.models.Song
+import phanan.koel.shared.session.AppPhase
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -111,6 +112,18 @@ class LaunchUiTest {
         assertEquals(AppTab.Home, app.navigator.selectedTab)
         assertEquals(listOf(Route.Library), app.navigator.stack(AppTab.Library).toList())
         assertNull(app.pendingLaunch)
+    }
+
+    @Test
+    fun aTokenRevokedWhileBrowsingAsksToLogInAgain() {
+        launchLoggedIn()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Recently Played"), 30_000)
+        server.hasRevokedToken = true
+
+        runBlocking(Dispatchers.Main) { runCatching { app.core.playables.fetchRandom() } }
+
+        compose.waitUntilAtLeastOneExists(hasText("Your session has expired. Please log in again."), 10_000)
+        assertEquals(AppPhase.LOGIN, app.phase.value)
     }
 
     private fun launchLoggedIn() {

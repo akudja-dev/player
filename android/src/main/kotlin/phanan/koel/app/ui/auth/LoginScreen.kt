@@ -85,6 +85,9 @@ fun LoginScreen() {
     }
 
     login.errorMessage?.let { ErrorAlert(it) { login.errorMessage = null } }
+    if (app.hasSessionExpired) {
+        ErrorAlert(stringResource(R.string.session_expired)) { app.hasSessionExpired = false }
+    }
 
     AnimatedContent(login.challenge, transitionSpec = { pageSlide() }, contentKey = { it != null }, label = "Two-Factor") { pending ->
         if (pending != null) {

@@ -264,6 +264,7 @@
     <string name="search_your_library">Search your library</string>
     <string name="section_index">Section Index</string>
     <string name="selected_option">Selected</string>
+    <string name="session_expired">Your session has expired. Please log in again.</string>
     <string name="show_all">Show All</string>
     <string name="show_password">Show Password</string>
     <string name="shuffle">Shuffle</string>

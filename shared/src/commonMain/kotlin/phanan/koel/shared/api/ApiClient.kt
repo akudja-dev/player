@@ -62,6 +62,9 @@ class ApiClient(
     /** Where responses are decoded, as a long list would hold up the main thread. */
     private val background: CoroutineDispatcher = Dispatchers.Default,
 ) {
+    /** Called when the server stops accepting the current session's token, before the request fails. */
+    internal var onTokenRejected: () -> Unit = {}
+
     private val http = HttpClient(engine) {
         expectSuccess = false
         install(HttpTimeout) {
@@ -155,7 +158,11 @@ class ApiClient(
 
         val text = response.bodyAsText()
         ensureSessionStillUses(apiToken)
-        if (!response.status.isSuccess()) throw HttpResponseException(response.status.value, text)
+        if (!response.status.isSuccess()) {
+            val error = HttpResponseException(response.status.value, text)
+            if (error.isUnauthorized && apiToken != null) onTokenRejected()
+            throw error
+        }
 
         val decoded = withContext(background) { decode(runCatching { KoelJson.parseToJsonElement(text) }.getOrDefault(JsonNull)) }
         ensureSessionStillUses(apiToken)

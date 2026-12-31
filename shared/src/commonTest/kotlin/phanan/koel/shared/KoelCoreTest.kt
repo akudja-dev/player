@@ -3,6 +3,7 @@ package phanan.koel.shared
 import io.ktor.http.HttpMethod
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -330,6 +331,46 @@ class KoelCoreTest {
         assertFailsWith<HttpResponseException> { core.deleteSong("s2") }
 
         assertEquals(listOf("s1", "s2"), core.queuedIds())
+    }
+
+    @Test
+    fun aTokenTheServerStopsAcceptingEndsTheSession() = runTest(UnconfinedTestDispatcher()) {
+        h.on(HttpMethod.Get, "me") { Fixtures.user(email = "me@koel.test").toString() }
+        val core = coreQueueing("s1")
+        core.auth.fetchCurrentUser()
+        val expirations = mutableListOf<Unit>()
+        backgroundScope.launch { core.auth.sessionExpired.toList(expirations) }
+        h.on(HttpMethod.Get, "songs/favorite", status = 401) { """{"message":"Unauthenticated."}""" }
+
+        assertFailsWith<HttpResponseException> { core.favorites.fetch() }
+
+        assertNull(h.preferences.apiToken)
+        assertNull(core.auth.currentUser.value)
+        assertTrue(core.player.state.value.queue.isEmpty())
+        assertEquals(1, expirations.size)
+    }
+
+    @Test
+    fun aTokenRejectedBeforeTheUserIsKnownExpiresNoSession() = runTest(UnconfinedTestDispatcher()) {
+        val core = core()
+        val expirations = mutableListOf<Unit>()
+        backgroundScope.launch { core.auth.sessionExpired.toList(expirations) }
+        h.on(HttpMethod.Get, "me", status = 401) { "" }
+
+        assertNull(core.auth.fetchCurrentUser())
+
+        assertNull(h.preferences.apiToken)
+        assertTrue(expirations.isEmpty())
+    }
+
+    @Test
+    fun missingAPermissionKeepsTheSession() = runTest(UnconfinedTestDispatcher()) {
+        val core = core()
+        h.on(HttpMethod.Get, "songs/favorite", status = 403) { "" }
+
+        assertFailsWith<HttpResponseException> { core.favorites.fetch() }
+
+        assertEquals("api-token", h.preferences.apiToken)
     }
 
     @Test

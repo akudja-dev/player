@@ -2,8 +2,11 @@ package phanan.koel.shared.stores
 
 import phanan.koel.shared.onMain
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
@@ -29,6 +32,15 @@ class AuthStore internal constructor(
 ) {
     private val userState = MutableStateFlow<User?>(null)
     val currentUser: StateFlow<User?> = userState.asStateFlow()
+
+    private val sessionExpiredState = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Fires when the server stops accepting the token of a user it had confirmed, who then has to log in again. */
+    val sessionExpired: SharedFlow<Unit> = sessionExpiredState.asSharedFlow()
+
+    init {
+        api.onTokenRejected = ::endRejectedSession
+    }
 
     val hasToken: Boolean get() = preferences.apiToken != null
 
@@ -93,8 +105,6 @@ class AuthStore internal constructor(
             api.get("me", User.serializer())
         } catch (error: HttpResponseException) {
             if (!error.isUnauthorized) throw error
-            forgetSession()
-            onSessionRejected()
             return@onMain null
         }
         preferences.userEmail = user.email
@@ -108,6 +118,13 @@ class AuthStore internal constructor(
         val apiToken = preferences.apiToken
         scope.launch { runCatching { api.delete("me", apiToken) } }
         forgetSession()
+    }
+
+    private fun endRejectedSession() {
+        val hadConfirmedUser = userState.value != null
+        forgetSession()
+        onSessionRejected()
+        if (hadConfirmedUser) sessionExpiredState.tryEmit(Unit)
     }
 
     private fun forgetSession() {
