@@ -80,7 +80,7 @@ fun PlaybackScrubber(
     }
 
     val elapsed = if (isCarriedForward) max(now - positionUpdatedAt, 0L) / 1000.0 else 0.0
-    val fraction = if (length > 0) ((position + elapsed) / length).coerceIn(0.0, 1.0).toFloat() else 0f
+    val fraction = Scrubbing.playedFraction(position + elapsed, length)
 
     val label = stringResource(R.string.position)
 
@@ -128,7 +128,7 @@ fun PlaybackScrubber(
             },
     ) {
         if (waveform.isEmpty()) {
-            drawBar(fraction, barHeight.toPx(), isDragging)
+            drawProgressBar(fraction, barHeight.toPx(), isDragging)
         } else {
             val gap = 2.dp.toPx()
             val barWidth = 1.5.dp.toPx()
@@ -138,7 +138,7 @@ fun PlaybackScrubber(
     }
 }
 
-private fun DrawScope.drawBar(fraction: Float, height: Float, isHighlighted: Boolean) {
+fun DrawScope.drawProgressBar(fraction: Float, height: Float, isHighlighted: Boolean = false) {
     val top = (size.height - height) / 2
     val radius = CornerRadius(height / 2)
     drawRoundRect(Color.White.copy(alpha = 0.2f), Offset(0f, top), Size(size.width, height), radius)
@@ -193,6 +193,9 @@ private class WaveformHeights {
 }
 
 object Scrubbing {
+    fun playedFraction(position: Double, length: Double): Float =
+        if (length > 0) (position / length).coerceIn(0.0, 1.0).toFloat() else 0f
+
     /** Where a drag of [moved] pixels from [start] lands, as a position in the song. */
     fun target(start: Double, moved: Float, width: Float, length: Double): Double {
         if (width <= 0) return start

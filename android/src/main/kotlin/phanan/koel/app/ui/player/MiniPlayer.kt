@@ -1,11 +1,13 @@
 package phanan.koel.app.ui.player
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -22,6 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,33 +68,57 @@ fun MiniPlayer(isCompact: Boolean = false, modifier: Modifier = Modifier, onOpen
     }
 
     FloatingBar(KoelBars.playerFill, KoelBars.playerShape, modifier) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClickLabel = stringResource(R.string.open_now_playing), onClick = onOpen)
-                .padding(horizontal = 12.dp, vertical = if (isCompact) 6.dp else 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            MiniArtwork(station?.logo ?: state.current?.artworkUrl, state)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.bodyMedium.merge(KoelType.subheadline).copy(fontWeight = FontWeight.Medium),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                subtitle?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall.merge(KoelType.caption), color = KoelColors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Box {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClickLabel = stringResource(R.string.open_now_playing), onClick = onOpen)
+                    .padding(horizontal = 12.dp, vertical = if (isCompact) 6.dp else 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MiniArtwork(station?.logo ?: state.current?.artworkUrl, state)
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.bodyMedium.merge(KoelType.subheadline).copy(fontWeight = FontWeight.Medium),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    subtitle?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall.merge(KoelType.caption), color = KoelColors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                MiniButton(if (state.isPlaying) stringResource(R.string.pause) else stringResource(R.string.play), { app.core.player.togglePlayPause() }) {
+                    PlayPauseIcon(state.isPlaying, size = 24.dp)
+                }
+                if (!state.isRadioMode && !isCompact) {
+                    MiniButton(stringResource(R.string.next), { app.core.player.skipToNext() }) { MiniIcon(Icons.Default.FastForward) }
                 }
             }
-            MiniButton(if (state.isPlaying) stringResource(R.string.pause) else stringResource(R.string.play), { app.core.player.togglePlayPause() }) {
-                PlayPauseIcon(state.isPlaying, size = 24.dp)
-            }
-            if (!state.isRadioMode && !isCompact) {
-                MiniButton(stringResource(R.string.next), { app.core.player.skipToNext() }) { MiniIcon(Icons.Default.FastForward) }
-            }
+            state.current?.takeIf { !state.isRadioMode && it.length > 0 }?.let { TrackProgressLine(it.length, Modifier.align(Alignment.BottomCenter)) }
         }
+    }
+}
+
+/** Ends where the card's corners start to curve, as they would cut off the beginning of a song. */
+@Composable
+private fun TrackProgressLine(length: Double, modifier: Modifier = Modifier) {
+    val position = LocalAppModel.current.core.player.position.collectAsStateWithLifecycle()
+    val label = stringResource(R.string.track_progress)
+    fun playedFraction() = Scrubbing.playedFraction(position.value, length)
+
+    Canvas(
+        modifier
+            .padding(horizontal = KoelBars.playerCornerRadius)
+            .fillMaxWidth()
+            .height(2.dp)
+            .semantics {
+                contentDescription = label
+                progressBarRangeInfo = ProgressBarRangeInfo(playedFraction(), 0f..1f)
+            },
+    ) {
+        drawProgressBar(playedFraction(), size.height)
     }
 }
 

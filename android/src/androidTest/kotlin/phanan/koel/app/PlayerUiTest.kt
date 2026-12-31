@@ -546,6 +546,35 @@ class PlayerUiTest {
     }
 
     @Test
+    fun aLineAlongTheMiniPlayersBottomEdgeFollowsTheSong() {
+        playFavorites()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Pause"), 20_000)
+        compose.onNodeWithContentDescription("Pause").performClick()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Track Progress"), 5_000)
+
+        runBlocking(Dispatchers.Main) { app.core.player.seek(15.0) }
+        compose.waitUntil(5_000) { miniPlayerProgress() in 0.49f..0.51f }
+        runBlocking(Dispatchers.Main) { app.core.player.seek(24.0) }
+        compose.waitUntil(5_000) { miniPlayerProgress() in 0.79f..0.81f }
+
+        val line = compose.onNodeWithContentDescription("Track Progress").getUnclippedBoundsInRoot()
+        val card = compose.onNode(hasClickLabel("Open Now Playing")).getUnclippedBoundsInRoot()
+        assertEquals(card.bottom.value, line.bottom.value, 0.5f)
+        assertTrue("The line isn't thin", line.bottom - line.top <= 3.dp)
+    }
+
+    @Test
+    fun radioHasNoProgressLineInTheMiniPlayer() {
+        playFavorites()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Track Progress"), 20_000)
+
+        runBlocking(Dispatchers.Main) { app.core.player.playRadio(RadioStation("station-1", "Test Radio", "")) }
+
+        compose.waitUntilAtLeastOneExists(hasText("Test Radio"), 10_000)
+        compose.waitUntilDoesNotExist(hasContentDescription("Track Progress"), 5_000)
+    }
+
+    @Test
     fun aDeletedSongLeavesTheQueue() {
         playFavorites()
         val deleted = app.core.player.state.value.queue[1]
@@ -1329,6 +1358,9 @@ class PlayerUiTest {
         runBlocking(Dispatchers.Main) { app.actions.play(app.core.favorites.fetch()) }
         compose.waitUntil(15_000) { app.core.player.state.value.current != null }
     }
+
+    private fun miniPlayerProgress() =
+        compose.onNodeWithContentDescription("Track Progress").fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
 
     private fun tapSongRow(title: String) {
         compose.onAllNodes(hasScrollToNodeAction).onLast().performScrollToNode(hasText(title))

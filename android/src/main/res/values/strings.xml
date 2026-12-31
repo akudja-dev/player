@@ -300,6 +300,7 @@
     <string name="top_artists">Top Artists</string>
     <string name="top_songs">Top Songs</string>
     <string name="track_number">Track number</string>
+    <string name="track_progress">Track Progress</string>
     <string name="tracks">Tracks</string>
     <string name="two_factor_authentication">Two-Factor Authentication</string>
     <string name="undo_favorite">Undo Favorite</string>

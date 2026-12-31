@@ -239,6 +239,13 @@ class ScrubberTest {
     }
 
     @Test
+    fun thePlayedFractionStaysWithinTheBar() {
+        assertEquals(0.25f, Scrubbing.playedFraction(position = 50.0, length = 200.0), 0.001f)
+        assertEquals(1f, Scrubbing.playedFraction(position = 201.0, length = 200.0), 0.001f)
+        assertEquals(0f, Scrubbing.playedFraction(position = 5.0, length = 0.0), 0.001f)
+    }
+
+    @Test
     fun barsTakeTheLoudestSliceTheyCover() {
         assertEquals(listOf(0.5, 0.9), Waveform.resampled(listOf(0.1, 0.5, 0.9, 0.2), 2))
         assertEquals(listOf(0.0, 0.0, 0.0), Waveform.resampled(emptyList(), 3))

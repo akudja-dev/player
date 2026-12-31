@@ -140,7 +140,8 @@ object KoelBars {
     val horizontalInset = 12.dp
     val gap = 8.dp
     val dockShape = RoundedCornerShape(30.dp)
-    val playerShape = RoundedCornerShape(16.dp)
+    val playerCornerRadius = 16.dp
+    val playerShape = RoundedCornerShape(playerCornerRadius)
     val dockFill = BrandMesh.base.copy(alpha = 0.92f)
     val playerFill = BrandMesh.colors[5]
     val border = BorderStroke(0.5.dp, KoelColors.hairline)
