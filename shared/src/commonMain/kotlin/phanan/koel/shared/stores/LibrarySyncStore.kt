@@ -10,6 +10,8 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import phanan.koel.shared.api.ApiClient
+import phanan.koel.shared.api.SessionChangedException
+import phanan.koel.shared.session.ServerInfoPayload
 import phanan.koel.shared.session.Session
 import phanan.koel.shared.storage.Preferences
 import kotlin.time.Duration
@@ -23,6 +25,8 @@ import kotlin.time.TimeSource
  * request someone made in the menu, which is the one worth confirming out loud.
  */
 data class LibrarySyncResult(val attempt: Int, val isSuccessful: Boolean, val wasAskedByUser: Boolean)
+
+private class MediaPathWithheldException : Exception("The server no longer tells this user its media path.")
 
 /**
  * Has the server scan the folder it keeps its media in, which is the only way files copied onto the
@@ -66,20 +70,22 @@ class LibrarySyncStore internal constructor(
 
     @Throws(Exception::class)
     suspend fun sync(askedByUser: Boolean = false): Unit = onMain {
-        val path = mediaPath
-        if (path == null || syncingState.value) return@onMain
+        if (!hasMediaPath || syncingState.value) return@onMain
 
         syncingState.value = true
         attempts++
         lastAttempt = TimeSource.Monotonic.markNow()
         val attempt = attempts
         try {
+            val path = fetchMediaPath() ?: throw MediaPathWithheldException()
             api.put("settings/media-path", buildJsonObject { put("path", path) }, SCAN_TIMEOUT)
             // What the scan found has to reach the screens, but a hiccup there isn't a failed scan.
             runCatching { onScanned() }
             lastResultState.value = LibrarySyncResult(attempt, isSuccessful = true, wasAskedByUser = askedByUser)
         } catch (exception: CancellationException) {
             throw exception
+        } catch (_: SessionChangedException) {
+            // Whoever asked for the scan has logged out, so there is nobody to report it to.
         } catch (exception: Exception) {
             lastResultState.value = LibrarySyncResult(attempt, isSuccessful = false, wasAskedByUser = askedByUser)
         } finally {
@@ -87,14 +93,19 @@ class LibrarySyncStore internal constructor(
         }
     }
 
+    /** Asking for a scan also sets the path, so it has to be the server's latest or it would undo a change made there. */
+    private suspend fun fetchMediaPath(): String? {
+        val path = api.get("data", ServerInfoPayload.serializer()).toServerInfo().mediaPath
+        session.update(session.serverInfo.value?.copy(mediaPath = path))
+        return path
+    }
+
     override fun reset() {
         lastResultState.value = null
         lastAttempt = null
     }
 
-    private val hasMediaPath: Boolean get() = mediaPath != null
-
-    private val mediaPath: String? get() = session.serverInfo.value?.mediaPath
+    private val hasMediaPath: Boolean get() = session.serverInfo.value?.mediaPath != null
 
     private companion object {
         /** How close together two scans of the same launch may be. */

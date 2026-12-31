@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import phanan.koel.shared.stores.LibrarySyncResult
 
 class MessagesTest {
     private val messages = Messages(EnglishTexts)
@@ -24,6 +25,26 @@ class MessagesTest {
         val toast = nextToast { messages.show("Queued", "To be played next.") }
 
         assertEquals(Messages.Toast("Queued", "To be played next.", Icons.Filled.CheckCircle), toast)
+    }
+
+    @Test
+    fun announcesTheScanSomeoneAskedFor() {
+        val success = nextToast { messages.announce(LibrarySyncResult(attempt = 1, isSuccessful = true, wasAskedByUser = true)) }
+        val failure = nextToast { messages.announce(LibrarySyncResult(attempt = 2, isSuccessful = false, wasAskedByUser = true)) }
+
+        assertEquals("Library scanned", success.caption)
+        assertEquals("Library scan failed", failure.caption)
+    }
+
+    @Test
+    fun staysQuietAboutScansNobodyAskedFor() {
+        val toast = nextToast {
+            messages.announce(LibrarySyncResult(attempt = 1, isSuccessful = false, wasAskedByUser = false))
+            messages.announce(LibrarySyncResult(attempt = 2, isSuccessful = true, wasAskedByUser = false))
+            messages.show("Queued")
+        }
+
+        assertEquals("Queued", toast.caption)
     }
 
     @Test

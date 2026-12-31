@@ -1,10 +1,14 @@
 package phanan.koel.shared.stores
 
 import io.ktor.http.HttpMethod
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import phanan.koel.shared.session.SemanticVersion
 import phanan.koel.shared.session.ServerInfo
 import phanan.koel.shared.support.Harness
@@ -28,6 +32,14 @@ class LibrarySyncStoreTest {
         h.session.update(
             ServerInfo(SemanticVersion(8, 0, 0), cdnUrl = null, useLastFm = false, songCount = 0, mediaPath = mediaPath),
         )
+        mediaPathIsNow(mediaPath)
+    }
+
+    private fun mediaPathIsNow(mediaPath: String?) = h.on(HttpMethod.Get, "data") {
+        buildJsonObject {
+            put("current_version", "v8.0.0")
+            putJsonObject("settings") { put("media_path", mediaPath) }
+        }.toString()
     }
 
     private fun answersWith(status: Int = 204) {
@@ -35,6 +47,8 @@ class LibrarySyncStoreTest {
     }
 
     private val scansAskedFor: Int get() = h.requests.count { it.method == HttpMethod.Put }
+
+    private fun scannedPath() = h.requestsTo(HttpMethod.Put, "settings/media-path").single().json.getValue("path").jsonPrimitive.content
 
     @Test
     fun asksTheServerToRescanTheFolderItWasGiven() = runTest(UnconfinedTestDispatcher()) {
@@ -44,7 +58,7 @@ class LibrarySyncStoreTest {
 
         sync.syncNow()
 
-        assertEquals("/music", h.requests.single().json.getValue("path").jsonPrimitive.content)
+        assertEquals("/music", scannedPath())
         assertEquals(1, scans)
         assertEquals(LibrarySyncResult(attempt = 1, isSuccessful = true, wasAskedByUser = true), sync.lastResult.value)
     }
@@ -114,6 +128,52 @@ class LibrarySyncStoreTest {
         assertEquals(1, scansAskedFor)
         assertEquals(0, scans)
         assertEquals(LibrarySyncResult(attempt = 1, isSuccessful = false, wasAskedByUser = false), sync.lastResult.value)
+    }
+
+    @Test
+    fun aMediaPathChangedSinceLaunchIsKept() = runTest(UnconfinedTestDispatcher()) {
+        serverTellsItsMediaPath("/music/old")
+        answersWith()
+        val sync = store()
+        mediaPathIsNow("/music/new")
+
+        sync.syncIfDue()
+
+        assertEquals("/music/new", scannedPath())
+        assertEquals("/music/new", h.session.serverInfo.value?.mediaPath)
+    }
+
+    @Test
+    fun aUserWhoNoLongerManagesSettingsScansNothing() = runTest(UnconfinedTestDispatcher()) {
+        serverTellsItsMediaPath()
+        answersWith()
+        val sync = store()
+        mediaPathIsNow(null)
+
+        sync.syncNow()
+
+        assertEquals(0, scansAskedFor)
+        assertFalse(sync.canSync)
+        assertFalse(sync.lastResult.value!!.isSuccessful)
+    }
+
+    @Test
+    fun loggingOutDuringAScanIsNotAFailedScan() = runTest(UnconfinedTestDispatcher()) {
+        serverTellsItsMediaPath()
+        val scanEnds = CompletableDeferred<Unit>()
+        h.onRequest(HttpMethod.Put, "settings/media-path") {
+            scanEnds.await()
+            Harness.Reply(204, "")
+        }
+        val sync = store()
+        sync.syncIfDue()
+
+        h.preferences.apiToken = null
+        sync.reset()
+        scanEnds.complete(Unit)
+
+        assertNull(sync.lastResult.value)
+        assertFalse(sync.syncing.value)
     }
 
     @Test

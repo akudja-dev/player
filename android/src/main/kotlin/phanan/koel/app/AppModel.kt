@@ -4,8 +4,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -146,12 +144,7 @@ class AppModel(private val context: Context) {
         }
         scope.launch { keepWidgetsCurrent() }
         scope.launch {
-            core.librarySync.lastResult.filterNotNull().collect { result ->
-                when {
-                    !result.isSuccessful -> messages.showError(texts[R.string.library_scan_failed])
-                    result.wasAskedByUser -> messages.show(texts[R.string.library_scanned], icon = Icons.Default.Refresh)
-                }
-            }
+            core.librarySync.lastResult.filterNotNull().collect(messages::announce)
         }
         scope.launch { phase.collect { core.isOffline = playsDownloadsOnly } }
         scope.launch {
