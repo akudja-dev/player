@@ -92,7 +92,6 @@ class PlayableActions(private val app: AppModel) {
     fun deleteFromLibrary(song: Song) {
         scope.launch {
             runCatching { app.core.playables.deleteFromLibrary(listOf(song)) }.onSuccess {
-                if (app.core.player.state.value.queue.any { it.id == song.id }) player.removeFromQueue(song)
                 if (song.id in app.core.downloads.downloadedIds.value) removeDownload(song)
                 app.messages.show("Deleted", "Removed from the library.", Icons.Default.Delete)
             }.onFailure { app.messages.showError(message = "Could not delete the song.") }

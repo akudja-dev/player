@@ -142,6 +142,28 @@ class PlayerController internal constructor(
         if (queue.removeAt(index)) onQueueChanged()
     }
 
+    /**
+     * Takes items that no longer exist out of the queue. Unlike with [removeFromQueue], the current one can't play
+     * on: the next item left takes over, playing only if the current one was.
+     */
+    internal fun dropDeleted(deletedIds: Set<String>) {
+        val losesCurrent = queue.currentId in deletedIds
+        if (!losesCurrent && queue.ids.none(deletedIds::contains)) return
+
+        val successorId = queue.nextIdWithout(deletedIds, repeatMode)
+        queue.removeAll(deletedIds)
+        if (losesCurrent) replaceCurrent(successorId)
+        onQueueChanged()
+    }
+
+    private fun replaceCurrent(successorId: String?) {
+        val startsSuccessor = isPlaying && !isRadioMode
+        if (!isRadioMode) stop()
+        queue.currentId = successorId
+        detachedAt = successorId?.let { episodes[it] ?: 0.0 }
+        if (startsSuccessor) successorId?.let(::playAtLater)
+    }
+
     /** [to] is the drop position before the move, as in a reorderable list. */
     fun move(from: Int, to: Int) {
         queue.move(from, to)

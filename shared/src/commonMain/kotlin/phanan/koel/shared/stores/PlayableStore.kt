@@ -19,7 +19,10 @@ import phanan.koel.shared.models.SortOrder
 import kotlin.time.Duration
 
 /** Owns every song and episode the app has seen, plus the collections that list them. */
-class PlayableStore internal constructor(private val api: ApiClient) : Resettable() {
+class PlayableStore internal constructor(
+    private val api: ApiClient,
+    private val onDeleted: (Set<String>) -> Unit = {},
+) : Resettable() {
     internal val vault = Vault<Playable> { it.id }
 
     /** Song and episode lists per collection (album, artist, playlist, podcast), by ID. */
@@ -137,6 +140,7 @@ class PlayableStore internal constructor(private val api: ApiClient) : Resettabl
     suspend fun deleteFromLibrary(songs: List<Song>): Unit = onMain {
         if (songs.isEmpty()) return@onMain
         api.delete("songs", songsBody(songs))
+        onDeleted(songs.map(Song::id).toSet())
         songs.forEach { vault.remove(it.id) }
     }
 

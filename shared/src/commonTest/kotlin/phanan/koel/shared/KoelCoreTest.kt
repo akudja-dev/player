@@ -14,8 +14,10 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
+import phanan.koel.shared.api.HttpResponseException
 import phanan.koel.shared.json.KoelJson
 import phanan.koel.shared.models.Playable
+import phanan.koel.shared.models.Song
 import phanan.koel.shared.player.FakeAudioEngine
 import phanan.koel.shared.session.Feature
 import phanan.koel.shared.storage.InMemoryKeyValueStore
@@ -27,6 +29,7 @@ import phanan.koel.shared.support.temporaryDirectory
 import phanan.koel.shared.support.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -252,6 +255,80 @@ class KoelCoreTest {
         assertEquals(0, core.playbackSettings.crossfadeDuration.value)
         assertTrue(h.preferences.unsyncedPlaybackSettings.isEmpty())
         assertTrue(h.requestsTo(HttpMethod.Delete, "me").isEmpty())
+    }
+
+    private suspend fun TestScope.coreQueueing(vararg ids: String, engine: FakeAudioEngine = FakeAudioEngine()): KoelCore {
+        h.on(HttpMethod.Delete, "songs", status = 204) { "" }
+        val core = KoelCore(h.keyValueStore, temporaryDirectory().toString(), engine, h.engine, backgroundScope)
+        core.player.replaceQueue(core.playables.sync(JsonArray(ids.map { Fixtures.song(it) })), shuffle = false, autoPlay = true)
+        return core
+    }
+
+    private suspend fun KoelCore.deleteSong(id: String) = playables.deleteFromLibrary(listOf(playables.byId(id) as Song))
+
+    private fun KoelCore.queuedIds() = player.state.value.queue.map(Playable::id)
+
+    @Test
+    fun aSongDeletedFromTheLibraryIsSkippedWhenTheOneBeforeItEnds() = runTest(UnconfinedTestDispatcher()) {
+        val core = coreQueueing("s1", "s2", "s3")
+        val deleted = core.playables.byId("s2")!!
+
+        core.deleteSong("s2")
+        assertFalse(core.player.isQueued(deleted))
+
+        core.player.skipToNext()
+        assertEquals("s3", core.player.state.value.current?.id)
+        assertEquals(1, core.player.state.value.currentIndex)
+    }
+
+    @Test
+    fun deletingTheSongThatIsPlayingMovesOnToTheNext() = runTest(UnconfinedTestDispatcher()) {
+        val core = coreQueueing("s1", "s2")
+
+        core.deleteSong("s1")
+
+        assertEquals(listOf("s2"), core.queuedIds())
+        assertEquals("s2", core.player.state.value.current?.id)
+        assertTrue(core.player.state.value.isPlaying)
+    }
+
+    @Test
+    fun deletingThePausedSongLeavesTheNextOneReadyWithoutStartingIt() = runTest(UnconfinedTestDispatcher()) {
+        val engine = FakeAudioEngine()
+        val core = coreQueueing("s1", "s2", engine = engine)
+        core.player.pause()
+        val playsBefore = engine.playCount
+
+        core.deleteSong("s1")
+        assertEquals("s2", core.player.state.value.current?.id)
+        assertEquals(playsBefore, engine.playCount)
+
+        core.player.play()
+        assertTrue(core.player.state.value.isPlaying)
+        assertTrue(engine.loadedUrls.last().contains("/play/s2"))
+    }
+
+    @Test
+    fun deletingTheLastSongLeftStopsPlayback() = runTest(UnconfinedTestDispatcher()) {
+        val engine = FakeAudioEngine()
+        val core = coreQueueing("s1", engine = engine)
+        val stopsBefore = engine.stopCount
+
+        core.deleteSong("s1")
+
+        assertNull(core.player.state.value.current)
+        assertFalse(core.player.state.value.isPlaying)
+        assertEquals(stopsBefore + 1, engine.stopCount)
+    }
+
+    @Test
+    fun aSongTheServerRefusesToDeleteStaysQueued() = runTest(UnconfinedTestDispatcher()) {
+        val core = coreQueueing("s1", "s2")
+        h.on(HttpMethod.Delete, "songs", status = 403) { "" }
+
+        assertFailsWith<HttpResponseException> { core.deleteSong("s2") }
+
+        assertEquals(listOf("s1", "s2"), core.queuedIds())
     }
 
     @Test

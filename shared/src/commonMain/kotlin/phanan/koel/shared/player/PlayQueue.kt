@@ -50,6 +50,19 @@ internal class PlayQueue {
         return true
     }
 
+    /** The current item can be among [removed], and then stays current until something else is. */
+    fun removeAll(removed: Set<String>) {
+        ids = ids.filterNot(removed::contains)
+    }
+
+    /** What would play after the current item if [removed] were gone; null when nothing is left to play. */
+    fun nextIdWithout(removed: Set<String>, repeatMode: RepeatMode): String? {
+        if (currentIndex == -1) return null
+
+        val upcoming = ids.drop(currentIndex + 1) + if (repeatMode == RepeatMode.ALL) ids.take(currentIndex) else emptyList()
+        return upcoming.firstOrNull { it !in removed }
+    }
+
     /** [to] is the drop position before the move, as in a reorderable list. */
     fun move(from: Int, to: Int) {
         val target = if (from < to) to - 1 else to

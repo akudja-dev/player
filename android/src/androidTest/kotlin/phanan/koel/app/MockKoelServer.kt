@@ -109,6 +109,8 @@ class MockKoelServer(private val audio: ByteArray) {
         if (failsRequests && path.startsWith("/api/")) return MockResponse.Builder().code(500).body("{}").build()
 
         return when (request.method to path) {
+            "DELETE" to "/api/songs" -> MockResponse.Builder().code(204).build()
+            "POST" to "/api/interaction/like" -> MockResponse.Builder().code(204).build()
             "POST" to "/api/me" -> json(
                 if (requiresTwoFactor) JSONObject().put("two_factor", true).put("login_token", "login-token") else tokens(),
                 delaySeconds = if (logsInSlowly) SLOW_LOGIN_SECONDS else 0,

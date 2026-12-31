@@ -69,7 +69,7 @@ class KoelCore internal constructor(
 
     private val userDataStores = mutableListOf<Resettable>()
 
-    val playables = PlayableStore(api).clearedOnLogout()
+    val playables: PlayableStore = PlayableStore(api, onDeleted = { player.dropDeleted(it) }).clearedOnLogout()
     val albums = AlbumStore(api, playables).clearedOnLogout()
     val artists = ArtistStore(api, playables, albums).clearedOnLogout()
     val genres = GenreStore(api).clearedOnLogout()
@@ -92,7 +92,7 @@ class KoelCore internal constructor(
     /** Set by the app while it runs without a server connection, so nothing waits on the network in vain. */
     var isOffline = false
 
-    val player = PlayerController(
+    val player: PlayerController = PlayerController(
         api = api,
         playables = playables,
         session = session,

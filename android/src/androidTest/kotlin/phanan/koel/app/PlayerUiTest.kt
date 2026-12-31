@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -530,6 +531,22 @@ class PlayerUiTest {
         compose.onNodeWithContentDescription("Position").performTouchInput { click(percentOffset(0.5f, 0.5f)) }
 
         compose.waitUntil(5_000) { app.core.player.position.value in 10.0..20.0 }
+    }
+
+    @Test
+    fun aDeletedSongLeavesTheQueue() {
+        playFavorites()
+        val deleted = app.core.player.state.value.queue[1]
+
+        runBlocking(Dispatchers.Main) { app.actions.deleteFromLibrary(deleted as Song) }
+        compose.waitUntil(5_000) { app.core.playables.byId(deleted.id) == null }
+        compose.waitForIdle()
+
+        runBlocking(Dispatchers.Main) {
+            assertFalse(app.core.player.isQueued(deleted))
+            app.core.player.skipToNext()
+        }
+        compose.waitUntil(10_000) { app.core.player.state.value.current?.title == MockKoelServer.SONG_TITLES[2] }
     }
 
     @Test
