@@ -9,6 +9,8 @@ of this file becomes the GitHub Release notes, so add an entry for a version bef
 
 ### Fixed
 
+- The home screen widgets draw their content in release builds again, instead of staying an empty
+  purple card.
 - Deleting a song from the library also takes it out of the queue, instead of leaving an entry that
   can't play.
 - The scan at startup no longer overwrites a media folder that was changed on the server.

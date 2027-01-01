@@ -1,3 +1,4 @@
+import com.android.build.api.artifact.SingleArtifact
 import java.util.Properties
 
 plugins {
@@ -49,6 +50,36 @@ android {
     buildFeatures {
         compose = true
     }
+}
+
+val classesCreatedByReflection = setOf(
+    "androidx.work.OverwritingInputMerger",
+    "androidx.work.impl.WorkDatabase_Impl",
+)
+
+fun classesKeepingEmptyConstructor(mapping: File): Set<String> {
+    val classHeader = Regex("""^(\S+) -> \S+:$""")
+    val kept = mutableSetOf<String>()
+    var currentClass = ""
+    mapping.forEachLine { line ->
+        classHeader.find(line)?.let { currentClass = it.groupValues[1] }
+        if ("void <init>()" in line && line.endsWith("-> <init>")) kept += currentClass
+    }
+    return kept
+}
+
+androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
+    val mappingFile = variant.artifacts.get(SingleArtifact.OBFUSCATION_MAPPING_FILE)
+    val checkReflectiveConstructors = tasks.register("checkReleaseReflectiveConstructors") {
+        group = "verification"
+        description = "Fails when R8 removed a constructor that is only called by reflection."
+        inputs.file(mappingFile)
+        doLast {
+            val missing = classesCreatedByReflection - classesKeepingEmptyConstructor(mappingFile.get().asFile)
+            check(missing.isEmpty()) { "R8 removed the empty constructor of $missing: keep it in proguard-rules.pro" }
+        }
+    }
+    tasks.matching { it.name == "assembleRelease" }.configureEach { dependsOn(checkReflectiveConstructors) }
 }
 
 dependencies {
