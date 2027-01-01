@@ -2,4 +2,6 @@
 <resources>
     <color name="highlight">#F80A95</color>
     <color name="brand_base">#1A0038</color>
+    <color name="widget_background">#E6101012</color>
+    <color name="widget_edge">#33FFFFFF</color>
 </resources>

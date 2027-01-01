@@ -30,6 +30,7 @@ of this file becomes the GitHub Release notes, so add an entry for a version bef
 
 ### Changed
 
+- The home screen widgets sit on a dark card with a thin light edge instead of the blurred cover.
 - Large responses and downloads are read and written off the main thread.
 - Login tokens and downloads are left out of cloud backups.
 - All texts live in `strings.xml`, ready to be translated.

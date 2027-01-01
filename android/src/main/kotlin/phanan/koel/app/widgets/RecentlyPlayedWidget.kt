@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,9 +44,7 @@ class RecentlyPlayedWidget : GlanceAppWidget() {
         provideContent {
             val recent = snapshots.collectAsState().value.recentlyPlayed
             val covers = rememberWidgetCovers(context, recent.map { it.artworkUrl }, preloaded)
-            val firstCover = recent.firstOrNull()?.let { covers[it.artworkUrl] }
-            val backdrop = remember(firstCover) { WidgetArtwork.backdrop(context, firstCover) }
-            WidgetChrome(backdrop) { RecentlyPlayedContent(recent, covers) }
+            WidgetChrome { RecentlyPlayedContent(recent, covers) }
         }
     }
 }

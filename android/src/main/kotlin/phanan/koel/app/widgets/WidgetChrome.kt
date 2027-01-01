@@ -8,6 +8,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.background
 import androidx.glance.layout.Box
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
@@ -21,11 +22,10 @@ import phanan.koel.app.ui.theme.KoelColors
 /** The room every widget keeps around its content, so a layout can reckon what it has left. */
 val WidgetPadding = 16.dp
 
-/** The blurred cover filling the widget, with [content] on top, as on iOS. */
+/** The dark card every widget is drawn on, the same one its loading layout shows. */
 @Composable
-fun WidgetChrome(backdrop: Bitmap, modifier: GlanceModifier = GlanceModifier, content: @Composable () -> Unit) {
-    Box(modifier.fillMaxSize().cornerRadius(24.dp)) {
-        Image(ImageProvider(backdrop), contentDescription = null, contentScale = ContentScale.Crop, modifier = GlanceModifier.fillMaxSize())
+fun WidgetChrome(modifier: GlanceModifier = GlanceModifier, content: @Composable () -> Unit) {
+    Box(modifier.fillMaxSize().background(ImageProvider(R.drawable.widget_background)).cornerRadius(R.dimen.widget_radius)) {
         Box(GlanceModifier.fillMaxSize().padding(WidgetPadding)) { content() }
     }
 }

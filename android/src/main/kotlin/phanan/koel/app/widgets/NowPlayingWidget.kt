@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -53,8 +52,7 @@ class NowPlayingWidget : GlanceAppWidget() {
         provideContent {
             val nowPlaying = snapshots.collectAsState().value.nowPlaying
             val cover = rememberWidgetCovers(context, listOf(nowPlaying?.artworkUrl), preloaded)[nowPlaying?.artworkUrl]
-            val backdrop = remember(cover) { WidgetArtwork.backdrop(context, cover) }
-            WidgetChrome(backdrop, GlanceModifier.clickable(actionStartActivity(LaunchAction.OpenNowPlaying.intent(LocalContext.current)))) {
+            WidgetChrome(GlanceModifier.clickable(actionStartActivity(LaunchAction.OpenNowPlaying.intent(LocalContext.current)))) {
                 when {
                     nowPlaying == null -> NothingPlaying()
                     LocalSize.current.width >= MediumWidth -> Medium(nowPlaying, cover)
