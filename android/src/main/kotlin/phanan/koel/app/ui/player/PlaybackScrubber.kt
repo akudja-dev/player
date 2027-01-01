@@ -41,6 +41,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 import phanan.koel.app.R
+import phanan.koel.app.ui.theme.KoelColors
 import phanan.koel.app.ui.theme.KoelMotion
 
 /**
@@ -141,9 +142,9 @@ fun PlaybackScrubber(
 fun DrawScope.drawProgressBar(fraction: Float, height: Float, isHighlighted: Boolean = false) {
     val top = (size.height - height) / 2
     val radius = CornerRadius(height / 2)
-    drawRoundRect(Color.White.copy(alpha = 0.2f), Offset(0f, top), Size(size.width, height), radius)
+    drawRoundRect(KoelColors.progressTrack, Offset(0f, top), Size(size.width, height), radius)
     clipRect(right = size.width * fraction) {
-        drawRoundRect(Color.White.copy(alpha = if (isHighlighted) 1f else 0.75f), Offset(0f, top), Size(size.width, height), radius)
+        drawRoundRect(if (isHighlighted) Color.White else KoelColors.progressPlayed, Offset(0f, top), Size(size.width, height), radius)
     }
 }
 

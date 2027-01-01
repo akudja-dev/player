@@ -24,6 +24,8 @@ object KoelColors {
     val secondaryText = Color.White.copy(alpha = 0.7f)
     val faintText = Color.White.copy(alpha = 0.38f)
     val hairline = Color.White.copy(alpha = 0.1f)
+    val progressTrack = Color.White.copy(alpha = 0.2f)
+    val progressPlayed = Color.White.copy(alpha = 0.75f)
     val inputFill = Color.White.copy(alpha = 0.12f)
     val inputFocusedBorder = Color.White.copy(alpha = 0.24f)
 
@@ -146,6 +148,7 @@ object KoelBars {
     val playerFill = BrandMesh.colors[5]
     val border = BorderStroke(0.5.dp, KoelColors.hairline)
     val dockHeight = 52.dp
+    val progressLineHeight = 2.dp
     val indicatorSize = 38.dp
     val indicator = CircleShape
 }

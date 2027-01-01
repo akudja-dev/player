@@ -588,6 +588,17 @@ class PlayerUiTest {
     }
 
     @Test
+    fun theWidgetsProgressFollowsTheSong() {
+        playFavorites()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Pause"), 20_000)
+        compose.onNodeWithContentDescription("Pause").performClick()
+
+        runBlocking(Dispatchers.Main) { app.core.player.seek(15.0) }
+
+        compose.waitUntil(5_000) { app.widgetSnapshot.value.nowPlaying?.progress == 0.5f }
+    }
+
+    @Test
     fun radioHasNoProgressLineInTheMiniPlayer() {
         playFavorites()
         compose.waitUntilAtLeastOneExists(hasContentDescription("Track Progress"), 20_000)

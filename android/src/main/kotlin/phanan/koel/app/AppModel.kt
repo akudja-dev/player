@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.os.PowerManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -173,13 +174,17 @@ class AppModel(private val context: Context) {
 
     /** The first, empty state on startup is skipped so it doesn't wipe what was saved before. */
     private suspend fun keepWidgetsCurrent() {
-        combine(core.player.state, core.recentlyPlayed.items, WidgetSnapshot::of)
+        combine(core.player.state, core.recentlyPlayed.items, core.player.position, WidgetSnapshot::of)
             .distinctUntilChanged()
             .drop(1)
             .collect { current ->
                 val previous = widgetSnapshotState.value
                 val snapshot = current.keepingOlderRecent(previous)
                 widgetSnapshotState.value = snapshot
+                if (snapshot.differsOnlyInProgressFrom(previous)) {
+                    if (isDeviceInteractive) NowPlayingWidget().updateAll(context)
+                    return@collect
+                }
                 WidgetSnapshot.write(widgetStore, snapshot)
                 if (snapshot.nowPlaying != previous.nowPlaying) {
                     NowPlayingWidget().updateAll(context)
@@ -211,6 +216,9 @@ class AppModel(private val context: Context) {
         if (user == null && hadToken) clearSession()
         return user
     }
+
+    private val isDeviceInteractive: Boolean
+        get() = context.getSystemService(PowerManager::class.java).isInteractive
 
     private val isScreenShown: Boolean
         get() = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)

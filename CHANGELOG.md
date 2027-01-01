@@ -26,7 +26,8 @@ of this file becomes the GitHub Release notes, so add an entry for a version bef
 - The app returns to the login screen with an explanation when the server stops accepting the login.
 - A warning for server addresses without encryption, and a message when a QR code can't be used.
 - Screen readers can seek with the player's progress bar.
-- The mini player shows how far the song is, in a line along its bottom edge.
+- The mini player and the Now Playing widget show how far the song is, in a line along their bottom
+  edge.
 
 ### Changed
 

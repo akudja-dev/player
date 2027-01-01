@@ -112,7 +112,7 @@ private fun TrackProgressLine(length: Double, modifier: Modifier = Modifier) {
         modifier
             .padding(horizontal = KoelBars.playerCornerRadius)
             .fillMaxWidth()
-            .height(2.dp)
+            .height(KoelBars.progressLineHeight)
             .semantics {
                 contentDescription = label
                 progressBarRangeInfo = ProgressBarRangeInfo(playedFraction(), 0f..1f)

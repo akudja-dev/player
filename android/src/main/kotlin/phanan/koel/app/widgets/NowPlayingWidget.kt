@@ -52,7 +52,10 @@ class NowPlayingWidget : GlanceAppWidget() {
         provideContent {
             val nowPlaying = snapshots.collectAsState().value.nowPlaying
             val cover = rememberWidgetCovers(context, listOf(nowPlaying?.artworkUrl), preloaded)[nowPlaying?.artworkUrl]
-            WidgetChrome(GlanceModifier.clickable(actionStartActivity(LaunchAction.OpenNowPlaying.intent(LocalContext.current)))) {
+            WidgetChrome(
+                GlanceModifier.clickable(actionStartActivity(LaunchAction.OpenNowPlaying.intent(LocalContext.current))),
+                progress = nowPlaying?.progress,
+            ) {
                 when {
                     nowPlaying == null -> NothingPlaying()
                     LocalSize.current.width >= MediumWidth -> Medium(nowPlaying, cover)

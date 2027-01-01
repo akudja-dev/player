@@ -25,7 +25,10 @@ import phanan.koel.app.ui.player.Scrubbing
 import phanan.koel.app.ui.player.Waveform
 import phanan.koel.app.ui.player.playbackTime
 import phanan.koel.app.widgets.WidgetSnapshot
+import phanan.koel.shared.models.RadioStation
+import phanan.koel.shared.models.Song
 import phanan.koel.shared.models.SortOrder
+import phanan.koel.shared.player.PlaybackState
 import phanan.koel.shared.storage.KeyValueStore
 import java.util.Base64
 
@@ -312,7 +315,7 @@ class AppShortcutsTest {
 }
 
 class WidgetSnapshotTest {
-    private val nowPlaying = WidgetSnapshot.NowPlaying("Take On Me", "a-ha", "https://example.com/cover.jpg", isPlaying = true, isRadio = false)
+    private val nowPlaying = WidgetSnapshot.NowPlaying("Take On Me", "a-ha", "https://example.com/cover.jpg", isPlaying = true, isRadio = false, progress = 0.25f)
 
     private fun recent(vararg ids: String) = ids.map { WidgetSnapshot.RecentItem(it, "Song $it", "Artist", null) }
 
@@ -334,6 +337,35 @@ class WidgetSnapshotTest {
     @Test
     fun showsNothingPlayingAfterAFreshStart() {
         assertFalse(WidgetSnapshot(nowPlaying).stopped().nowPlaying!!.isPlaying)
+    }
+
+    private fun progressAt(position: Double, length: Double = 200.0): Float? {
+        val state = PlaybackState(current = Song(id = "1", title = "Take On Me", length = length))
+        return WidgetSnapshot.of(state, emptyList(), position).nowPlaying!!.progress
+    }
+
+    @Test
+    fun movesTheProgressInStepsRatherThanWithEveryPosition() {
+        assertEquals(0.25f, progressAt(50.0)!!, 0.001f)
+        assertEquals(progressAt(50.0), progressAt(54.9))
+        assertEquals(0.275f, progressAt(55.0)!!, 0.001f)
+    }
+
+    @Test
+    fun hasNoProgressWithoutAnEndToMeasureAgainst() {
+        val radio = PlaybackState(radioStation = RadioStation(id = "r1", name = "Station", url = "https://radio.test"))
+
+        assertNull(WidgetSnapshot.of(radio, emptyList(), position = 50.0).nowPlaying!!.progress)
+        assertNull(progressAt(50.0, length = 0.0))
+    }
+
+    @Test
+    fun tellsAMovedProgressFromAnythingElseThatChanged() {
+        val snapshot = WidgetSnapshot(nowPlaying, recent("1"))
+
+        assertTrue(snapshot.copy(nowPlaying = nowPlaying.copy(progress = 0.5f)).differsOnlyInProgressFrom(snapshot))
+        assertFalse(snapshot.copy(nowPlaying = nowPlaying.copy(progress = 0.5f, isPlaying = false)).differsOnlyInProgressFrom(snapshot))
+        assertFalse(snapshot.copy(recentlyPlayed = recent("2")).differsOnlyInProgressFrom(snapshot))
     }
 
     @Test
