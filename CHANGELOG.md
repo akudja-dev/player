@@ -5,6 +5,13 @@ All notable changes to this Android fork are documented here. The format follows
 [Semantic Versioning](https://semver.org). Every release is tagged `vX.Y.Z`, and the top section
 of this file becomes the GitHub Release notes, so add an entry for a version before tagging it.
 
+## v3.1.1 - 2027-01-02
+
+### Changed
+
+- Releases are signed with one permanent key, so later versions install over this one. Moving here
+  from v3.1.0 or older takes a reinstall, which removes the login and the downloaded songs.
+
 ## v3.1.0 - 2027-01-02
 
 ### Fixed
