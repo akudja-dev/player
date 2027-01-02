@@ -40,8 +40,8 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            // Locally, key.properties drives signing; CI falls back to the debug keystore so the
-            // published APK is always installable.
+            // Without key.properties the debug keystore signs, so a fresh checkout still builds an
+            // installable APK.
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }

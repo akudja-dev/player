@@ -8,6 +8,9 @@ on:
 permissions:
   contents: write
 
+env:
+  RELEASE_CERT_SHA256: 9bb9f44b35a883f7747ea37491aaba3a67cc17b4993b39b7e8b018e47ab4ce6f
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -20,8 +23,30 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Run the unit tests
         run: ./gradlew --parallel :shared:testAndroidHostTest :android:testDebugUnitTest
+      - name: Install the release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          : "${KEYSTORE_BASE64:?the RELEASE_KEYSTORE_BASE64 secret is missing}"
+          : "${KEYSTORE_PASSWORD:?the RELEASE_KEYSTORE_PASSWORD secret is missing}"
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf '%s\n' \
+            "storeFile=$RUNNER_TEMP/release.jks" \
+            "storePassword=$KEYSTORE_PASSWORD" \
+            "keyAlias=koel-player" \
+            "keyPassword=$KEYSTORE_PASSWORD" > key.properties
       - name: Build release APK
         run: ./gradlew :android:assembleRelease
+      - name: Remove the release signing key
+        if: always()
+        run: rm -f key.properties "$RUNNER_TEMP/release.jks"
+      - name: Check that the APK carries the release certificate
+        run: |
+          build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$build_tools/apksigner" verify --print-certs android/build/outputs/apk/release/android-release.apk | tee certificates.txt
+          grep -qF "certificate SHA-256 digest: $RELEASE_CERT_SHA256" certificates.txt
       - name: Extract release notes from CHANGELOG
         run: awk '/^## /{c++} c==1{print} c==2{exit}' CHANGELOG.md > release-notes.md
       - name: Publish GitHub Release

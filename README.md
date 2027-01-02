@@ -48,8 +48,8 @@ Requirements: JDK 21 and the Android SDK (API 37).
 ```
 
 Release signing resolves in this order: a `key.properties` file at the repository root points at
-your own keystore, otherwise the build falls back to the debug keystore, so the CI and a fresh
-checkout always produce a directly installable APK.
+your own keystore, otherwise the build falls back to the debug keystore, so a fresh checkout always
+produces a directly installable APK.
 
 ## Versioning
 
@@ -62,8 +62,12 @@ checkout always produce a directly installable APK.
 ## Releases
 
 The `release` workflow runs on every `v*` tag: it runs the unit tests, builds a signed APK and
-publishes it as a GitHub Release (marked Latest) using the top section of `CHANGELOG.md` as the notes. In CI the APK is
-signed with the debug keystore; a local `key.properties` keystore is used only when present.
+publishes it as a GitHub Release (marked Latest) using the top section of `CHANGELOG.md` as the notes.
+
+Releases are signed with one permanent key, so every version installs over the previous one. The key
+comes from the `RELEASE_KEYSTORE_BASE64` and `RELEASE_KEYSTORE_PASSWORD` repository secrets. The
+workflow stops before publishing when the APK's certificate isn't the one named in
+`RELEASE_CERT_SHA256`.
 
 ## Project layout
 
