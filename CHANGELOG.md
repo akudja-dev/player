@@ -5,7 +5,7 @@ All notable changes to this Android fork are documented here. The format follows
 [Semantic Versioning](https://semver.org). Every release is tagged `vX.Y.Z`, and the top section
 of this file becomes the GitHub Release notes, so add an entry for a version before tagging it.
 
-## Unreleased
+## v3.1.0 - 2027-01-02
 
 ### Fixed
 
